@@ -80,6 +80,120 @@ export interface ProductDetailView extends CatalogProductSummary {
   }[];
 }
 
+export interface Section3IntegrityTarget {
+  id: string;
+  slug: string;
+  name: string;
+  category: StrategyCategory;
+  emblemCode: string;
+  emblemAccent: string;
+  priceIdr: number;
+  mt5MinBuild: number;
+  recommendedBrokerType: string;
+  symbols: string[];
+  timeframes: string[];
+  featureCount: number;
+  parameterCount: number;
+  reviewCount: number;
+  avgRating: number;
+  totalTrades: number;
+  netProfitPct: number;
+  maxDrawdownPct: number;
+  profitFactor: number;
+  equitySparkline: number[];
+  latestRelease: {
+    version: string;
+    originalFilename: string;
+    fileSizeBytes: number;
+    sha256: string;
+    mt5MinBuild: number;
+    hasPreset: boolean;
+    createdAt: string;
+  } | null;
+}
+
+/**
+ * Mengambil snapshot integritas biner .ex5 riil dari PostgreSQL untuk Section 03.
+ * Hanya mengekspos metadata rilis terkompilasi publik (SHA-256, nama .ex5, ukuran byte) tanpa kode sumber .mq5.
+ */
+export async function listSection3IntegrityTargets(): Promise<Section3IntegrityTarget[]> {
+  const rows = await prisma.product.findMany({
+    where: { isPublished: true },
+    include: {
+      releases: {
+        where: { isLatest: true },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: {
+          version: true,
+          originalFilename: true,
+          fileSizeBytes: true,
+          sha256: true,
+          mt5MinBuild: true,
+          presetContent: true,
+          createdAt: true,
+        },
+      },
+      reviews: {
+        select: { rating: true },
+      },
+    },
+    orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+    take: 4,
+  });
+
+  return rows.map((p) => {
+    const rel = p.releases[0] ?? null;
+    const reviewCount = p.reviews.length;
+    const avgRating =
+      reviewCount > 0
+        ? Number(
+            (p.reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(1)
+          )
+        : 0;
+    const curve = Array.isArray(p.equityCurve)
+      ? (p.equityCurve as unknown as EquityPoint[])
+      : [];
+    const params = Array.isArray(p.parameters)
+      ? (p.parameters as unknown as EaParameter[])
+      : [];
+
+    return {
+      id: p.id,
+      slug: p.slug,
+      name: p.name,
+      category: p.category as StrategyCategory,
+      emblemCode: p.emblemCode,
+      emblemAccent: p.emblemAccent,
+      priceIdr: p.priceIdr,
+      mt5MinBuild: rel?.mt5MinBuild ?? p.mt5MinBuild,
+      recommendedBrokerType: p.recommendedBrokerType,
+      symbols: p.symbols,
+      timeframes: p.timeframes,
+      featureCount: p.features.length,
+      parameterCount: params.length,
+      reviewCount,
+      avgRating,
+      totalTrades: p.totalTrades,
+      netProfitPct: p.netProfitPct,
+      maxDrawdownPct: p.maxDrawdownPct,
+      profitFactor: p.profitFactor,
+      equitySparkline: curve.map((pt) => pt.equity),
+      latestRelease: rel
+        ? {
+            version: rel.version,
+            originalFilename: rel.originalFilename,
+            fileSizeBytes: rel.fileSizeBytes,
+            sha256: rel.sha256,
+            mt5MinBuild: rel.mt5MinBuild,
+            hasPreset: Boolean(rel.presetContent?.trim()),
+            createdAt: rel.createdAt.toISOString(),
+          }
+        : null,
+    };
+  });
+}
+
 export interface CatalogQueryFilters {
   category?: StrategyCategory | "ALL";
   search?: string;

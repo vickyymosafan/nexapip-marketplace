@@ -2,6 +2,7 @@ interface SectionMascotDockProps {
   id: string;
   label: string;
   className?: string;
+  variant?: "default" | "portal";
 }
 
 /**
@@ -12,7 +13,45 @@ export function SectionMascotDock({
   id,
   label,
   className = "",
+  variant = "default",
 }: SectionMascotDockProps) {
+  if (variant === "portal") {
+    return (
+      <div
+        data-mascot-dock={id}
+        data-dock-active="false"
+        aria-hidden="true"
+        className={`nx-mascot-dock-pad nx-mascot-dock-portal relative flex shrink-0 flex-col items-center justify-end overflow-hidden rounded-xl p-2 select-none ${className}`}
+      >
+        {/* Reticle sudut portal neon */}
+        <span className="pointer-events-none absolute top-2 left-2 h-2.5 w-2.5 border-t border-l border-[#C8F970]/55" />
+        <span className="pointer-events-none absolute top-2 right-2 h-2.5 w-2.5 border-t border-r border-[#C8F970]/55" />
+
+        {/* Pendar cahaya studio di bawah landasan pedestal portal */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-3 bottom-0 h-20 rounded-full bg-[radial-gradient(ellipse_66%_52%_at_50%_75%,rgba(200,249,112,0.22),transparent_74%)] blur-md"
+        />
+
+        {/* Pedestal orbit 3D (12-orbit-platform.webp) sebagai landasan maskot roaming NexaPip */}
+        <div className="pointer-events-none relative z-0 -mb-2 flex w-full max-w-[210px] items-end justify-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/media/section03/12-orbit-platform.webp"
+            alt=""
+            width={370}
+            height={185}
+            loading="eager"
+            decoding="sync"
+            className="nx-asset-pedestal h-auto w-full object-contain"
+          />
+        </div>
+
+        <span className="sr-only">{label}</span>
+      </div>
+    );
+  }
+
   return (
     <div
       data-mascot-dock={id}

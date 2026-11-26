@@ -35,9 +35,16 @@
   --scrollbar-thumb: #2d332c;
   --nx-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --nx-spring-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --in-oklab: ;
 
   accent-color: var(--accent-lime);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
 }
 
 @supports (transition-timing-function: linear(0, 1)) {
@@ -407,6 +414,56 @@ dialog::backdrop {
 
   .nx-node-beacon {
     animation: nx-node-beacon 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes nx-scan-sweep {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(220%);
+    }
+  }
+
+  @keyframes nx-eq-pulse {
+    0%,
+    100% {
+      transform: scaleY(0.58);
+      opacity: 0.72;
+    }
+    50% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+
+  .nx-scan-beam {
+    animation: nx-scan-sweep 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+  }
+
+  .nx-eq-bar {
+    transform-origin: bottom center;
+    animation: nx-eq-pulse 1.9s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  @supports (animation-delay: calc(sibling-index() * 0.1s)) {
+    .nx-eq-grid > .nx-eq-bar {
+      animation-delay: calc(sibling-index() * 0.11s);
+    }
+  }
+
+  @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+    .nx-eq-grid > .nx-eq-bar:nth-child(1) { animation-delay: 0.1s; }
+    .nx-eq-grid > .nx-eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .nx-eq-grid > .nx-eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .nx-eq-grid > .nx-eq-bar:nth-child(4) { animation-delay: 0.4s; }
+    .nx-eq-grid > .nx-eq-bar:nth-child(5) { animation-delay: 0.5s; }
+    .nx-eq-grid > .nx-eq-bar:nth-child(6) { animation-delay: 0.6s; }
+    .nx-eq-grid > .nx-eq-bar:nth-child(7) { animation-delay: 0.7s; }
+    .nx-eq-grid > .nx-eq-bar:nth-child(8) { animation-delay: 0.8s; }
+    .nx-eq-grid > .nx-eq-bar:nth-child(9) { animation-delay: 0.9s; }
   }
 
   .nx-stagger-grid > .nx-stagger-item {

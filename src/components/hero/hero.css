@@ -45,6 +45,17 @@
   transform: translateY(-2px);
 }
 
+.nx-portal-shell {
+  transition: border-color 300ms ease, box-shadow 360ms ease, transform 420ms var(--nx-spring-snap, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.nx-portal-shell:has(.nx-mascot-dock-portal[data-dock-active="true"]) {
+  border-color: rgba(200, 249, 112, 0.9);
+  box-shadow:
+    0 0 42px rgba(200, 249, 112, 0.22),
+    inset 0 0 24px rgba(200, 249, 112, 0.08);
+}
+
 /* --- Animasi Teks Intro Hero Satu-per-Satu Tanpa Menurunkan Kontras WCAG AA --- */
 @keyframes nx-line-mask-up {
   from {
@@ -181,13 +192,140 @@
   );
 }
 
+/* Latar studio sinematik obsidian-chartreuse Section 03 tanpa checkerboard grid */
+.nx-sec03-studio {
+  isolation: isolate;
+  background-color: #060706;
+  background-image:
+    radial-gradient(
+      ellipse 46% 42% at 24% 28%,
+      rgba(166, 232, 60, 0.19) 0%,
+      rgba(114, 172, 32, 0.08) 44%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 30% 26% at 51% 28%,
+      rgba(200, 249, 112, 0.1) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 36% 24% at 94% 42%,
+      rgba(154, 218, 48, 0.13) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 42% 20% at 14% 96%,
+      rgba(188, 244, 68, 0.24) 0%,
+      rgba(126, 186, 30, 0.09) 46%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 36% 22% at 88% 92%,
+      rgba(146, 214, 44, 0.14) 0%,
+      transparent 74%
+    ),
+    linear-gradient(
+      to bottom var(--in-oklab),
+      #090a09 0%,
+      #050605 26%,
+      #060806 64%,
+      #090a09 100%
+    );
+}
+
+@keyframes nx-sec03-ambient {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1.015);
+  }
+}
+
+.nx-sec03-aurora {
+  opacity: 0.88;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nx-sec03-aurora {
+    animation: nx-sec03-ambient 9s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+}
+
+/* Ruang blend terisolasi untuk panggung perisai 3D agar tidak berinteraksi tak terduga dengan ribbon latar */
+.nx-shield-stage-shell {
+  isolation: isolate;
+}
+
+/* Pelebur tepi penuh untuk aset perisai utama sehingga nol batas kotak persegi */
+.nx-stage-shield-feather {
+  mix-blend-mode: screen;
+  filter: brightness(1.04) contrast(1.09);
+  -webkit-mask-image: radial-gradient(
+    ellipse 74% 78% at 50% 48%,
+    #000 32%,
+    rgba(0, 0, 0, 0.78) 54%,
+    rgba(0, 0, 0, 0.24) 74%,
+    transparent 92%
+  );
+  mask-image: radial-gradient(
+    ellipse 74% 78% at 50% 48%,
+    #000 32%,
+    rgba(0, 0, 0, 0.78) 54%,
+    rgba(0, 0, 0, 0.24) 74%,
+    transparent 92%
+  );
+}
+
+/* Pelebur tepi halus untuk aset visual Section 03 agar menyatu mulus ke kanvas obsidian gelap */
+.nx-asset-screen {
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(
+    ellipse 90% 88% at 50% 50%,
+    #000 58%,
+    rgba(0, 0, 0, 0.78) 78%,
+    transparent 98%
+  );
+  mask-image: radial-gradient(
+    ellipse 90% 88% at 50% 50%,
+    #000 58%,
+    rgba(0, 0, 0, 0.78) 78%,
+    transparent 98%
+  );
+}
+
+/* Memotong residu tepi atas pada aset pedestal 12-orbit-platform.webp sehingga murni cincin orbit 3D */
+.nx-asset-pedestal {
+  mix-blend-mode: screen;
+  clip-path: inset(17% 2% 2% 2%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 15%,
+    #000 32%,
+    #000 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 15%,
+    #000 32%,
+    #000 88%,
+    transparent 100%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nx-hero-line-inner,
   .nx-hero-fade-rise,
   .nx-hero-ticker-reveal,
   .nx-sec-text,
   .nx-visual-stage,
-  .nx-visual-float {
+  .nx-visual-float,
+  .nx-sec03-aurora {
     animation: none !important;
     transition: none !important;
     transform: none !important;

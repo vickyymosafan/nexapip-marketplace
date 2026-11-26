@@ -3,14 +3,11 @@ import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
-  Cpu,
-  CreditCard,
-  Infinity as InfinityIcon,
-  ShieldCheck,
 } from "lucide-react";
-import { listCatalogProducts } from "@/application/catalog";
+import { listCatalogProducts, listSection3IntegrityTargets } from "@/application/catalog";
 import { EaProductCard } from "@/components/market/EaProductCard";
 import { NexaPipMarketplaceFlow } from "@/components/home/NexaPipMarketplaceFlow";
+import { NexaPipCuratedStandardsSection } from "@/components/home/NexaPipCuratedStandardsSection";
 import { ScrollScrubHero } from "@/components/hero/ScrollScrubHero";
 import { HomeMascotDirector } from "@/components/hero/HomeMascotDirector";
 import { SectionMascotDock } from "@/components/hero/SectionMascotDock";
@@ -23,7 +20,10 @@ const staggerDelay = (ms: number): CSSProperties =>
   ({ "--delay": `${ms}ms` }) as CSSProperties;
 
 export default async function HomePage() {
-  const allProducts = await listCatalogProducts({ sort: "popular" });
+  const [allProducts, integrityTargets] = await Promise.all([
+    listCatalogProducts({ sort: "popular" }),
+    listSection3IntegrityTargets(),
+  ]);
   const featured = allProducts.filter((p) => p.isFeatured).slice(0, 4);
   const showcase = featured.length > 0 ? featured : allProducts.slice(0, 4);
 
@@ -85,107 +85,7 @@ export default async function HomePage() {
       </section>
 
       {/* 03 // Standar Kurasi & Integritas Biner .ex5 */}
-      <section
-        data-mascot-section="pillars"
-        data-section-visible="false"
-        className="relative overflow-hidden border-b border-[#1F231F] bg-[#090A09]"
-      >
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mb-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            <div className="nx-visual-stage relative lg:col-span-6">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-6 rounded-full bg-[radial-gradient(circle_at_68%_38%,rgba(200,249,112,0.16),transparent_64%)] blur-2xl"
-              />
-              <div className="nx-visual-float group relative mx-auto max-w-xl">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/media/section-3-shield.v1.webp"
-                  alt="Visual perisai verifikasi integritas biner .ex5 NexaPip"
-                  width={1024}
-                  height={576}
-                  loading="eager"
-                  decoding="sync"
-                  className="nx-visual-feather h-auto w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.025]"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center lg:col-span-6 lg:justify-between">
-              <SectionMascotDock
-                id="pillars"
-                label="03 // Kurasi"
-                className="h-28 w-24 shrink-0 sm:h-36 sm:w-28 md:h-40 md:w-32"
-              />
-              <div className="max-w-lg sm:text-right">
-                <p
-                  style={staggerDelay(0)}
-                  className="nx-sec-text font-mono text-xs font-semibold uppercase tracking-wider text-[#C8F970]"
-                >
-                  03 // Standar Kurasi Marketplace
-                </p>
-                <h2
-                  style={staggerDelay(90)}
-                  className="nx-sec-text mt-1.5 text-2xl font-bold tracking-tight text-[#F4F6F4] sm:text-3xl"
-                >
-                  Integritas Biner .EX5 &amp; Kepemilikan Tanpa Batas
-                </h2>
-                <p
-                  style={staggerDelay(180)}
-                  className="nx-sec-text mt-2 text-sm leading-relaxed text-[#8E958E]"
-                >
-                  Setiap berkas di NexaPip melalui validasi signature{" "}
-                  <code className="font-mono text-xs text-[#C8F970]">.ex5</code> asli,
-                  dilengkapi hash <code className="font-mono text-xs text-[#C3C8C2]">SHA-256</code>{" "}
-                  serta preset <code className="font-mono text-xs text-[#C3C8C2]">.set</code>{" "}
-                  agar siap dipasang langsung di MetaTrader 5 Anda.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="nx-stagger-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                icon: InfinityIcon,
-                title: "Sekali Beli, Milik Selamanya",
-                desc: "Tanpa biaya sewa bulanan dan tanpa langganan tersembunyi. Bayar sekali dalam Rupiah untuk akses permanen.",
-              },
-              {
-                icon: ShieldCheck,
-                title: "Inspeksi SHA-256 Otomatis",
-                desc: "Setiap rilis biner .ex5 dicek integritasnya di server dan hanya menerbitkan hasil kompilasi MetaEditor 5 asli.",
-              },
-              {
-                icon: CreditCard,
-                title: "Pembayaran Lokal Instan",
-                desc: "Mendukung QRIS, E-Wallet, dan Virtual Account bank Indonesia via Midtrans dengan pengiriman berkas langsung.",
-              },
-              {
-                icon: Cpu,
-                title: "100% Native MT5 64-Bit",
-                desc: "Dikhususkan untuk arsitektur MetaTrader 5—mendukung multi-simbol satu chart, Hedging, maupun Netting.",
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="nx-stagger-item group rounded-2xl border border-[#1F231F] bg-[#101210]/90 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#C8F970]/45 hover:bg-[#131713]"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#C8F970]/30 bg-[#141D0B] text-[#C8F970] transition-transform duration-300 group-hover:scale-105">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-4 text-sm font-bold text-[#F4F6F4]">{item.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#8E958E]">
-                    {item.desc}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <NexaPipCuratedStandardsSection targets={integrityTargets} />
 
       {/* 04 // Katalog Expert Advisor Unggulan */}
       <section
