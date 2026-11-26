@@ -297,70 +297,90 @@ export function ProductDetailTabs({
         tabIndex={activeTab === "backtest" ? 0 : undefined}
       >
         <div className="space-y-6 pt-6">
-          <EquityCurveChart
-            data={product.equityCurve}
-            symbol={product.symbols[0] || "XAUUSD"}
-          />
+          {product.totalTrades > 0 && product.equityCurve.length >= 2 ? (
+            <>
+              <EquityCurveChart
+                data={product.equityCurve}
+                symbol={product.symbols[0] || "XAUUSD"}
+              />
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {[
-              {
-                label: "Total Profit Bersih",
-                val: `+${product.netProfitPct.toFixed(1)}%`,
-                tone: "text-[#C8F970]",
-              },
-              {
-                label: "Drawdown Ekuitas Maks",
-                val: `${product.maxDrawdownPct.toFixed(2)}%`,
-                tone: "text-amber-300",
-              },
-              {
-                label: "Profit Factor",
-                val: product.profitFactor.toFixed(2),
-                tone: "text-[#F4F6F4]",
-              },
-              {
-                label: "Win Rate",
-                val: `${product.winRatePct.toFixed(1)}%`,
-                tone: "text-[#C8F970]",
-              },
-              {
-                label: "Sharpe Ratio",
-                val: product.sharpeRatio.toFixed(2),
-                tone: "text-[#F4F6F4]",
-              },
-              {
-                label: "Recovery Factor",
-                val: product.recoveryFactor.toFixed(2),
-                tone: "text-[#F4F6F4]",
-              },
-              {
-                label: "Total Transaksi",
-                val: product.totalTrades.toLocaleString("id-ID"),
-                tone: "text-[#C3C8C2]",
-              },
-              {
-                label: "Periode Backtest",
-                val: product.backtestPeriod,
-                tone: "text-[#C3C8C2]",
-              },
-              {
-                label: "Kualitas Pemodelan",
-                val: product.modelingQuality,
-                tone: "text-[#C8F970]",
-              },
-            ].map((m) => (
-              <div
-                key={m.label}
-                className="rounded-xl border border-[#1F231F] bg-[#101210] p-4"
-              >
-                <div className="text-xs text-[#8E958E]">{m.label}</div>
-                <div className={`mt-1 font-mono text-base font-bold tabular-nums ${m.tone}`}>
-                  {m.val}
-                </div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {[
+                  {
+                    label: "Total Profit Bersih",
+                    val: `+${product.netProfitPct.toFixed(1)}%`,
+                    tone: "text-[#C8F970]",
+                  },
+                  {
+                    label: "Drawdown Ekuitas Maks",
+                    val: `${product.maxDrawdownPct.toFixed(2)}%`,
+                    tone: "text-amber-300",
+                  },
+                  {
+                    label: "Profit Factor",
+                    val: product.profitFactor.toFixed(2),
+                    tone: "text-[#F4F6F4]",
+                  },
+                  {
+                    label: "Win Rate",
+                    val: `${product.winRatePct.toFixed(1)}%`,
+                    tone: "text-[#C8F970]",
+                  },
+                  {
+                    label: "Sharpe Ratio",
+                    val: product.sharpeRatio.toFixed(2),
+                    tone: "text-[#F4F6F4]",
+                  },
+                  {
+                    label: "Recovery Factor",
+                    val: product.recoveryFactor.toFixed(2),
+                    tone: "text-[#F4F6F4]",
+                  },
+                  {
+                    label: "Total Transaksi",
+                    val: product.totalTrades.toLocaleString("id-ID"),
+                    tone: "text-[#C3C8C2]",
+                  },
+                  {
+                    label: "Periode Backtest",
+                    val: product.backtestPeriod,
+                    tone: "text-[#C3C8C2]",
+                  },
+                  {
+                    label: "Kualitas Pemodelan",
+                    val: product.modelingQuality,
+                    tone: "text-[#C8F970]",
+                  },
+                ].map((m) => (
+                  <div
+                    key={m.label}
+                    className="rounded-xl border border-[#1F231F] bg-[#101210] p-4"
+                  >
+                    <div className="text-xs text-[#8E958E]">{m.label}</div>
+                    <div className={`mt-1 font-mono text-base font-bold tabular-nums ${m.tone}`}>
+                      {m.val}
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </>
+          ) : (
+            <div className="rounded-xl border border-[#1F231F] bg-[#101210] p-6">
+              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#C8F970]">
+                Data Strategy Tester Riil
+              </p>
+              <h2 className="mt-1.5 text-base font-bold text-[#F4F6F4]">
+                Laporan Backtest Belum Dilampirkan
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#8E958E]">
+                NexaPip tidak menampilkan angka backtest buatan. Laporan dan kurva ekuitas
+                Strategy Tester MT5 untuk <strong>{product.name}</strong> akan tampil di sini
+                setelah hasil pengujian resmi diunggah. Seluruh arsitektur logika, fitur, dan
+                parameter input pada tab <strong>Ringkasan</strong> &amp;{" "}
+                <strong>Parameter &amp; .SET</strong> diambil langsung dari berkas EA asli.
+              </p>
+            </div>
+          )}
         </div>
       </div>
 
@@ -464,7 +484,21 @@ export function ProductDetailTabs({
         hidden={activeTab !== "screenshots"}
         tabIndex={activeTab === "screenshots" ? 0 : undefined}
       >
-        <div className="grid grid-cols-1 gap-4 pt-6 md:grid-cols-2">
+        {product.screenshots.length === 0 ? (
+          <div className="pt-6">
+            <div className="rounded-xl border border-[#1F231F] bg-[#101210] p-6">
+              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#C8F970]">
+                Pratinjau Terminal MT5
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-[#8E958E]">
+                Tangkapan layar chart MetaTrader 5 untuk <strong>{product.name}</strong> belum
+                dilampirkan. Setelah Anda mengunggah tangkapan layar eksekusi live atau Strategy
+                Tester, pratinjau interaktif akan tampil di sini.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 pt-6 md:grid-cols-2">
           {product.screenshots.map((shot) => (
             <div
               key={shot.id}
@@ -506,7 +540,8 @@ export function ProductDetailTabs({
               </div>
             </div>
           ))}
-        </div>
+          </div>
+        )}
 
         <dialog
           ref={dialogRef}

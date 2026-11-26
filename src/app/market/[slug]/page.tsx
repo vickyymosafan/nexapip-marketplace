@@ -97,10 +97,12 @@ export default async function ProductDetailPage(props: {
                     <span className="rounded border border-[#C8F970]/40 bg-[#141D0B] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#C8F970]">
                       {CATEGORY_LABELS[product.category]}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-xs text-amber-300">
-                      <Star className="h-3.5 w-3.5 fill-amber-300" aria-hidden="true" />
-                      {product.avgRating.toFixed(1)} ({product.reviewCount} ulasan)
-                    </span>
+                    {product.reviewCount > 0 && (
+                      <span className="inline-flex items-center gap-1 font-mono text-xs text-amber-300">
+                        <Star className="h-3.5 w-3.5 fill-amber-300" aria-hidden="true" />
+                        {product.avgRating.toFixed(1)} ({product.reviewCount} ulasan)
+                      </span>
+                    )}
                   </div>
 
                   <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#F4F6F4] sm:text-3xl">
@@ -132,32 +134,59 @@ export default async function ProductDetailPage(props: {
               </div>
 
               {/* Strip 4 KPI Inti */}
-              <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-[#1F231F] pt-5 font-mono sm:grid-cols-4">
-                <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
-                  <dt className="text-[11px] uppercase text-[#8E958E]">Profit Bersih</dt>
-                  <dd className="mt-1 text-lg font-bold tabular-nums text-[#C8F970]">
-                    +{product.netProfitPct.toFixed(1)}%
-                  </dd>
-                </div>
-                <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
-                  <dt className="text-[11px] uppercase text-[#8E958E]">Max Drawdown</dt>
-                  <dd className="mt-1 text-lg font-bold tabular-nums text-amber-300">
-                    {product.maxDrawdownPct.toFixed(1)}%
-                  </dd>
-                </div>
-                <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
-                  <dt className="text-[11px] uppercase text-[#8E958E]">Profit Factor</dt>
-                  <dd className="mt-1 text-lg font-bold tabular-nums text-[#F4F6F4]">
-                    {product.profitFactor.toFixed(2)}
-                  </dd>
-                </div>
-                <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
-                  <dt className="text-[11px] uppercase text-[#8E958E]">Win Rate</dt>
-                  <dd className="mt-1 text-lg font-bold tabular-nums text-[#C8F970]">
-                    {product.winRatePct.toFixed(1)}%
-                  </dd>
-                </div>
-              </dl>
+              {product.totalTrades > 0 ? (
+                <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-[#1F231F] pt-5 font-mono sm:grid-cols-4">
+                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                    <dt className="text-[11px] uppercase text-[#8E958E]">Profit Bersih</dt>
+                    <dd className="mt-1 text-lg font-bold tabular-nums text-[#C8F970]">
+                      +{product.netProfitPct.toFixed(1)}%
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                    <dt className="text-[11px] uppercase text-[#8E958E]">Max Drawdown</dt>
+                    <dd className="mt-1 text-lg font-bold tabular-nums text-amber-300">
+                      {product.maxDrawdownPct.toFixed(1)}%
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                    <dt className="text-[11px] uppercase text-[#8E958E]">Profit Factor</dt>
+                    <dd className="mt-1 text-lg font-bold tabular-nums text-[#F4F6F4]">
+                      {product.profitFactor.toFixed(2)}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                    <dt className="text-[11px] uppercase text-[#8E958E]">Win Rate</dt>
+                    <dd className="mt-1 text-lg font-bold tabular-nums text-[#C8F970]">
+                      {product.winRatePct.toFixed(1)}%
+                    </dd>
+                  </div>
+                </dl>
+              ) : (
+                <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-[#1F231F] pt-5 font-mono sm:grid-cols-4">
+                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                    <dt className="text-[11px] uppercase text-[#8E958E]">Format Biner</dt>
+                    <dd className="mt-1 text-base font-bold text-[#C8F970]">MT5 .EX5</dd>
+                  </div>
+                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                    <dt className="text-[11px] uppercase text-[#8E958E]">Ukuran Berkas</dt>
+                    <dd className="mt-1 text-base font-bold tabular-nums text-[#F4F6F4]">
+                      {product.latestRelease
+                        ? `${(product.latestRelease.fileSizeBytes / 1024).toFixed(1)} KB`
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                    <dt className="text-[11px] uppercase text-[#8E958E]">Versi Rilis</dt>
+                    <dd className="mt-1 text-base font-bold tabular-nums text-[#F4F6F4]">
+                      v{product.latestVersion}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                    <dt className="text-[11px] uppercase text-[#8E958E]">Kepemilikan</dt>
+                    <dd className="mt-1 text-base font-bold text-[#C8F970]">Lifetime</dd>
+                  </div>
+                </dl>
+              )}
             </header>
 
             <ProductDetailTabs

@@ -26,10 +26,16 @@ export function EaProductCard({ product }: EaProductCardProps) {
               <span className="truncate font-mono text-[11px] font-medium uppercase tracking-wider text-[#C8F970]">
                 {CATEGORY_LABELS[product.category]}
               </span>
-              <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs tabular-nums text-amber-300">
-                <Star className="h-3 w-3 fill-amber-300" aria-hidden="true" />
-                {product.avgRating.toFixed(1)}
-              </span>
+              {product.reviewCount > 0 ? (
+                <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs tabular-nums text-amber-300">
+                  <Star className="h-3 w-3 fill-amber-300" aria-hidden="true" />
+                  {product.avgRating.toFixed(1)}
+                </span>
+              ) : (
+                <span className="shrink-0 rounded border border-[#C8F970]/35 bg-[#141D0B] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#C8F970]">
+                  .EX5
+                </span>
+              )}
             </div>
 
             <h3 className="mt-0.5 truncate text-base font-bold tracking-tight text-[#F4F6F4] transition-colors group-hover:text-[#C8F970]">
@@ -63,33 +69,58 @@ export function EaProductCard({ product }: EaProductCardProps) {
           <span className="text-[#8E958E]">v{product.latestVersion}</span>
         </div>
 
-        {/* Panel Sparkline Ekuitas & 3 Metrik Utama */}
-        <div className="mt-3 rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
-          <div className="h-11 w-full">
-            <EquitySparkline values={product.equitySparkline} height={44} />
-          </div>
+        {/* Panel Sparkline Ekuitas atau Spesifikasi Biner Riil */}
+        {product.totalTrades > 0 && product.equitySparkline.length >= 2 ? (
+          <div className="mt-3 rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+            <div className="h-11 w-full">
+              <EquitySparkline values={product.equitySparkline} height={44} />
+            </div>
 
-          <dl className="mt-2.5 grid grid-cols-3 gap-2 border-t border-[#181B18] pt-2.5 font-mono">
-            <div>
-              <dt className="text-[11px] uppercase text-[#8E958E]">Profit</dt>
-              <dd className="text-xs font-bold tabular-nums text-[#C8F970]">
-                +{product.netProfitPct.toFixed(0)}%
-              </dd>
+            <dl className="mt-2.5 grid grid-cols-3 gap-2 border-t border-[#181B18] pt-2.5 font-mono">
+              <div>
+                <dt className="text-[11px] uppercase text-[#8E958E]">Profit</dt>
+                <dd className="text-xs font-bold tabular-nums text-[#C8F970]">
+                  +{product.netProfitPct.toFixed(0)}%
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11px] uppercase text-[#8E958E]">Max DD</dt>
+                <dd className="text-xs font-bold tabular-nums text-amber-300">
+                  {product.maxDrawdownPct.toFixed(1)}%
+                </dd>
+              </div>
+              <div className="text-right">
+                <dt className="text-[11px] uppercase text-[#8E958E]">PF</dt>
+                <dd className="text-xs font-bold tabular-nums text-[#F4F6F4]">
+                  {product.profitFactor.toFixed(2)}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        ) : (
+          <div className="mt-3 rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3 font-mono">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="text-[#8E958E]">ARSITEKTUR BINER</span>
+              <span className="text-[#C8F970]">MT5 Build {product.mt5MinBuild}+</span>
             </div>
-            <div>
-              <dt className="text-[11px] uppercase text-[#8E958E]">Max DD</dt>
-              <dd className="text-xs font-bold tabular-nums text-amber-300">
-                {product.maxDrawdownPct.toFixed(1)}%
-              </dd>
-            </div>
-            <div className="text-right">
-              <dt className="text-[11px] uppercase text-[#8E958E]">PF</dt>
-              <dd className="text-xs font-bold tabular-nums text-[#F4F6F4]">
-                {product.profitFactor.toFixed(2)}
-              </dd>
-            </div>
-          </dl>
-        </div>
+            <dl className="mt-2.5 grid grid-cols-3 gap-2 border-t border-[#181B18] pt-2.5">
+              <div>
+                <dt className="text-[11px] uppercase text-[#8E958E]">Format</dt>
+                <dd className="text-xs font-bold text-[#C8F970]">.EX5 Asli</dd>
+              </div>
+              <div>
+                <dt className="text-[11px] uppercase text-[#8E958E]">Deposit Min</dt>
+                <dd className="text-xs font-bold tabular-nums text-[#F4F6F4]">
+                  {formatIdr(product.minDepositIdr)}
+                </dd>
+              </div>
+              <div className="text-right">
+                <dt className="text-[11px] uppercase text-[#8E958E]">Preset</dt>
+                <dd className="text-xs font-bold text-[#C3C8C2]">.SET Resmi</dd>
+              </div>
+            </dl>
+          </div>
+        )}
       </div>
 
       {/* Footer Harga Tunggal Lifetime */}

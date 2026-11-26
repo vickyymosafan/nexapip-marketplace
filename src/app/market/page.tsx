@@ -33,10 +33,11 @@ export default async function MarketPage(props: {
     sp.category && VALID_CATEGORIES.has(sp.category) ? sp.category : "ALL"
   ) as StrategyCategory | "ALL";
 
+  const backtested = products.filter((p) => p.totalTrades > 0);
   const avgPf =
-    products.length > 0
-      ? (products.reduce((s, p) => s + p.profitFactor, 0) / products.length).toFixed(2)
-      : "2.40";
+    backtested.length > 0
+      ? (backtested.reduce((s, p) => s + p.profitFactor, 0) / backtested.length).toFixed(2)
+      : null;
 
   return (
     <div className="bg-[#090A09]">
@@ -72,10 +73,10 @@ export default async function MarketPage(props: {
               <div className="rounded-xl border border-[#1F231F] bg-[#101210] px-4 py-3">
                 <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#C8F970]">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Rata-Rata PF
+                  {avgPf ? "Rata-Rata PF" : "Katalog Aktif"}
                 </div>
                 <div className="mt-1 font-mono text-sm font-bold tabular-nums text-[#F4F6F4]">
-                  {avgPf} ({products.length} EA)
+                  {avgPf ? `${avgPf} (${products.length} EA)` : `${products.length} EA (.EX5)`}
                 </div>
               </div>
             </div>

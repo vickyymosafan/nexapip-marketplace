@@ -27,12 +27,13 @@ export default async function HomePage() {
   const featured = allProducts.filter((p) => p.isFeatured).slice(0, 4);
   const showcase = featured.length > 0 ? featured : allProducts.slice(0, 4);
 
+  const backtested = allProducts.filter((p) => p.totalTrades > 0);
   const avgProfitFactor =
-    allProducts.length > 0
+    backtested.length > 0
       ? (
-          allProducts.reduce((s, p) => s + p.profitFactor, 0) / allProducts.length
+          backtested.reduce((s, p) => s + p.profitFactor, 0) / backtested.length
         ).toFixed(2)
-      : "2,40";
+      : null;
 
   return (
     <HomeMascotDirector>
@@ -252,7 +253,11 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="nx-stagger-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            className={`nx-stagger-grid grid grid-cols-1 gap-4 ${
+              showcase.length <= 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-4"
+            }`}
+          >
             {showcase.map((product) => (
               <EaProductCard key={product.id} product={product} />
             ))}

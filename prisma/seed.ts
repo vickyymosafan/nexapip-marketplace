@@ -1,68 +1,14 @@
 import "dotenv/config";
+import fs from "node:fs/promises";
+import path from "node:path";
 import prisma from "../src/infrastructure/db/prisma";
 import type { Prisma } from "../src/generated/prisma/client";
 import { hashPassword } from "../src/infrastructure/auth/password";
-import { buildSampleEx5Artifact, inspectEx5Binary } from "../src/domain/ex5";
+import { inspectEx5Binary } from "../src/domain/ex5";
 import { saveDeterministicSeedEx5Binary } from "../src/infrastructure/storage/ex5Storage";
-import type { EquityPoint, StrategyCategory } from "../src/domain/types";
+import type { EaParameter, StrategyCategory } from "../src/domain/types";
 
-function buildCurve(
-  startBalance: number,
-  netProfitPct: number,
-  maxDdPct: number,
-  seedOffset: number
-): EquityPoint[] {
-  const months = [
-    "2024-01",
-    "2024-03",
-    "2024-05",
-    "2024-07",
-    "2024-09",
-    "2024-11",
-    "2025-01",
-    "2025-03",
-    "2025-05",
-    "2025-07",
-    "2025-09",
-    "2025-11",
-    "2026-01",
-    "2026-03",
-    "2026-05",
-  ];
-  const targetEnd = startBalance * (1 + netProfitPct / 100);
-  const points: EquityPoint[] = [];
-
-  for (let i = 0; i < months.length; i++) {
-    const progress = i / (months.length - 1);
-    const wave =
-      Math.sin((i + seedOffset) * 1.15) * (maxDdPct * 0.35) +
-      Math.cos((i + seedOffset) * 0.7) * (maxDdPct * 0.2);
-    const eased = Math.pow(progress, 0.92);
-    const balance = Math.round(
-      startBalance + (targetEnd - startBalance) * eased + startBalance * (wave / 100)
-    );
-    const ddLocal =
-      i === 0
-        ? 0
-        : Number(
-            Math.max(
-              0.4,
-              Math.min(maxDdPct, Math.abs(Math.sin((i + seedOffset) * 1.45)) * maxDdPct)
-            ).toFixed(2)
-          );
-    const equity = Math.round(balance * (1 - ddLocal / 100));
-    points.push({
-      date: months[i],
-      balance: i === 0 ? startBalance : Math.max(startBalance * 0.95, balance),
-      equity: i === 0 ? startBalance : Math.max(startBalance * 0.92, equity),
-      drawdownPct: ddLocal,
-    });
-  }
-
-  return points;
-}
-
-interface SeedProductSpec {
+interface RealProductSpec {
   slug: string;
   name: string;
   tagline: string;
@@ -78,488 +24,391 @@ interface SeedProductSpec {
   timeframes: string[];
   features: string[];
   isFeatured: boolean;
-  netProfitPct: number;
-  maxDrawdownPct: number;
-  profitFactor: number;
-  winRatePct: number;
-  sharpeRatio: number;
-  recoveryFactor: number;
-  totalTrades: number;
-  backtestPeriod: string;
   version: string;
   changelog: string;
-  magicNumber: number;
-  seedOffset: number;
+  sourceEx5Path: string;
+  downloadFilename: string;
+  storageFilename: string;
+  parameters: EaParameter[];
+  presetContent: string;
 }
 
-const MODELING_QUALITY_ID = "99,9% Tick Riil";
+const ROOT = process.cwd();
 
-const SEED_PRODUCTS: SeedProductSpec[] = [
+const REAL_PRODUCTS: RealProductSpec[] = [
   {
-    slug: "aurum-pulse-xauusd",
-    name: "Aurum Pulse XAUUSD",
+    slug: "quantgridpro-v6",
+    name: "QuantGridPro v6.0",
     tagline:
-      "Mesin breakout sesi London-New York untuk emas (XAUUSD) dengan pengaman spread dan hard Stop Loss wajib.",
+      "Institutional Multi-Pair Adaptive Grid & Regime Scalper dengan MA44+ATR Band, Regime Switch (ADX+ER), Dynamic Auto-Hedge CloseBy, Smart Pruning & News Calendar MT5.",
     description:
-      "Aurum Pulse XAUUSD dirancang khusus untuk pasar emas MetaTrader 5. Algoritma ini memindai kompresi volatilitas saat transisi sesi London dan New York menggunakan filter ATR dinamis serta konfirmasi arah timeframe H1. Setiap transaksi langsung terlindungi Stop Loss tetap tanpa martingale maupun averaging berisiko.",
-    category: "GOLD_XAUUSD",
-    emblemCode: "AP5",
-    emblemAccent: "gold",
-    priceIdr: 4_490_000,
-    minDepositIdr: 5_000_000,
-    mt5MinBuild: 4260,
-    recommendedBrokerType: "Raw ECN / Spread Emas < 25 poin",
-    symbols: ["XAUUSD"],
-    timeframes: ["M15", "H1"],
-    features: [
-      "Stop Loss dan Take Profit berbasis ATR otomatis di setiap order (bebas martingale)",
-      "Filter pelebaran spread dan jeda otomatis menjelang rilis berita makro USD",
-      "Trailing Stop Loss bertingkat mengunci keuntungan saat tren emas berlanjut",
-      "Tersedia preset resmi .set siap muat untuk akun standar maupun ECN MT5",
-    ],
-    isFeatured: true,
-    netProfitPct: 312.4,
-    maxDrawdownPct: 7.8,
-    profitFactor: 2.46,
-    winRatePct: 68.4,
-    sharpeRatio: 3.12,
-    recoveryFactor: 8.65,
-    totalTrades: 1428,
-    backtestPeriod: "2021.01 - 2026.06",
-    version: "2.4.0",
-    changelog:
-      "v2.4.0: Optimasi filter volatilitas pembukaan New York dan pembaruan preset XAUUSD untuk MT5 Build 4260+.",
-    magicNumber: 551001,
-    seedOffset: 1,
-  },
-  {
-    slug: "vanguard-propguard-mt5",
-    name: "Vanguard PropGuard MT5",
-    tagline:
-      "Expert Advisor rendah drawdown (< 4,5%) yang dibangun sesuai batas rugi harian tantangan akun Prop-Firm.",
-    description:
-      "Vanguard PropGuard MT5 memprioritaskan ketahanan modal di atas agresivitas lot. Menggabungkan filter struktur pasar H1 dengan entri koreksi M15 pada EURUSD, GBPUSD, dan XAUUSD, EA ini menanamkan pemutus arus ekuitas harian ketat serta penutupan posisi otomatis sebelum akhir pekan.",
-    category: "PROP_FIRM",
-    emblemCode: "VP5",
-    emblemAccent: "emerald",
-    priceIdr: 5_990_000,
-    minDepositIdr: 10_000_000,
-    mt5MinBuild: 4260,
-    recommendedBrokerType: "Server MT5 Prop-Firm / Raw ECN",
-    symbols: ["EURUSD", "GBPUSD", "XAUUSD"],
-    timeframes: ["M15", "H1"],
-    features: [
-      "Pengunci Ekuitas Harian Ketat (default 3,0%) + Pemutus Arus Floating Drawdown",
-      "Jeda otomatis sebelum rilis berita utama NFP, FOMC, dan CPI",
-      "Penutupan posisi otomatis menjelang penutupan pasar hari Jumat",
-      "Dilengkapi preset resmi .set untuk profil evaluasi Prop-Firm konservatif",
-    ],
-    isFeatured: true,
-    netProfitPct: 148.6,
-    maxDrawdownPct: 4.2,
-    profitFactor: 2.68,
-    winRatePct: 71.2,
-    sharpeRatio: 3.64,
-    recoveryFactor: 11.4,
-    totalTrades: 964,
-    backtestPeriod: "2021.01 - 2026.06",
-    version: "3.1.2",
-    changelog:
-      "v3.1.2: Penambahan deteksi otomatis selisih jam server broker serta penyempurnaan modul penutupan hari Jumat.",
-    magicNumber: 551002,
-    seedOffset: 2,
-  },
-  {
-    slug: "velocity-eurusd-scalper",
-    name: "Velocity EURUSD Scalper",
-    tagline:
-      "Scalper mean-reversion mikrostruktur M5 presisi tinggi khusus kuotasi Raw ECN spread tipis.",
-    description:
-      "Velocity EURUSD Scalper menangkap ketimpangan likuiditas jangka pendek saat transisi volatilitas rendah pada EURUSD dan USDCHF. Mengandalkan penyaring kecepatan tick dan telemetri spread real-time, robot ini menghindari kondisi spread melebar dan menutup posisi cepat dengan rasio risiko terukur.",
-    category: "SCALPER",
-    emblemCode: "VS5",
-    emblemAccent: "cyan",
-    priceIdr: 3_490_000,
-    minDepositIdr: 3_000_000,
-    mt5MinBuild: 4260,
-    recommendedBrokerType: "Raw ECN (< 5 poin EURUSD, VPS < 15ms)",
-    symbols: ["EURUSD", "USDCHF"],
-    timeframes: ["M5"],
-    features: [
-      "Filter spread & slippage berbasis tick menolak eksekusi harga broker yang buruk",
-      "Rata-rata durasi tahan posisi di bawah 38 menit tanpa biaya swap menginap",
-      "Pengatur jendela sesi Asia–Eropa yang mudah disesuaikan lewat parameter input",
-      "Beban CPU sangat ringan sehingga aman berdampingan dengan chart MT5 lainnya",
-    ],
-    isFeatured: true,
-    netProfitPct: 224.8,
-    maxDrawdownPct: 6.4,
-    profitFactor: 2.18,
-    winRatePct: 76.5,
-    sharpeRatio: 2.89,
-    recoveryFactor: 7.42,
-    totalTrades: 3180,
-    backtestPeriod: "2021.01 - 2026.06",
-    version: "1.9.4",
-    changelog:
-      "v1.9.4: Memperketat ambang konfirmasi ketimpangan tick dan menyempurnakan jeda rollover harian.",
-    magicNumber: 551003,
-    seedOffset: 3,
-  },
-  {
-    slug: "macrotrend-multi-pair",
-    name: "MacroTrend Multi-Pair",
-    tagline:
-      "Mesin portofolio momentum multi-mata uang H1/H4 cukup dari satu chart dengan penyeimbang ATR.",
-    description:
-      "Pasang pada satu chart EURUSD H1 untuk memperdagangkan empat pasangan mata uang utama sekaligus. MacroTrend Multi-Pair memeringkat kekuatan tren memakai kanal Donchian adaptif dan menyesuaikan ukuran lot berbanding terbalik terhadap ATR tiap simbol agar risiko portofolio selalu seimbang.",
-    category: "TREND",
-    emblemCode: "MT5",
-    emblemAccent: "emerald",
-    priceIdr: 4_990_000,
-    minDepositIdr: 10_000_000,
-    mt5MinBuild: 4260,
-    recommendedBrokerType: "Akun Standard atau Raw ECN (Disarankan Swap Rendah)",
-    symbols: ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD"],
-    timeframes: ["H1", "H4"],
-    features: [
-      "Eksekusi multi-simbol asli MT5 cukup dari satu chart aktif",
-      "Paritas volatilitas inverse-ATR menjaga keseimbangan bobot risiko semua pair",
-      "Pelindung korelasi bawaan membatasi eksposur bersih terhadap USD",
-      "Kompatibel penuh dengan mode Hedging maupun Netting pada MetaTrader 5 64-bit",
-    ],
-    isFeatured: true,
-    netProfitPct: 286.1,
-    maxDrawdownPct: 9.3,
-    profitFactor: 2.29,
-    winRatePct: 54.8,
-    sharpeRatio: 2.74,
-    recoveryFactor: 6.95,
-    totalTrades: 1120,
-    backtestPeriod: "2020.01 - 2026.06",
-    version: "2.2.1",
-    changelog:
-      "v2.2.1: Menambahkan parameter batas korelasi USD dan menyempurnakan penskalaan volatilitas pasangan JPY.",
-    magicNumber: 551004,
-    seedOffset: 4,
-  },
-  {
-    slug: "tokyo-range-breaker",
-    name: "Tokyo Range Breaker",
-    tagline:
-      "EA breakout kompresi sesi Asia yang membidik ekspansi likuiditas pembukaan Frankfurt & London.",
-    description:
-      "Tokyo Range Breaker memetakan kotak konsolidasi sesi Asia secara presisi dan mengeksekusi breakout tersaring volatilitas menjelang pembukaan pasar Eropa. Dirancang untuk GBPJPY, EURJPY, dan XAUUSD dengan konfirmasi retest untuk menghindari false breakout.",
-    category: "NEWS_FILTER",
-    emblemCode: "TR5",
-    emblemAccent: "gold",
-    priceIdr: 2_790_000,
-    minDepositIdr: 5_000_000,
-    mt5MinBuild: 4260,
-    recommendedBrokerType: "Raw ECN / STP dengan Eksekusi Cepat Sesi London",
-    symbols: ["GBPJPY", "EURJPY", "XAUUSD"],
-    timeframes: ["M15"],
-    features: [
-      "Penyelarasan otomatis zona waktu GMT & Daylight Saving Time (DST)",
-      "Menyaring rentang sesi Asia yang terlalu lebar agar tidak mengejar harga jenuh",
-      "Pengunci profit parsial pada 1,2R disertai geser Stop Loss ke titik impas",
-      "Visualisasi kotak rentang sesi yang bersih dan ringan langsung di chart MT5",
-    ],
-    isFeatured: false,
-    netProfitPct: 176.3,
-    maxDrawdownPct: 8.1,
-    profitFactor: 2.05,
-    winRatePct: 63.1,
-    sharpeRatio: 2.45,
-    recoveryFactor: 5.8,
-    totalTrades: 1094,
-    backtestPeriod: "2021.01 - 2026.06",
-    version: "1.6.0",
-    changelog:
-      "v1.6.0: Menambahkan tabel kalender DST AS/Eropa otomatis hingga 2029 dan mempertajam filter GBPJPY.",
-    magicNumber: 551005,
-    seedOffset: 5,
-  },
-  {
-    slug: "stratos-volatility-breakout",
-    name: "Stratos Volatility Breakout",
-    tagline:
-      "Mesin momentum pembukaan bursa New York untuk US30 & NAS100 dengan trailing Stop Loss berbasis struktur.",
-    description:
-      "Stratos Volatility Breakout berfokus pada ekspansi indeks saham AS selama 120 menit pertama pembukaan pasar tunai New York. Robot ini mendeteksi lonjakan volume institusional pada US30 dan NAS100, lalu masuk saat koreksi harga dengan normalisasi ukuran kontrak lintas broker.",
-    category: "TREND",
-    emblemCode: "SV5",
-    emblemAccent: "cyan",
-    priceIdr: 3_990_000,
-    minDepositIdr: 10_000_000,
-    mt5MinBuild: 4260,
-    recommendedBrokerType: "Broker Indeks Raw ECN (US30 / NAS100 / USTEC)",
-    symbols: ["NAS100", "US30"],
-    timeframes: ["M5", "M15"],
-    features: [
-      "Normalisasi otomatis perbedaan ukuran kontrak indeks antar broker MT5",
-      "Hanya bertransaksi pada jendela likuiditas pembukaan pasar tunai New York",
-      "Trailing Stop Loss berbasis struktur swing mengunci keuntungan saat hari tren kuat",
-      "Batas maksimal 2 posisi per hari mencegah overtrading saat pasar datar",
-    ],
-    isFeatured: false,
-    netProfitPct: 264.0,
-    maxDrawdownPct: 10.4,
-    profitFactor: 2.14,
-    winRatePct: 59.2,
-    sharpeRatio: 2.51,
-    recoveryFactor: 6.18,
-    totalTrades: 842,
-    backtestPeriod: "2021.06 - 2026.06",
-    version: "2.0.3",
-    changelog:
-      "v2.0.3: Menambahkan pemetaan otomatis alias simbol untuk kuotasi USTEC / DJ30 / US30.cash.",
-    magicNumber: 551006,
-    seedOffset: 6,
-  },
-  {
-    slug: "sentinel-drawdown-manager",
-    name: "Sentinel Drawdown Manager",
-    tagline:
-      "Utilitas penjaga risiko MT5, tangga penutupan profit parsial 3 tahap, dan pemutus arus ekuitas.",
-    description:
-      "Sentinel Drawdown Manager mendampingi transaksi manual maupun EA lain di terminal MT5 Anda. Utilitas ini memantau floating equity secara real-time, menegakkan batas rugi harian dan mingguan, mengamankan profit parsial bertahap, serta menonaktifkan AutoTrading seketika saat batas drawdown terlampaui.",
-    category: "UTILITY",
-    emblemCode: "SD5",
-    emblemAccent: "slate",
-    priceIdr: 1_490_000,
-    minDepositIdr: 1_500_000,
-    mt5MinBuild: 4260,
-    recommendedBrokerType: "Semua Broker MetaTrader 5 (Hedging maupun Netting)",
-    symbols: ["ALL_SYMBOLS"],
-    timeframes: ["M1", "M5", "H1"],
-    features: [
-      "Melindungi transaksi manual maupun portofolio multi-EA berdasarkan Magic Number",
-      "Tangga Take Profit parsial 3 tahap disertai geser Stop Loss ke titik impas otomatis",
-      "Pemutus darurat ekuitas instan menutup seluruh posisi terbuka & pending order",
-      "Panel HUD gelap ringan langsung di chart MT5 tanpa memperlambat eksekusi",
-    ],
-    isFeatured: false,
-    netProfitPct: 42.0,
-    maxDrawdownPct: 2.9,
-    profitFactor: 3.15,
-    winRatePct: 81.0,
-    sharpeRatio: 3.9,
-    recoveryFactor: 9.8,
-    totalTrades: 512,
-    backtestPeriod: "2022.01 - 2026.06",
-    version: "4.0.1",
-    changelog:
-      "v4.0.1: Kompatibilitas penuh mode akun Netting serta pembaruan tampilan HUD panel risiko.",
-    magicNumber: 551007,
-    seedOffset: 7,
-  },
-  {
-    slug: "atlas-institutional-grid",
-    name: "Atlas Institutional Grid",
-    tagline:
-      "Mesin keranjang posisi berbatas volatilitas ATR untuk pasangan silang FX dengan hard Stop Loss ekuitas.",
-    description:
-      "Atlas Institutional Grid menerapkan jarak keranjang geometris terbatas khusus pada pasangan silang mata uang mean-reverting (AUDCAD, EURCHF, NZDCAD). Berbeda dari martingale tanpa kendali, Atlas menegakkan batas kedalaman maksimal 5 level, pelebaran jarak ATR, dan hard Stop Loss ekuitas akun.",
+      "QuantGridPro v6.0 adalah Expert Advisor MetaTrader 5 (.ex5) arsitektur institusional untuk akun Cent (USC), Standard, maupun Raw-Zero dengan deteksi otomatis mata uang akun (USC/IDR/USD/EUR/JPY) dan profil instrumen (FX, XAUUSD, Crypto, Indeks). Mesin entri memadukan SMA 44 dengan deviasi ATR Band agar terhindar dari chop sempit, lalu menyaring arah tren menggunakan Regime Switch berbasis ADX(14) dan Kaufman Efficiency Ratio(20) sehingga entri counter-trend otomatis dijeda saat tren kuat. Manajemen posisi dilengkapi Hybrid ATR + Geometric Staged Grid (5 layer per grup), Dynamic Auto-Hedge 2 arah + TRADE_ACTION_CLOSE_BY (hemat 1x spread), Smart Grid Pruning ('Close-Farthest' dari reserve profit hedge), Group-Scaled Trailing SL+, Dynamic Daily Profit 5H Rolling Block dengan Grossman-Zhou Ratchet & House-Money Boost, Filter Berita High-Impact bawaan MT5 (Zero DLL), serta Split Modular ARGB Canvas HUD interaktif + indikator tertanam DualMA (MA44 & MA332).",
     category: "GRID_HEDGING",
-    emblemCode: "AG5",
-    emblemAccent: "gold",
-    priceIdr: 3_290_000,
-    minDepositIdr: 15_000_000,
+    emblemCode: "QGP6",
+    emblemAccent: "emerald",
+    priceIdr: 2_500_000,
+    minDepositIdr: 5_000_000,
     mt5MinBuild: 4260,
-    recommendedBrokerType: "Akun MT5 Hedging / Raw ECN Spread Rendah",
-    symbols: ["AUDCAD", "EURCHF", "NZDCAD"],
+    recommendedBrokerType: "Akun MT5 Hedging (Cent / Standard / Raw ECN) dengan dukungan CloseBy",
+    symbols: ["XAUUSD", "EURUSD", "GBPUSD", "BTCUSD", "US30"],
+    timeframes: ["M1", "M5", "M15"],
+    features: [
+      "Sinyal Entri MA44 + ATR Deviation Band (InpEntryAtrBandMult 0.35) untuk menyaring konsolidasi sempit",
+      "Regime Switch Institusional: ADX(14) + Kaufman Efficiency Ratio(20) otomatis menjeda counter-trend saat Strong Uptrend/Downtrend",
+      "Hybrid ATR + Geometric Staged Grid: 5 layer per grup, jarak dasar adaptif ATR, ekspansi geometris 1.20x (maks 2.50x) & rem DD ekuitas 25%",
+      "Dynamic Auto-Hedge 2 Arah (trigger 20 layer, rasio 35% dinamis) + TRADE_ACTION_CLOSE_BY untuk menghemat 1x spread",
+      "Smart Grid Pruning ('Close-Farthest'): menyisihkan 55% profit realisasi hedge/lawan ke Reserve Pool untuk memangkas layer terjauh",
+      "Group-Scaled Profit Trailing SL+ (+5 pips per kenaikan grup di atas Effective BEP) & Async Bulk Close",
+      "Dynamic Daily Profit 5-Jam Rolling Block: Grossman-Zhou Ratchet Lock 70%, bobot sesi UTC (Asia/London/Overlap/Rollover Dead Zone) & House-Money Boost",
+      "Native MQL5 Economic Calendar News Filter (Zero DLL): jeda otomatis 20 menit sebelum & 15 menit sesudah berita High Impact",
+      "Split Modular ARGB Canvas HUD (Left Execution Rail + Bottom Telemetry Dock) tema Dark Obsidian / Crisp Swiss Light + Ask-Line Countdown & DualMA tertanam",
+    ],
+    isFeatured: true,
+    version: "6.0.0",
+    changelog:
+      "v6.0.0: Rilis resmi biner .ex5 QuantGridPro v6.0 dengan Split Modular ARGB HUD, Regime Switch (ADX+ER), Smart Grid Pruning, Dynamic 5H Ratchet, dan Native MT5 News Filter.",
+    sourceEx5Path: "QuantGridPro_v6.ex5",
+    downloadFilename: "QuantGridPro_v6.ex5",
+    storageFilename: "quantgridpro-v6-6.0.0.ex5",
+    parameters: [
+      {
+        group: "1. Identitas & Profil Akun",
+        name: "InpAssetProfile",
+        type: "ENUM_ASSET_PROFILE",
+        defaultValue: "PROFILE_AUTO",
+        description: "Auto-deteksi kelas aset (FX Major/Minor, Gold XAUUSD, Crypto, atau Indeks CFD) serta auto-deteksi akun Cent/Standard/Raw.",
+      },
+      {
+        group: "2. Capital Scaling",
+        name: "InpLotMode",
+        type: "ENUM_LOT_MODE",
+        defaultValue: "LOT_MODE_FIXED",
+        description: "Pilih Fixed Base Lot (0.01) atau Auto Volatility-Targeted Compounding (InpRiskPctPerCycle 1.5% / Survival 450 pips).",
+      },
+      {
+        group: "2. Capital Scaling",
+        name: "InpMaxNewEntryDDPct",
+        type: "double",
+        defaultValue: "25.0",
+        description: "Rem Drawdown % Ekuitas: menjeda pembukaan siklus baru saat DD melampaui ambang batas tanpa cut loss paksa.",
+      },
+      {
+        group: "3. Staged Grid Adaptif",
+        name: "InpBatchStepLayers",
+        type: "int",
+        defaultValue: "5",
+        description: "Jumlah layer per grup bertingkat dengan jarak adaptif ATR(14, M5) dan ekspansi geometris 1.20x per grup.",
+      },
+      {
+        group: "4. Sinyal & Regime Switch",
+        name: "InpEnableRegimeFilter",
+        type: "bool",
+        defaultValue: "true",
+        description: "Aktifkan deteksi Regime (ADX >= 28.0 & Kaufman ER >= 0.48 pada M5) + filter spread maksimal (12.0 pips).",
+      },
+      {
+        group: "5. Dynamic Auto-Hedge",
+        name: "InpHedgeTriggerLayers",
+        type: "int",
+        defaultValue: "20",
+        description: "Mengaktifkan Auto-Hedge 2 arah (rasio dinamis 35%) + TRADE_ACTION_CLOSE_BY saat layer mencapai ambang.",
+      },
+      {
+        group: "6. Smart Grid Pruning",
+        name: "InpPruneStartLayers",
+        type: "int",
+        defaultValue: "10",
+        description: "Mulai memangkas layer terjauh memakai 55% reserve profit hedge/lawan dengan buffer profit bersih minimal 10%.",
+      },
+      {
+        group: "7. Trailing SL+",
+        name: "InpBaseTrailingPips",
+        type: "double",
+        defaultValue: "10.0",
+        description: "Aktivasi Trailing SL+ grup 1 (10 pips > Effective BEP, bonus +5p/grup, jarak trailing 5p, step 1p).",
+      },
+      {
+        group: "8. Dynamic Daily Profit",
+        name: "InpBaseBlockTargetPct",
+        type: "double",
+        defaultValue: "0.50",
+        description: "Target profit per blok 5 jam dengan Grossman-Zhou Ratchet Floor 70%, bobot sesi UTC, dan House-Money Boost (hingga 1.50x).",
+      },
+      {
+        group: "9. News Filter MT5",
+        name: "InpEnableNewsFilter",
+        type: "bool",
+        defaultValue: "true",
+        description: "Filter kalender ekonomi bawaan MT5 (Zero DLL): pause siklus baru 20 menit sebelum & 15 menit sesudah berita High Impact.",
+      },
+      {
+        group: "10. Modular HUD",
+        name: "InpShowHUD",
+        type: "bool",
+        defaultValue: "true",
+        description: "Menampilkan Split Modular ARGB HUD (Left Rail + Bottom Dock), Ask-Line Countdown, serta DualMA (MA44 & MA332) di chart.",
+      },
+    ],
+    presetContent: `; Preset Resmi NexaPip — QuantGridPro v6.0
+; Platform: MetaTrader 5 (.ex5) Build 4260+ (Hedging Account)
+InpAssetProfile=0
+InpAutoDetectPips=true
+InpLotMode=0
+InpBaseLot=0.01
+InpMaxNewEntryDDPct=25.0
+InpBatchStepLayers=5
+InpGridDistancePips=15.0
+InpUseAtrAdaptiveGrid=true
+InpGroupStepFactor=1.20
+InpMAPeriod=44
+InpEntryAtrBandMult=0.35
+InpEnableRegimeFilter=true
+InpTrendADXThreshold=28.0
+InpTrendERThreshold=0.48
+InpEnableSpreadFilter=true
+InpMaxSpreadPips=12.0
+InpEnableHedge=true
+InpHedgeTriggerLayers=20
+InpUseCloseBySpreadSaver=true
+InpEnableGridPruning=true
+InpPruneStartLayers=10
+InpDynamicTrailing=true
+InpBaseTrailingPips=10.0
+InpEnableDynDailyProfit=true
+InpProfitBlockHours=5
+InpBaseBlockTargetPct=0.50
+InpRatchetLockPct=70.0
+InpEnableNewsFilter=true
+InpNewsBeforeMinutes=20
+InpNewsAfterMinutes=15
+InpShowHUD=true
+`,
+  },
+  {
+    slug: "scalpzone-ea-v5",
+    name: "ScalpZone EA v5.10",
+    tagline:
+      "Quantum Precision Hunter — Adaptive Donchian & ATR Straddle Breakout EA dengan Dynamic Auto-Lot Compounding, Strict H1 EMA Trend Filter & 5-Stage Profit Ratchet.",
+    description:
+      "ScalpZone EA v5.10 ('Quantum Precision Hunter') adalah Expert Advisor scalping breakout MetaTrader 5 (.ex5) berbasis pending order straddle (Buy Stop / Sell Stop) yang membidik ekspansi momentum presisi. Mesin straddle dapat berjalan dalam mode Adaptive Dynamic ATR (ATR 14 M15 x 1.1 dengan clamp 25–80 pips) maupun Donchian High/Low Channel (24 bar M15 + buffer 10 pips), otomatis membatalkan pending lawan saat satu sisi terpicu agar bebas posisi berlawanan ganda. Setiap posisi terlindungi Initial Stop Loss ketat (26 pips), Dynamic Auto-Lot Risk Compounding berbasis OrderCalcMargin (batas 70% free margin), filter tren H1 Dual-EMA (EMA 15 vs EMA 45 mode Strict), Spread Guard (maks 3.5 pips), Post-Loss Anti-Whipsaw Shield (600 detik), serta 5-Stage High-Yield Profit Ratchet hingga Dynamic Runner Trail (TP maks 350 pips) dan Animated Glassmorphism Dashboard di chart MT5.",
+    category: "SCALPER",
+    emblemCode: "SZ5",
+    emblemAccent: "gold",
+    priceIdr: 1_500_000,
+    minDepositIdr: 2_000_000,
+    mt5MinBuild: 4260,
+    recommendedBrokerType: "Raw ECN / Spread Tipis (< 3.5 pips) dengan Eksekusi Pending Stop Cepat",
+    symbols: ["XAUUSD", "EURUSD", "GBPUSD"],
     timeframes: ["M15", "H1"],
     features: [
-      "Batas kedalaman keranjang ketat (maksimal 5 level) — bukan martingale tak terbatas",
-      "Jarak antar-level berbasis ATR beradaptasi dinamis terhadap perubahan volatilitas",
-      "Filter arah swap positif & proteksi wajib hard Stop Loss ekuitas global",
-      "Dilengkapi preset .set profil konservatif & seimbang siap pakai",
+      "Dual-Mode Straddle & Channel Breakout: Adaptive ATR(14) M15 (clamp 25–80 pips) atau Donchian Channel 24 bar + buffer 10 pips",
+      "Auto-Cancel Opposite Pending (InpCancelOppositePending = true) + proteksi wajib Initial Stop Loss 26 pips & Runner TP 350 pips",
+      "Dynamic Auto-Lot Risk Compounding (InpRiskPercentBalance 5.5%) dilengkapi FitLotToMarginAndLimits (batas 70% free margin) & OrderCheck",
+      "Strict H1 Dual-EMA Trend Filter: menyaring arah breakout memakai EMA(15) vs EMA(45) pada H1 (Strict / Asymmetric)",
+      "Multi-Stage High-Yield Profit Ratchet 5 Tahap: BE (+16p -> kunci +4p), Step 1 (+28p -> +20p), Step 2 (+50p -> +38p), Step 3 (+85p -> +68p), Runner Trail (+130p / jarak 20p)",
+      "Spread Guard (maks 3.5 pips) & Cooldown Shield: jeda re-entry normal 60 detik + Post-Loss Anti-Whipsaw Shield 600 detik",
+      "Filter Jam Trading & Sesi Global (Asia / London / NewYork / London-NY) plus Daily Profit Target, Daily Max Loss Circuit Breaker & Max Trades/Losses Per Day",
+      "Animated Glassmorphism Dashboard (CDashboardUI) langsung di chart MetaTrader 5 dengan telemetri posisi, spread, tren H1, dan hitung mundur cooldown",
     ],
-    isFeatured: false,
-    netProfitPct: 198.5,
-    maxDrawdownPct: 11.2,
-    profitFactor: 2.33,
-    winRatePct: 79.4,
-    sharpeRatio: 2.62,
-    recoveryFactor: 6.4,
-    totalTrades: 2215,
-    backtestPeriod: "2021.01 - 2026.06",
-    version: "2.1.0",
+    isFeatured: true,
+    version: "5.10",
     changelog:
-      "v2.1.0: Menambahkan filter jeda pengumuman suku bunga bank sentral untuk mata uang AUD, CAD, dan CHF.",
-    magicNumber: 551008,
-    seedOffset: 8,
+      "v5.10: Rilis resmi biner .ex5 ScalpZone EA 'Quantum Precision Hunter' dengan 5-Stage Profit Ratchet, Post-Loss Anti-Whipsaw Shield, dan Glassmorphism Dashboard.",
+    sourceEx5Path: "ScalpZone_EA (1).ex5",
+    downloadFilename: "ScalpZone_EA_v5.10.ex5",
+    storageFilename: "scalpzone-ea-5.10.ex5",
+    parameters: [
+      {
+        group: "General & Comments",
+        name: "InpMagic",
+        type: "ulong",
+        defaultValue: "20260811",
+        description: "Magic Number unik MT5 untuk isolasi order dan pelacakan histori transaksi ScalpZone EA.",
+      },
+      {
+        group: "Dynamic Auto-Lot",
+        name: "InpEnableCompounding",
+        type: "bool",
+        defaultValue: "true",
+        description: "Aktifkan kalkulasi lot otomatis berbasis % Balance (5.5%) terhadap jarak Initial SL, dengan pembatas margin 70%.",
+      },
+      {
+        group: "Straddle & Breakout",
+        name: "InpStraddleType",
+        type: "ENUM_STRADDLE_MODE",
+        defaultValue: "MODE_STATIC_ATR",
+        description: "Mode jarak straddle: Adaptive ATR (MODE_STATIC_ATR) atau Donchian Channel 24 bar M15 (MODE_HIGHLOW_CHANNEL).",
+      },
+      {
+        group: "Straddle & Breakout",
+        name: "InpInitialSLPips",
+        type: "int",
+        defaultValue: "26",
+        description: "Initial Stop Loss (26 pips) & Runner Take Profit maksimum (350 pips) dengan pembatalan pending lawan otomatis.",
+      },
+      {
+        group: "ATR Volatility",
+        name: "InpEnableDynamicATR",
+        type: "bool",
+        defaultValue: "true",
+        description: "Jarak pending order adaptif ATR(14) M15 x 1.1 dengan batas aman 25–80 pips.",
+      },
+      {
+        group: "Trend Bias Filter",
+        name: "InpTrendFilterMode",
+        type: "ENUM_TREND_MODE",
+        defaultValue: "TREND_MODE_STRICT",
+        description: "Filter arah tren H1 menggunakan Fast EMA(15) vs Slow EMA(45) (Strict = hanya searah tren).",
+      },
+      {
+        group: "Spread & Cooldown",
+        name: "InpMaxAllowedSpreadPips",
+        type: "double",
+        defaultValue: "3.5",
+        description: "Batas spread maksimum (3.5 pips), cooldown normal 60 detik, dan Post-Loss Anti-Whipsaw Shield 600 detik.",
+      },
+      {
+        group: "5-Stage Profit Ratchet",
+        name: "InpBERunPips",
+        type: "int",
+        defaultValue: "16",
+        description: "Tangga pengunci profit bertingkat: BE (+16p->+4p), Step1 (+28p->+20p), Step2 (+50p->+38p), Step3 (+85p->+68p), Runner (+130p / 20p).",
+      },
+      {
+        group: "Time & Session Filter",
+        name: "InpUseTradingHourFilter",
+        type: "bool",
+        defaultValue: "true",
+        description: "Jendela jam trading aktif (08:00–18:00 waktu server) dan opsi filter sesi Asia/London/NewYork/London-NY.",
+      },
+      {
+        group: "Daily Circuit Breakers",
+        name: "InpEnableDailyLossLimit",
+        type: "bool",
+        defaultValue: "false",
+        description: "Pemutus arus harian opsional berdasarkan target profit ($/%), batas rugi harian ($/%), maks trade, atau maks loss.",
+      },
+      {
+        group: "Dashboard UI",
+        name: "InpShowDashboard",
+        type: "bool",
+        defaultValue: "true",
+        description: "Tampilkan Animated Glassmorphism Dashboard di chart MT5 (X=20, Y=35).",
+      },
+    ],
+    presetContent: `; Preset Resmi NexaPip — ScalpZone EA v5.10
+; Platform: MetaTrader 5 (.ex5) Build 4260+
+InpShowDashboard=true
+InpMagic=20260811
+InpFixedLot=0.05
+InpEnableCompounding=true
+InpRiskPercentBalance=5.5
+InpStraddleType=0
+InpDonchianLookback=24
+InpDonchianBufferPips=10
+InpFixedDistancePips=44
+InpInitialSLPips=26
+InpTargetTPPips=350
+InpCancelOppositePending=true
+InpMaxAllowedSpreadPips=3.5
+InpCooldownSeconds=60
+InpPostLossCooldownSec=600
+InpEnableDynamicATR=true
+InpATRTimePeriod=14
+InpATRMultiplierValue=1.1
+InpMinAllowedDistance=25
+InpMaxAllowedDistance=80
+InpEnableTrendFilter=true
+InpTrendFilterMode=1
+InpH1FastEMA=15
+InpH1SlowEMA=45
+InpBERunPips=16
+InpBELockPips=4
+InpStep1TriggerPips=28
+InpStep1LockPips=20
+InpStep2TriggerPips=50
+InpStep2LockPips=38
+InpStep3TriggerPips=85
+InpStep3LockPips=68
+InpRunnerTrailTriggerPips=130
+InpRunnerTrailDistPips=20
+InpUseTradingHourFilter=true
+InpTradeStartHour=8
+InpTradeEndHour=18
+`,
   },
 ];
 
-async function main() {
-  console.log("Menjalankan proses seed database PostgreSQL NexaPip Marketplace...");
+async function cleanupLegacyStorageAndDb() {
+  const keepStorageNames = new Set(REAL_PRODUCTS.map((p) => p.storageFilename));
+  const keepSlugs = new Set(REAL_PRODUCTS.map((p) => p.slug));
 
-  const adminPasswordHash = await hashPassword("AdminNP!2026");
-  const traderPasswordHash = await hashPassword("TraderNP!2026");
-  const reviewerPasswordHash = await hashPassword("QuantNP!2026");
+  // Bersihkan seluruh berkas biner seed dummy lama di storage/ex5/
+  const storageDir = path.resolve(ROOT, "storage", "ex5");
+  await fs.mkdir(storageDir, { recursive: true });
+  const existingFiles = await fs.readdir(storageDir);
+  for (const file of existingFiles) {
+    if (file === ".gitkeep" || keepStorageNames.has(file)) continue;
+    if (file.startsWith("seed-") || file.endsWith(".ex5")) {
+      await fs.unlink(path.join(storageDir, file)).catch(() => undefined);
+    }
+  }
+
+  // Hapus data dummy lama (ulasan, pesanan, rilis, produk, akun demo buyer)
+  await prisma.review.deleteMany({});
+  await prisma.downloadLog.deleteMany({});
+  await prisma.order.deleteMany({});
+  await prisma.productRelease.deleteMany({
+    where: {
+      product: { slug: { notIn: Array.from(keepSlugs) } },
+    },
+  });
+  await prisma.product.deleteMany({
+    where: {
+      slug: { notIn: Array.from(keepSlugs) },
+    },
+  });
+  await prisma.user.deleteMany({
+    where: {
+      email: { in: ["trader@nexapip.id", "quant@nexapip.id"] },
+    },
+  });
+}
+
+async function main() {
+  console.log("Menjalankan sinkronisasi data riil NexaPip Marketplace...");
+
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "AdminNP!2026";
+  const adminPasswordHash = await hashPassword(adminPassword);
 
   const admin = await prisma.user.upsert({
     where: { email: "admin@nexapip.id" },
-    update: { name: "Studio NexaPip (Admin)", role: "ADMIN" },
+    update: {
+      name: "Vicky Mosafan — Studio NexaPip",
+      role: "ADMIN",
+      passwordHash: adminPasswordHash,
+    },
     create: {
       email: "admin@nexapip.id",
-      name: "Studio NexaPip (Admin)",
+      name: "Vicky Mosafan — Studio NexaPip",
       passwordHash: adminPasswordHash,
       role: "ADMIN",
     },
   });
 
-  const trader = await prisma.user.upsert({
-    where: { email: "trader@nexapip.id" },
-    update: { name: "Budi Santoso", role: "BUYER" },
-    create: {
-      email: "trader@nexapip.id",
-      name: "Budi Santoso",
-      passwordHash: traderPasswordHash,
-      role: "BUYER",
-    },
-  });
+  await cleanupLegacyStorageAndDb();
 
-  const reviewer2 = await prisma.user.upsert({
-    where: { email: "quant@nexapip.id" },
-    update: { name: "Reza Mahendra", role: "BUYER" },
-    create: {
-      email: "quant@nexapip.id",
-      name: "Reza Mahendra",
-      passwordHash: reviewerPasswordHash,
-      role: "BUYER",
-    },
-  });
+  for (const spec of REAL_PRODUCTS) {
+    const sourcePath = path.resolve(ROOT, spec.sourceEx5Path);
+    const binBuf = await fs.readFile(sourcePath);
+    const inspection = inspectEx5Binary(spec.downloadFilename, binBuf);
+    if (!inspection.valid) {
+      throw new Error(
+        `Validasi .ex5 gagal untuk ${spec.sourceEx5Path}: ${inspection.errors.join("; ")}`
+      );
+    }
 
-  const productMap = new Map<string, string>();
-
-  for (const spec of SEED_PRODUCTS) {
-    const binBuf = buildSampleEx5Artifact({
-      slug: spec.slug,
-      name: spec.name,
-      version: spec.version,
-      mt5MinBuild: spec.mt5MinBuild,
-    });
-
-    const filename = `${spec.slug}_v${spec.version}.ex5`;
-    const inspection = inspectEx5Binary(filename, binBuf);
-    const saved = await saveDeterministicSeedEx5Binary(
-      binBuf,
-      `seed-${spec.slug}-v${spec.version}.ex5`
-    );
-
-    const equityCurve = buildCurve(
-      10_000_000,
-      spec.netProfitPct,
-      spec.maxDrawdownPct,
-      spec.seedOffset
-    );
-
-    const parameters = [
-      {
-        group: "Manajemen Risiko",
-        name: "InpRiskMode",
-        type: "enum",
-        defaultValue: "RISK_EQUITY_PERCENT",
-        description:
-          "Ukuran lot tetap atau penyesuaian persentase ekuitas dinamis berdasarkan jarak Stop Loss.",
-      },
-      {
-        group: "Manajemen Risiko",
-        name: "InpRiskPercent",
-        type: "double",
-        defaultValue: spec.category === "PROP_FIRM" ? "0.50" : "1.00",
-        description: "Persentase ekuitas akun yang dipertaruhkan pada setiap posisi.",
-      },
-      {
-        group: "Manajemen Risiko",
-        name: "InpMaxDailyLossPct",
-        type: "double",
-        defaultValue: spec.category === "PROP_FIRM" ? "3.00" : "5.00",
-        description: "Ambang batas pemutus arus (kill-switch) floating Drawdown harian.",
-      },
-      {
-        group: "Filter Eksekusi",
-        name: "InpMaxSpreadPoints",
-        type: "int",
-        defaultValue: spec.symbols.includes("XAUUSD") ? "25" : "12",
-        description:
-          "Melewati pembukaan order baru apabila Spread broker saat ini melampaui batas poin ini.",
-      },
-      {
-        group: "Filter Eksekusi",
-        name: "InpNewsFilterMinutes",
-        type: "int",
-        defaultValue: "30",
-        description:
-          "Durasi jeda dalam menit sebelum dan sesudah rilis berita makro berdampak tinggi.",
-      },
-      {
-        group: "Identifikasi Order",
-        name: "InpMagicNumber",
-        type: "int",
-        defaultValue: String(spec.magicNumber),
-        description:
-          "Magic Number unik MT5 untuk memisahkan posisi robot ini pada akun multi-EA.",
-      },
-    ];
-
-    const screenshots = [
-      {
-        id: "equity-curve",
-        title: "Kurva Ekuitas & Keseimbangan Saldo Historis",
-        caption: `${spec.backtestPeriod} • ${MODELING_QUALITY_ID} (${spec.symbols.join(", ")})`,
-        symbol: spec.symbols[0],
-        timeframe: spec.timeframes[0],
-        variant: "equity",
-        highlights: [
-          { label: "Total Profit Bersih", value: `+${spec.netProfitPct.toFixed(1)}%` },
-          { label: "DD Ekuitas Maks", value: `${spec.maxDrawdownPct.toFixed(1)}%` },
-          { label: "Profit Factor", value: spec.profitFactor.toFixed(2) },
-        ],
-      },
-      {
-        id: "live-panel",
-        title: "Panel Telemetri Chart & Pemantau Spread MT5",
-        caption:
-          "Tampilan eksekusi langsung di chart MetaTrader 5 yang menampilkan batas spread, jarak Stop Loss, dan ruang Drawdown harian.",
-        symbol: spec.symbols[0],
-        timeframe: spec.timeframes[0],
-        variant: "chart",
-        highlights: [
-          { label: "Win Rate", value: `${spec.winRatePct.toFixed(1)}%` },
-          { label: "Sharpe Ratio", value: spec.sharpeRatio.toFixed(2) },
-          { label: "MT5 Build Min", value: String(spec.mt5MinBuild) },
-        ],
-      },
-      {
-        id: "prop-guard",
-        title: "Perisai Drawdown & Ringkasan Statistik Transaksi",
-        caption:
-          "Distribusi profit-loss bulanan serta stabilitas pemulihan ekuitas pada kondisi volatilitas tinggi.",
-        symbol: spec.symbols[0],
-        timeframe: spec.timeframes[spec.timeframes.length - 1],
-        variant: "prop-guard",
-        highlights: [
-          { label: "Recovery Factor", value: spec.recoveryFactor.toFixed(2) },
-          { label: "Total Transaksi", value: spec.totalTrades.toLocaleString("id-ID") },
-          { label: "Kepemilikan", value: "Lifetime" },
-        ],
-      },
-    ];
-
-    const presetContent = `; Preset Resmi NexaPip — ${spec.name} v${spec.version}
-; Platform: MetaTrader 5 (.ex5) Build ${spec.mt5MinBuild}+
-; Simbol: ${spec.symbols.join(", ")} | Timeframe: ${spec.timeframes.join(", ")}
-InpRiskMode=1
-InpRiskPercent=${spec.category === "PROP_FIRM" ? "0.50" : "1.00"}
-InpMaxDailyLossPct=${spec.category === "PROP_FIRM" ? "3.00" : "5.00"}
-InpMaxSpreadPoints=${spec.symbols.includes("XAUUSD") ? "25" : "12"}
-InpNewsFilterMinutes=30
-InpMagicNumber=${spec.magicNumber}
-`;
+    const saved = await saveDeterministicSeedEx5Binary(binBuf, spec.storageFilename);
 
     const product = await prisma.product.upsert({
       where: { slug: spec.slug },
@@ -579,18 +428,18 @@ InpMagicNumber=${spec.magicNumber}
         features: spec.features,
         isFeatured: spec.isFeatured,
         isPublished: true,
-        netProfitPct: spec.netProfitPct,
-        maxDrawdownPct: spec.maxDrawdownPct,
-        profitFactor: spec.profitFactor,
-        winRatePct: spec.winRatePct,
-        sharpeRatio: spec.sharpeRatio,
-        recoveryFactor: spec.recoveryFactor,
-        totalTrades: spec.totalTrades,
-        backtestPeriod: spec.backtestPeriod,
-        modelingQuality: MODELING_QUALITY_ID,
-        equityCurve: equityCurve as unknown as Prisma.InputJsonValue,
-        parameters: parameters as unknown as Prisma.InputJsonValue,
-        screenshots: screenshots as unknown as Prisma.InputJsonValue,
+        netProfitPct: 0,
+        maxDrawdownPct: 0,
+        profitFactor: 0,
+        winRatePct: 0,
+        sharpeRatio: 0,
+        recoveryFactor: 0,
+        totalTrades: 0,
+        backtestPeriod: "Menunggu Laporan Strategy Tester",
+        modelingQuality: "Biner Asli MetaEditor 5 (.ex5)",
+        equityCurve: [] as unknown as Prisma.InputJsonValue,
+        parameters: spec.parameters as unknown as Prisma.InputJsonValue,
+        screenshots: [] as unknown as Prisma.InputJsonValue,
       },
       create: {
         slug: spec.slug,
@@ -609,194 +458,57 @@ InpMagicNumber=${spec.magicNumber}
         features: spec.features,
         isFeatured: spec.isFeatured,
         isPublished: true,
-        netProfitPct: spec.netProfitPct,
-        maxDrawdownPct: spec.maxDrawdownPct,
-        profitFactor: spec.profitFactor,
-        winRatePct: spec.winRatePct,
-        sharpeRatio: spec.sharpeRatio,
-        recoveryFactor: spec.recoveryFactor,
-        totalTrades: spec.totalTrades,
-        backtestPeriod: spec.backtestPeriod,
-        modelingQuality: MODELING_QUALITY_ID,
-        equityCurve: equityCurve as unknown as Prisma.InputJsonValue,
-        parameters: parameters as unknown as Prisma.InputJsonValue,
-        screenshots: screenshots as unknown as Prisma.InputJsonValue,
+        netProfitPct: 0,
+        maxDrawdownPct: 0,
+        profitFactor: 0,
+        winRatePct: 0,
+        sharpeRatio: 0,
+        recoveryFactor: 0,
+        totalTrades: 0,
+        backtestPeriod: "Menunggu Laporan Strategy Tester",
+        modelingQuality: "Biner Asli MetaEditor 5 (.ex5)",
+        equityCurve: [] as unknown as Prisma.InputJsonValue,
+        parameters: spec.parameters as unknown as Prisma.InputJsonValue,
+        screenshots: [] as unknown as Prisma.InputJsonValue,
       },
     });
-
-    productMap.set(spec.slug, product.id);
 
     await prisma.productRelease.upsert({
       where: { storageFilename: saved.storageFilename },
       update: {
+        productId: product.id,
         version: spec.version,
-        originalFilename: filename,
+        originalFilename: spec.downloadFilename,
         fileSizeBytes: saved.fileSizeBytes,
         sha256: inspection.sha256,
         mt5MinBuild: spec.mt5MinBuild,
         changelog: spec.changelog,
-        presetContent,
+        presetContent: spec.presetContent,
         isLatest: true,
       },
       create: {
         productId: product.id,
         version: spec.version,
-        originalFilename: filename,
+        originalFilename: spec.downloadFilename,
         storageFilename: saved.storageFilename,
         fileSizeBytes: saved.fileSizeBytes,
         sha256: inspection.sha256,
         mt5MinBuild: spec.mt5MinBuild,
         changelog: spec.changelog,
-        presetContent,
+        presetContent: spec.presetContent,
         isLatest: true,
       },
     });
   }
 
-  // Seed 2 pembelian lifetime realistis untuk akun trader@nexapip.id
-  const aurumId = productMap.get("aurum-pulse-xauusd")!;
-  const propGuardId = productMap.get("vanguard-propguard-mt5")!;
-
-  await prisma.order.upsert({
-    where: { orderNumber: "NPX-2026-0001" },
-    update: {
-      userId: trader.id,
-      productId: aurumId,
-      amountIdr: 4_490_000,
-      currency: "IDR",
-      paymentProvider: "midtrans-sandbox",
-      paymentMethod: "ewallet",
-      paymentReference: "NPX-MID-QRIS-9910A1",
-      status: "PAID",
-      paidAt: new Date("2026-10-15T09:30:00Z"),
-    },
-    create: {
-      orderNumber: "NPX-2026-0001",
-      userId: trader.id,
-      productId: aurumId,
-      amountIdr: 4_490_000,
-      currency: "IDR",
-      paymentProvider: "midtrans-sandbox",
-      paymentMethod: "ewallet",
-      paymentReference: "NPX-MID-QRIS-9910A1",
-      status: "PAID",
-      paidAt: new Date("2026-10-15T09:30:00Z"),
-    },
-  });
-
-  await prisma.order.upsert({
-    where: { orderNumber: "NPX-2026-0002" },
-    update: {
-      userId: trader.id,
-      productId: propGuardId,
-      amountIdr: 5_990_000,
-      currency: "IDR",
-      paymentProvider: "midtrans-sandbox",
-      paymentMethod: "virtual_account",
-      paymentReference: "NPX-MID-VA-4482B7",
-      status: "PAID",
-      paidAt: new Date("2026-11-01T14:15:00Z"),
-    },
-    create: {
-      orderNumber: "NPX-2026-0002",
-      userId: trader.id,
-      productId: propGuardId,
-      amountIdr: 5_990_000,
-      currency: "IDR",
-      paymentProvider: "midtrans-sandbox",
-      paymentMethod: "virtual_account",
-      paymentReference: "NPX-MID-VA-4482B7",
-      status: "PAID",
-      paidAt: new Date("2026-11-01T14:15:00Z"),
-    },
-  });
-
-  // Seed ulasan pembeli terverifikasi NexaPip
-  const reviewsToSeed = [
-    {
-      slug: "aurum-pulse-xauusd",
-      userId: trader.id,
-      rating: 5,
-      title: "Eksekusi XAUUSD paling rapi tanpa beban mental martingale",
-      body: "Proses pembelian sekali bayar di NexaPip sangat praktis—berkas .ex5 dan preset .set langsung bisa diunduh dan dipasang di MetaTrader 5 saya. Eksekusi live di VPS sangat stabil dan sesuai batas risiko harian.",
-      verifiedPurchase: true,
-      mt5Broker: "ICMarkets Raw MT5",
-    },
-    {
-      slug: "aurum-pulse-xauusd",
-      userId: reviewer2.id,
-      rating: 5,
-      title: "Pelindung Spread menyelamatkan akun saat lonjakan rilis CPI",
-      body: "Banyak EA emas kewalahan saat rilis berita USD besar. Aurum Pulse otomatis jeda 30 menit sebelumnya dan kembali aktif rapi pada sesi London berikutnya. Sekali beli lifetime terasa sangat sepadan.",
-      verifiedPurchase: true,
-      mt5Broker: "Pepperstone Razor MT5",
-    },
-    {
-      slug: "vanguard-propguard-mt5",
-      userId: trader.id,
-      rating: 5,
-      title: "Lolos evaluasi 100K Fase 1 & 2 dengan Drawdown di bawah 3,8%",
-      body: "Pengunci ekuitas harian ketat benar-benar menjaga akun tetap aman di dalam batas aturan Prop-Firm meskipun pasar bergejolak sepanjang pekan FOMC. Preset .set bawaannya langsung siap pakai.",
-      verifiedPurchase: true,
-      mt5Broker: "FTMO-Server3",
-    },
-    {
-      slug: "velocity-eurusd-scalper",
-      userId: reviewer2.id,
-      rating: 4,
-      title: "Entri M5 cepat dan presisi untuk akun Raw ECN",
-      body: "Di akun Raw ECN dengan spread EURUSD 1–2 poin dan VPS latensi rendah, scalper ini mencetak kurva ekuitas yang sangat mulus. Pastikan menggunakan broker spread tipis agar hasil optimal.",
-      verifiedPurchase: true,
-      mt5Broker: "Exness Raw Spread MT5",
-    },
-    {
-      slug: "macrotrend-multi-pair",
-      userId: reviewer2.id,
-      rating: 5,
-      title: "Arsitektur multi-simbol MT5 sejati cukup dari satu chart",
-      body: "Sangat praktis karena cukup menaruh satu berkas .ex5 di chart EURUSD H1 untuk menyeimbangkan empat pair mayor memakai ukuran lot inverse-ATR. Desain kuantitatif yang matang.",
-      verifiedPurchase: true,
-      mt5Broker: "Darwinex MT5",
-    },
-  ];
-
-  for (const rev of reviewsToSeed) {
-    const productId = productMap.get(rev.slug);
-    if (!productId) continue;
-    await prisma.review.upsert({
-      where: {
-        productId_userId: {
-          productId,
-          userId: rev.userId,
-        },
-      },
-      update: {
-        rating: rev.rating,
-        title: rev.title,
-        body: rev.body,
-        verifiedPurchase: rev.verifiedPurchase,
-        mt5Broker: rev.mt5Broker,
-      },
-      create: {
-        productId,
-        userId: rev.userId,
-        rating: rev.rating,
-        title: rev.title,
-        body: rev.body,
-        verifiedPurchase: rev.verifiedPurchase,
-        mt5Broker: rev.mt5Broker,
-      },
-    });
-  }
-
   console.log(
-    `Seed NexaPip selesai! Admin: ${admin.email} | Trader: ${trader.email} | Total EA: ${SEED_PRODUCTS.length}`
+    `Sinkronisasi selesai! Admin: ${admin.email} | Produk Riil (.ex5): ${REAL_PRODUCTS.map((p) => p.name).join(", ")}`
   );
 }
 
 main()
   .catch((err) => {
-    console.error("Gagal menjalankan seed NexaPip:", err);
+    console.error("Gagal menyinkronkan data riil NexaPip:", err);
     process.exit(1);
   })
   .finally(async () => {

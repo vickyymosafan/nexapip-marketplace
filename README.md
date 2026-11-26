@@ -29,12 +29,9 @@ Platform *marketplace* khusus jual-beli **Expert Advisor MetaTrader 5 (`.ex5`)**
    pnpm build && pnpm start
    ```
 
-## Akun Demo Lokal (Hasil `pnpm db:seed`)
+## Akun Admin Studio
 
-| Peran | Email | Kata Sandi | Hak Akses |
-|---|---|---|---|
-| **Admin Studio** | `admin@nexapip.id` | `AdminNP!2026` | Studio Penjual `/admin` (katalog, unggah `.ex5`, transaksi) |
-| **Pembeli Trader** | `trader@nexapip.id` | `TraderNP!2026` | Koleksi Saya `/library` (2 EA Lifetime siap unduh `.ex5` & `.set`) |
+Saat menjalankan `pnpm db:seed`, akun Admin Studio (`admin@nexapip.id`) dan dua produk riil (**QuantGridPro v6.0** & **ScalpZone EA v5.10**) akan disinkronkan dari berkas `.ex5` asli ke PostgreSQL. Anda dapat mengatur kata sandi admin awal melalui `SEED_ADMIN_PASSWORD` di `.env`.
 
 ## Verifikasi Kualitas
 

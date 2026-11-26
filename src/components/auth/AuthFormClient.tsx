@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
 
 interface AuthFormClientProps {
@@ -50,17 +50,6 @@ export function AuthFormClient({ mode, nextPath }: AuthFormClientProps) {
     }
   }
 
-  function fillQuickAccount(type: "buyer" | "admin") {
-    if (type === "admin") {
-      setEmail("admin@nexapip.id");
-      setPassword("AdminNP!2026");
-    } else {
-      setEmail("trader@nexapip.id");
-      setPassword("TraderNP!2026");
-    }
-    setError(null);
-  }
-
   return (
     <div className="mx-auto w-full max-w-md rounded-2xl border border-[#242923] bg-[#101210] p-6 shadow-2xl sm:p-8">
       <div className="flex items-start gap-3">
@@ -76,39 +65,6 @@ export function AuthFormClient({ mode, nextPath }: AuthFormClientProps) {
           </p>
         </div>
       </div>
-
-      {mode === "login" && (
-        <div className="mt-5 rounded-xl border border-[#1F231F] bg-[#0B0C0B] p-3.5">
-          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C8F970]">
-            Akun Akses Cepat (Siap Uji)
-          </div>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => fillQuickAccount("buyer")}
-              className="min-w-0 rounded-lg border border-[#2D332C] bg-[#161916] px-2.5 py-2 text-left text-xs transition-colors hover:border-[#C8F970]/65"
-            >
-              <div className="truncate font-semibold text-[#C8F970]">Pembeli Trader</div>
-              <div className="truncate font-mono text-[11px] text-[#8E958E]">
-                trader@nexapip.id
-              </div>
-            </button>
-            <button
-              type="button"
-              onClick={() => fillQuickAccount("admin")}
-              className="min-w-0 rounded-lg border border-amber-400/35 bg-[#1B170A] px-2.5 py-2 text-left text-xs transition-colors hover:border-amber-400/70"
-            >
-              <div className="flex items-center gap-1 font-semibold text-amber-300">
-                <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span className="truncate">Admin Studio</span>
-              </div>
-              <div className="truncate font-mono text-[11px] text-[#8E958E]">
-                admin@nexapip.id
-              </div>
-            </button>
-          </div>
-        </div>
-      )}
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         {mode === "register" && (
@@ -152,7 +108,7 @@ export function AuthFormClient({ mode, nextPath }: AuthFormClientProps) {
             aria-describedby="email-hint"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="trader@nexapip.id"
+            placeholder="nama@domain.id"
             className="nx-input mt-1 w-full rounded-lg border border-[#2D332C] bg-[#0B0C0B] px-3 py-2 text-sm text-[#F4F6F4] placeholder:text-[#7E857E]"
           />
           <p className="nx-field-error mt-1 text-xs text-red-400">

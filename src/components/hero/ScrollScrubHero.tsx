@@ -7,7 +7,7 @@ import { MASCOT_VIDEO_SPEC } from "./scroll-scrub";
 
 interface ScrollScrubHeroProps {
   productCount: number;
-  avgProfitFactor: string;
+  avgProfitFactor: string | null;
   minMt5Build: number;
 }
 
@@ -88,10 +88,12 @@ export function ScrollScrubHero({
 
             <div style={delayStyle(2950)} className="nx-hero-fade-rise text-right">
               <p className="font-mono text-xl font-bold leading-none tabular-nums tracking-tight text-[#C8F970] sm:text-2xl lg:text-[1.75rem]">
-                PF {avgProfitFactor}
+                {avgProfitFactor ? `PF ${avgProfitFactor}` : `MT5 ${minMt5Build}+`}
               </p>
               <p className="mt-0.5 text-[11px] text-[#8E958E]">
-                rata-rata tick riil 99,9%
+                {avgProfitFactor
+                  ? "rata-rata tick riil 99,9%"
+                  : "biner asli terkompilasi .ex5"}
               </p>
             </div>
           </div>

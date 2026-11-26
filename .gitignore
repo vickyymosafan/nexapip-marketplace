@@ -30,9 +30,11 @@ src/generated/
 *.db
 *.db-journal
 
-# Protected uploaded .ex5 binaries (keep directory structure via .gitkeep)
+# Protected uploaded .ex5 binaries & private .mq5 source code (never push source or binaries)
 storage/ex5/*
 !storage/ex5/.gitkeep
+*.mq5
+*.ex5
 
 # Testing, Playwright, coverage & local QA harness artifacts
 .craftrig/
