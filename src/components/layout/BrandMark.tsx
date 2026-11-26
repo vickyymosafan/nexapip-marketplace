@@ -242,16 +242,18 @@ export function HexCoreBadge({
   return (
     <div
       aria-hidden="true"
-      className="relative flex h-32 w-32 items-center justify-center sm:h-40 sm:w-40"
+      className="relative flex h-36 w-36 flex-col items-center justify-center sm:h-44 sm:w-44"
     >
       <div
-        className={`absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(200,249,112,0.34)_0%,rgba(200,249,112,0.08)_46%,transparent_72%)] blur-xl transition-opacity duration-500 ${
+        className={`absolute inset-1 rounded-full bg-[radial-gradient(circle,rgba(200,249,112,0.36)_0%,rgba(200,249,112,0.09)_46%,transparent_72%)] blur-xl transition-opacity duration-500 ${
           isAnimating ? "nx-core-halo" : "opacity-55"
         }`}
       />
       <svg
         viewBox="0 0 140 140"
-        className="relative h-full w-full drop-shadow-[0_0_28px_rgba(200,249,112,0.22)]"
+        className={`relative h-full w-full drop-shadow-[0_0_28px_rgba(200,249,112,0.24)] transition-transform duration-500 ${
+          isAnimating ? "scale-[1.015]" : ""
+        }`}
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
@@ -308,12 +310,22 @@ export function HexCoreBadge({
         <circle
           cx="70"
           cy="70"
-          r="64"
+          r="66"
           stroke="#C8F970"
-          strokeOpacity="0.28"
+          strokeOpacity="0.3"
           strokeWidth="1"
           strokeDasharray="6 10"
           className={isAnimating ? "nx-orbit-ring" : ""}
+        />
+        <circle
+          cx="70"
+          cy="70"
+          r="59"
+          stroke="#4E5B3E"
+          strokeOpacity="0.45"
+          strokeWidth="0.9"
+          strokeDasharray="2 7"
+          className={isAnimating ? "nx-counter-orbit" : ""}
         />
 
         <polygon
@@ -326,8 +338,8 @@ export function HexCoreBadge({
           points="70,17 116,43.5 116,96.5 70,123 24,96.5 24,43.5"
           fill={`url(#${innerId})`}
           stroke="#C8F970"
-          strokeOpacity="0.45"
-          strokeWidth="1.2"
+          strokeOpacity={isAnimating ? "0.62" : "0.4"}
+          strokeWidth="1.25"
         />
 
         {/* Logo kanonik NexaPip terpusat di inti heksagonal */}
@@ -341,6 +353,10 @@ export function HexCoreBadge({
           <path d={NEXAPIP_MARK_PATHS.peakFacet} fill={`url(#${facetId})`} />
         </g>
       </svg>
+
+      <span className="mt-1 rounded-full border border-[#283123] bg-[#0B0D0B]/95 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-[0.12em] text-[#C8F970] shadow-md">
+        NEXAPIP 0{stepIndex + 1}/04
+      </span>
     </div>
   );
 }

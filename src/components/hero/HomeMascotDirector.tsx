@@ -141,30 +141,11 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
     let targetScrollRatio = 0;
     let lastFrameTs: number | null = null;
 
-    const blockScrollWheel = (e: Event) => {
-      if (isLocked) e.preventDefault();
-    };
-    const blockScrollKeys = (e: KeyboardEvent) => {
-      if (!isLocked) return;
-      if (
-        ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(
-          e.key
-        )
-      ) {
-        e.preventDefault();
-      }
-    };
-
     const setScrollLock = (locked: boolean) => {
+      // Tetap bebas gulir (non-blocking): tandai status fase intro di DOM tanpa mengunci input atau scroll pengguna
       isLocked = locked;
-      telemetry.scrollLocked = locked;
-      if (locked) {
-        document.documentElement.classList.add("nx-intro-scroll-locked");
-        root.dataset.introLocked = "true";
-      } else {
-        document.documentElement.classList.remove("nx-intro-scroll-locked");
-        root.dataset.introLocked = "false";
-      }
+      telemetry.scrollLocked = false;
+      root.dataset.introLocked = locked ? "true" : "false";
     };
 
     const updateHeroProgress = (progress: number) => {
@@ -492,8 +473,13 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
     };
 
     const onScroll = () => {
-      if (isLocked) {
-        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      if (phase === "intro" && scrollY > 40) {
+        // Pengguna mulai menggulir ke bawah: transisi mulus ke mode roaming tanpa memblokir guliran
+        enterRoamingMode();
+        return;
+      }
+      if (isLocked && phase === "intro") {
         return;
       }
       scheduleRoamingTick();
@@ -513,9 +499,6 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
       updateHeroProgress(0);
     }
 
-    window.addEventListener("wheel", blockScrollWheel, { passive: false });
-    window.addEventListener("touchmove", blockScrollWheel, { passive: false });
-    window.addEventListener("keydown", blockScrollKeys, { passive: false });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
 
@@ -602,9 +585,6 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
           s.close();
         }
       }
-      window.removeEventListener("wheel", blockScrollWheel);
-      window.removeEventListener("touchmove", blockScrollWheel);
-      window.removeEventListener("keydown", blockScrollKeys);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       resizeObserver?.disconnect();

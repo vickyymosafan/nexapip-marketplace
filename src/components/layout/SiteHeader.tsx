@@ -112,7 +112,7 @@ export function SiteHeader({ user }: SiteHeaderProps) {
             {catOpen && (
               <div
                 id="header-category-menu"
-                className="absolute top-full left-0 mt-2 w-60 rounded-xl border border-[#242923] bg-[#101210] p-1.5 shadow-2xl"
+                className="nx-route-swap absolute top-full left-0 mt-2 w-60 rounded-xl border border-[#242923] bg-[#101210] p-1.5 shadow-2xl"
               >
                 {STRATEGY_CATEGORIES.map((cat) => (
                   <Link
@@ -224,7 +224,7 @@ export function SiteHeader({ user }: SiteHeaderProps) {
       {mobileOpen && (
         <div
           id="mobile-nav-panel"
-          className="border-t border-[#1F231F] bg-[#101210] px-4 py-4 lg:hidden"
+          className="nx-route-swap border-t border-[#1F231F] bg-[#101210] px-4 py-4 lg:hidden"
         >
           <nav aria-label="Navigasi seluler" className="flex flex-col gap-1">
             {[
@@ -297,6 +297,13 @@ export function SiteHeader({ user }: SiteHeaderProps) {
           </div>
         </div>
       )}
+      {/* Indikator Progres Scroll Berbasis CSS Compositor */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none relative h-[2px] w-full overflow-hidden bg-transparent"
+      >
+        <div className="nx-scroll-progress-line h-full w-full bg-gradient-to-r from-[#C8F970]/60 via-[#C8F970] to-[#E1FFA3]" />
+      </div>
     </header>
   );
 }

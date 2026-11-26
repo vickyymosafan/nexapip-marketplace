@@ -10,15 +10,6 @@
   will-change: transform;
 }
 
-/* Kunci scroll saat intro zoom-out -> zoom-in maskot berputar otomatis di hero */
-html.nx-intro-scroll-locked,
-html.nx-intro-scroll-locked body {
-  overflow-x: clip !important;
-  overflow-y: clip !important;
-  overscroll-behavior: none;
-  touch-action: none;
-}
-
 /* Siluet maskot transparan murni tanpa latar kotak/border */
 .nx-mascot-cutout {
   background: transparent;
@@ -120,8 +111,8 @@ html.nx-intro-scroll-locked body {
 /* --- Animasi Gerak Halus Per-Section (Tetap Penuh Kontras WCAG AA) --- */
 [data-mascot-section] .nx-sec-text {
   opacity: 1;
-  transform: translate3d(0, 16px, 0);
-  transition: transform 720ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms);
+  transform: translate3d(0, 14px, 0);
+  transition: transform 760ms var(--nx-spring-snap, cubic-bezier(0.16, 1, 0.3, 1)) var(--delay, 0ms);
   will-change: transform;
 }
 
@@ -143,7 +134,7 @@ html.nx-intro-scroll-locked body {
 .nx-visual-stage {
   opacity: 1;
   transform: translate3d(0, 16px, 0) scale(0.97);
-  transition: transform 820ms cubic-bezier(0.16, 1, 0.3, 1) 100ms;
+  transition: transform 860ms var(--nx-spring-snap, cubic-bezier(0.16, 1, 0.3, 1)) 100ms;
   will-change: transform;
 }
 
@@ -151,9 +142,11 @@ html.nx-intro-scroll-locked body {
   transform: translate3d(0, 0, 0) scale(1);
 }
 
-.nx-visual-float {
-  animation: nx-holo-float 6.4s ease-in-out infinite;
-  will-change: transform;
+@media (prefers-reduced-motion: no-preference) {
+  .nx-visual-float {
+    animation: nx-holo-float 6.4s ease-in-out infinite;
+    will-change: transform;
+  }
 }
 
 .nx-visual-feather {

@@ -333,6 +333,7 @@ export function ProductDetailTabs({
         aria-labelledby="tab-overview"
         hidden={activeTab !== "overview"}
         tabIndex={activeTab === "overview" ? 0 : undefined}
+        className="nx-tab-panel-in"
       >
         <div className="space-y-6 pt-6">
           <section className="rounded-xl border border-[#1F231F] bg-[#101210] p-5 sm:p-6">
@@ -465,6 +466,7 @@ export function ProductDetailTabs({
         aria-labelledby="tab-backtest"
         hidden={activeTab !== "backtest"}
         tabIndex={activeTab === "backtest" ? 0 : undefined}
+        className="nx-tab-panel-in"
       >
         <div className="space-y-6 pt-6">
           {product.totalTrades > 0 && product.equityCurve.length >= 2 ? (
@@ -560,6 +562,7 @@ export function ProductDetailTabs({
         aria-labelledby="tab-parameters"
         hidden={activeTab !== "parameters"}
         tabIndex={activeTab === "parameters" ? 0 : undefined}
+        className="nx-tab-panel-in"
       >
         <div className="space-y-4 pt-6">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1F231F] bg-[#101210] p-4">
@@ -653,6 +656,7 @@ export function ProductDetailTabs({
         aria-labelledby="tab-screenshots"
         hidden={activeTab !== "screenshots"}
         tabIndex={activeTab === "screenshots" ? 0 : undefined}
+        className="nx-tab-panel-in"
       >
         {product.screenshots.length === 0 ? (
           <div className="pt-6">
@@ -759,6 +763,7 @@ export function ProductDetailTabs({
         aria-labelledby="tab-changelog"
         hidden={activeTab !== "changelog"}
         tabIndex={activeTab === "changelog" ? 0 : undefined}
+        className="nx-tab-panel-in"
       >
         <div className="space-y-3 pt-6">
           {product.releaseHistory.map((rel, idx) => (
@@ -807,6 +812,7 @@ export function ProductDetailTabs({
         aria-labelledby="tab-reviews"
         hidden={activeTab !== "reviews"}
         tabIndex={activeTab === "reviews" ? 0 : undefined}
+        className="nx-tab-panel-in"
       >
         <div className="space-y-6 pt-6">
           {product.reviews.length > 0 && (
@@ -887,7 +893,7 @@ export function ProductDetailTabs({
                 return (
                   <article
                     key={rev.id}
-                    className="rounded-xl border border-[#1F231F] bg-[#101210] p-5"
+                    className="nx-spring-card rounded-xl border border-[#1F231F] bg-[#101210] p-5 hover:border-[#2D332C]"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">

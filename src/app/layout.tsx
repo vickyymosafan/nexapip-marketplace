@@ -76,7 +76,7 @@ export default async function RootLayout({
       <body className="flex min-h-screen flex-col bg-[#090A09] font-sans text-[#F4F6F4] antialiased selection:bg-[#C8F970]/25 selection:text-[#C8F970]">
         <a
           href="#main-content"
-          className="fixed top-3 left-3 z-50 -translate-y-24 rounded-md bg-[#C8F970] px-4 py-2 text-sm font-semibold text-[#090A09] transition-transform focus:translate-y-0"
+          className="fixed -top-[9999px] left-3 z-50 rounded-md bg-[#C8F970] px-4 py-2 text-sm font-semibold text-[#090A09] focus:top-3"
         >
           Langsung ke konten utama
         </a>

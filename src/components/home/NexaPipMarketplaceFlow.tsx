@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   Activity,
+  ArrowUpRight,
   CheckCircle2,
   CreditCard,
   FileCode2,
@@ -22,28 +23,28 @@ const LEFT_STAGES = [
     icon: Activity,
     title: "Kurasi Strategi MT5",
     subtitle: "XAUUSD, FX Mayor & Indeks",
-    href: "/market?category=GOLD_XAUUSD",
+    href: "/market",
     path: "M 275 44 C 415 44, 420 150, 505 162",
   },
   {
     icon: FileCode2,
     title: "Audit Biner .EX5",
     subtitle: "Kompilasi MetaEditor 5 asli",
-    href: "/market",
+    href: "/market/quantgridpro-v6",
     path: "M 275 128 C 405 128, 430 162, 505 167",
   },
   {
     icon: ShieldCheck,
-    title: "Transparansi Backtest",
-    subtitle: "Kurva ekuitas & metrik risiko",
-    href: "/market/aurum-pulse-xauusd",
+    title: "Ulasan & Parameter Riil",
+    subtitle: "Bukti parameter .mq5 & ulasan",
+    href: "/market/scalpzone-ea-v5?tab=reviews",
     path: "M 275 212 C 405 212, 430 178, 505 173",
   },
   {
     icon: SlidersHorizontal,
-    title: "Filter Kategori & DD",
+    title: "Filter Kategori & Simbol",
     subtitle: "Pilih EA sesuai profil modal",
-    href: "/market?category=PROP_FIRM",
+    href: "/market?category=SCALPER",
     path: "M 275 296 C 415 296, 420 190, 505 178",
   },
 ] as const;
@@ -60,7 +61,7 @@ const RIGHT_OUTCOMES = [
     icon: CreditCard,
     title: "Checkout Midtrans IDR",
     subtitle: "QRIS, E-Wallet & Virtual Account",
-    href: "/checkout?slug=aurum-pulse-xauusd",
+    href: "/checkout?slug=scalpzone-ea-v5",
     path: "M 595 167 C 670 162, 695 128, 825 128",
   },
   {
@@ -83,29 +84,41 @@ const MARKETPLACE_ROUTES = [
   {
     leftIdx: 0,
     rightIdx: 0,
-    summary: "Kurasi EA XAUUSD & FX MT5 -> Sekali beli untuk kepemilikan permanen (Lifetime)",
+    stageTag: "TAHAP 01 // KURASI",
+    summary: "Kurasi EA XAUUSD & FX MT5 → Sekali beli untuk kepemilikan permanen (Lifetime)",
+    actionHref: "/market",
+    actionLabel: "Lihat Katalog",
   },
   {
     leftIdx: 1,
     rightIdx: 2,
-    summary: "Biner .ex5 lolos inspeksi SHA-256 -> Siap diunduh instan bersama preset .SET",
+    stageTag: "TAHAP 02 // INTEGRITAS",
+    summary: "Biner .ex5 lolos inspeksi SHA-256 → Siap diunduh instan bersama preset .SET resmi",
+    actionHref: "/market/quantgridpro-v6",
+    actionLabel: "Cek QuantGridPro",
   },
   {
     leftIdx: 2,
     rightIdx: 1,
-    summary: "Audit kurva ekuitas & metrik DD -> Checkout Rupiah cepat via Midtrans QRIS / VA",
+    stageTag: "TAHAP 03 // TRANSPARANSI",
+    summary: "Audit parameter riil & ulasan pembeli → Checkout Rupiah cepat via Midtrans QRIS / VA",
+    actionHref: "/market/scalpzone-ea-v5?tab=reviews",
+    actionLabel: "Ulasan ScalpZone",
   },
   {
     leftIdx: 3,
     rightIdx: 3,
-    summary: "Filter profil risiko Prop-Firm & Scalper -> Nikmati pembaruan versi .ex5 gratis",
+    stageTag: "TAHAP 04 // KOLEKSI",
+    summary: "Filter kategori & simbol MT5 → Nikmati pembaruan versi .ex5 gratis seumur hidup",
+    actionHref: "/library",
+    actionLabel: "Buka Koleksi",
   },
 ] as const;
 
 /**
  * Diagram Sirkuit Alur Marketplace NexaPip:
  * Visual interaktif pemetaan dari kurasi strategi MT5 hingga kepemilikan permanen di Koleksi Saya,
- * lengkap dengan tombol Jeda/Putar yang patuh WCAG 2.2.2.
+ * lengkap dengan paket cahaya ganda pada jalur Bezier, spring micro-interaction, serta tombol Jeda/Putar WCAG 2.2.2.
  */
 export function NexaPipMarketplaceFlow() {
   const [routeIdx, setRouteIdx] = useState(0);
@@ -127,7 +140,7 @@ export function NexaPipMarketplaceFlow() {
     if (!shouldAutoPlay) return;
     const timer = window.setInterval(() => {
       setRouteIdx((prev) => (prev + 1) % MARKETPLACE_ROUTES.length);
-    }, 2600);
+    }, 3200);
     return () => window.clearInterval(timer);
   }, [shouldAutoPlay]);
 
@@ -152,7 +165,7 @@ export function NexaPipMarketplaceFlow() {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Desktop: Diagram Sirkuit 3-Kolom */}
+      {/* Desktop: Diagram Sirkuit Interaktif 3-Kolom */}
       <div className="relative hidden items-center justify-between lg:grid lg:grid-cols-12 lg:gap-4 lg:py-4">
         <svg
           aria-hidden="true"
@@ -168,6 +181,9 @@ export function NexaPipMarketplaceFlow() {
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
+            <filter id="nx-trace-blur" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="4" />
+            </filter>
           </defs>
 
           {LEFT_STAGES.map((item, idx) => (
@@ -175,8 +191,8 @@ export function NexaPipMarketplaceFlow() {
               key={item.title}
               d={item.path}
               fill="none"
-              stroke={idx === activeRoute.leftIdx ? "#4B5B34" : "#1F231F"}
-              strokeWidth={idx === activeRoute.leftIdx ? "1.6" : "1.2"}
+              stroke={idx === activeRoute.leftIdx ? "#394827" : "#1C201C"}
+              strokeWidth={idx === activeRoute.leftIdx ? "1.6" : "1.15"}
               className="transition-colors duration-300"
             />
           ))}
@@ -185,42 +201,82 @@ export function NexaPipMarketplaceFlow() {
               key={item.title}
               d={item.path}
               fill="none"
-              stroke={idx === activeRoute.rightIdx ? "#4B5B34" : "#1F231F"}
-              strokeWidth={idx === activeRoute.rightIdx ? "1.6" : "1.2"}
+              stroke={idx === activeRoute.rightIdx ? "#394827" : "#1C201C"}
+              strokeWidth={idx === activeRoute.rightIdx ? "1.6" : "1.15"}
               className="transition-colors duration-300"
             />
           ))}
 
+          {/* Aura jejak aktif */}
           <path
             d={leftPath}
             fill="none"
             stroke="#C8F970"
-            strokeWidth="2"
+            strokeOpacity="0.28"
+            strokeWidth="5"
+            filter="url(#nx-trace-blur)"
+          />
+          <path
+            d={rightPath}
+            fill="none"
+            stroke="#C8F970"
+            strokeOpacity="0.28"
+            strokeWidth="5"
+            filter="url(#nx-trace-blur)"
+          />
+
+          {/* Rel sinyal bergerak */}
+          <path
+            d={leftPath}
+            fill="none"
+            stroke="#C8F970"
+            strokeWidth="2.1"
             className={showAnimatedPackets ? "nx-signal-path" : "opacity-85"}
           />
           <path
             d={rightPath}
             fill="none"
             stroke="#C8F970"
-            strokeWidth="2"
+            strokeWidth="2.1"
             className={showAnimatedPackets ? "nx-signal-path" : "opacity-85"}
           />
 
           {showAnimatedPackets && (
             <g filter="url(#nx-orb-glow)">
-              <circle r="4" fill="#D7FB94">
+              {/* Paket komet kiri -> nexus */}
+              <circle r="4.6" fill="#F2FFD1">
                 <animateMotion
-                  key={`L-${activeRoute.leftIdx}`}
-                  dur="1.45s"
+                  key={`L-lead-${activeRoute.leftIdx}`}
+                  dur="1.5s"
                   repeatCount="indefinite"
                   path={leftPath}
                 />
               </circle>
-              <circle r="4" fill="#D7FB94">
+              <circle r="2.8" fill="#C8F970" opacity="0.8">
                 <animateMotion
-                  key={`R-${activeRoute.rightIdx}`}
-                  dur="1.45s"
+                  key={`L-tail-${activeRoute.leftIdx}`}
+                  dur="1.5s"
+                  begin="0.12s"
+                  repeatCount="indefinite"
+                  path={leftPath}
+                />
+              </circle>
+
+              {/* Paket komet nexus -> kanan */}
+              <circle r="4.6" fill="#F2FFD1">
+                <animateMotion
+                  key={`R-lead-${activeRoute.rightIdx}`}
+                  dur="1.5s"
                   begin="0.45s"
+                  repeatCount="indefinite"
+                  path={rightPath}
+                />
+              </circle>
+              <circle r="2.8" fill="#C8F970" opacity="0.8">
+                <animateMotion
+                  key={`R-tail-${activeRoute.rightIdx}`}
+                  dur="1.5s"
+                  begin="0.57s"
                   repeatCount="indefinite"
                   path={rightPath}
                 />
@@ -239,17 +295,17 @@ export function NexaPipMarketplaceFlow() {
                 href={node.href}
                 onMouseEnter={() => selectLeftNode(idx)}
                 onFocus={() => selectLeftNode(idx)}
-                className={`group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition-all duration-300 ${
+                className={`nx-spring-card group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
                   active
-                    ? "translate-x-1 border-[#C8F970]/65 bg-[#151A13] shadow-[0_0_24px_rgba(200,249,112,0.14)]"
-                    : "border-[#1F231F] bg-[#101210] hover:border-[#343B33]"
+                    ? "translate-x-1.5 border-[#C8F970]/70 bg-[#151B12] shadow-[0_8px_28px_rgba(200,249,112,0.16)]"
+                    : "border-[#1F231F] bg-[#101210] hover:translate-x-0.5 hover:border-[#343B33]"
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                       active
-                        ? "border-[#C8F970]/50 bg-[#1B2514] text-[#C8F970]"
+                        ? "border-[#C8F970]/55 bg-[#1B2514] text-[#C8F970]"
                         : "border-[#242923] bg-[#0B0C0B] text-[#C3C8C2]"
                     }`}
                   >
@@ -285,7 +341,7 @@ export function NexaPipMarketplaceFlow() {
           })}
         </div>
 
-        <div className="relative z-10 col-span-6 flex items-center justify-center py-10">
+        <div className="relative z-10 col-span-6 flex items-center justify-center py-8">
           <HexCoreBadge isAnimating={showAnimatedPackets} stepIndex={routeIdx} />
         </div>
 
@@ -299,17 +355,17 @@ export function NexaPipMarketplaceFlow() {
                 href={node.href}
                 onMouseEnter={() => selectRightNode(idx)}
                 onFocus={() => selectRightNode(idx)}
-                className={`group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition-all duration-300 ${
+                className={`nx-spring-card group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
                   active
-                    ? "-translate-x-1 border-[#C8F970]/65 bg-[#151A13] shadow-[0_0_24px_rgba(200,249,112,0.14)]"
-                    : "border-[#1F231F] bg-[#101210] hover:border-[#343B33]"
+                    ? "-translate-x-1.5 border-[#C8F970]/70 bg-[#151B12] shadow-[0_8px_28px_rgba(200,249,112,0.16)]"
+                    : "border-[#1F231F] bg-[#101210] hover:-translate-x-0.5 hover:border-[#343B33]"
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                       active
-                        ? "border-[#C8F970]/50 bg-[#1B2514] text-[#C8F970]"
+                        ? "border-[#C8F970]/55 bg-[#1B2514] text-[#C8F970]"
                         : "border-[#242923] bg-[#0B0C0B] text-[#8E958E] group-hover:text-[#C8F970]"
                     }`}
                   >
@@ -326,7 +382,7 @@ export function NexaPipMarketplaceFlow() {
                 </div>
                 <CheckCircle2
                   aria-hidden="true"
-                  className={`h-4 w-4 shrink-0 transition-all ${
+                  className={`h-4 w-4 shrink-0 transition-transform duration-300 ${
                     active ? "scale-110 text-[#C8F970]" : "text-[#343B33]"
                   }`}
                 />
@@ -346,9 +402,9 @@ export function NexaPipMarketplaceFlow() {
               <Link
                 key={node.title}
                 href={node.href}
-                className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition-colors ${
+                className={`nx-spring-card flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
                   active
-                    ? "border-[#C8F970]/60 bg-[#151A13]"
+                    ? "border-[#C8F970]/65 bg-[#151B12]"
                     : "border-[#1F231F] bg-[#101210]"
                 }`}
               >
@@ -390,9 +446,9 @@ export function NexaPipMarketplaceFlow() {
               <Link
                 key={node.title}
                 href={node.href}
-                className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition-colors ${
+                className={`nx-spring-card flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
                   active
-                    ? "border-[#C8F970]/60 bg-[#151A13]"
+                    ? "border-[#C8F970]/65 bg-[#151B12]"
                     : "border-[#1F231F] bg-[#101210]"
                 }`}
               >
@@ -421,66 +477,98 @@ export function NexaPipMarketplaceFlow() {
         </div>
       </div>
 
-      {/* Bilah Status + Kontrol Jeda/Putar Aksesibel */}
-      <div className="mx-auto mt-5 flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1F231F] bg-[#101210] px-3.5 py-2.5 text-xs">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <span className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center">
-            {showAnimatedPackets && (
-              <span
-                aria-hidden="true"
-                className="nx-node-beacon absolute inset-0 rounded-full bg-[#C8F970]"
-              />
-            )}
-            <span
-              aria-hidden="true"
-              className="relative h-2 w-2 rounded-full bg-[#C8F970]"
-            />
-          </span>
-          <span className="truncate font-mono text-[11px] text-[#C3C8C2]">
-            {activeRoute.summary}
-          </span>
+      {/* Bilah Status Lengkap (Tanpa Terpotong) + Progres & Kontrol Jeda/Putar */}
+      <div className="relative mx-auto mt-6 max-w-4xl overflow-hidden rounded-xl border border-[#242A23] bg-[#101210]/95 shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
+        <div
+          aria-hidden="true"
+          className="h-[2px] w-full bg-[#171B16]"
+        >
+          <div
+            className="h-full bg-[#C8F970] transition-[width] duration-500 ease-out"
+            style={{ width: `${((routeIdx + 1) / MARKETPLACE_ROUTES.length) * 100}%` }}
+          />
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <div className="flex items-center gap-1" role="group" aria-label="Pilih alur marketplace NexaPip">
-            {MARKETPLACE_ROUTES.map((r, idx) => {
-              const selected = idx === routeIdx;
-              return (
-                <button
-                  key={r.summary}
-                  type="button"
-                  onClick={() => setRouteIdx(idx)}
-                  aria-label={`Tampilkan alur ${idx + 1}`}
-                  aria-pressed={selected}
-                  className={`h-6 rounded px-2 font-mono text-[11px] transition-colors ${
-                    selected
-                      ? "bg-[#C8F970] font-bold text-[#090A09]"
-                      : "bg-[#161916] text-[#8E958E] hover:text-[#F4F6F4]"
-                  }`}
-                >
-                  0{idx + 1}
-                </button>
-              );
-            })}
+        <div className="flex flex-col justify-between gap-3 px-4 py-3 text-xs md:flex-row md:items-center">
+          <div
+            key={routeIdx}
+            className="nx-route-swap flex min-w-0 flex-1 items-start gap-2.5 md:items-center"
+          >
+            <span className="relative mt-1 flex h-2.5 w-2.5 shrink-0 items-center justify-center md:mt-0">
+              {showAnimatedPackets && (
+                <span
+                  aria-hidden="true"
+                  className="nx-node-beacon absolute inset-0 rounded-full bg-[#C8F970]"
+                />
+              )}
+              <span
+                aria-hidden="true"
+                className="relative h-2 w-2 rounded-full bg-[#C8F970]"
+              />
+            </span>
+            <div className="min-w-0 space-y-0.5">
+              <span className="block font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#C8F970]">
+                {activeRoute.stageTag}
+              </span>
+              <p className="text-pretty font-mono text-[11px] leading-relaxed text-[#C3C8C2]">
+                {activeRoute.summary}
+              </p>
+            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsPaused((prev) => !prev)}
-            className="inline-flex h-6 items-center gap-1 rounded border border-[#2D332C] bg-[#161916] px-2.5 font-mono text-[11px] font-medium text-[#F4F6F4] transition-colors hover:border-[#C8F970]/50"
-          >
-            {isPaused ? (
-              <>
-                <Play className="h-3 w-3 text-[#C8F970]" aria-hidden="true" />
-                Putar
-              </>
-            ) : (
-              <>
-                <Pause className="h-3 w-3 text-[#C8F970]" aria-hidden="true" />
-                Jeda
-              </>
-            )}
-          </button>
+          <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
+            <div
+              className="flex items-center gap-1"
+              role="group"
+              aria-label="Pilih alur marketplace NexaPip"
+            >
+              {MARKETPLACE_ROUTES.map((r, idx) => {
+                const selected = idx === routeIdx;
+                return (
+                  <button
+                    key={r.stageTag}
+                    type="button"
+                    onClick={() => setRouteIdx(idx)}
+                    aria-label={`Tampilkan alur ${idx + 1}`}
+                    aria-pressed={selected}
+                    className={`nx-spring-btn min-h-[28px] rounded-md px-2.5 font-mono text-[11px] ${
+                      selected
+                        ? "bg-[#C8F970] font-bold text-[#090A09]"
+                        : "bg-[#161916] text-[#8E958E] hover:text-[#F4F6F4]"
+                    }`}
+                  >
+                    0{idx + 1}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsPaused((prev) => !prev)}
+              className="nx-spring-btn inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[#2D332C] bg-[#161916] px-2.5 font-mono text-[11px] font-medium text-[#F4F6F4] hover:border-[#C8F970]/50"
+            >
+              {isPaused ? (
+                <>
+                  <Play className="h-3 w-3 text-[#C8F970]" aria-hidden="true" />
+                  Putar
+                </>
+              ) : (
+                <>
+                  <Pause className="h-3 w-3 text-[#C8F970]" aria-hidden="true" />
+                  Jeda
+                </>
+              )}
+            </button>
+
+            <Link
+              href={activeRoute.actionHref}
+              className="nx-spring-btn inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[#C8F970]/45 bg-[#141D0B] px-2.5 font-mono text-[11px] font-semibold text-[#C8F970] hover:bg-[#C8F970] hover:text-[#090A09]"
+            >
+              <span>{activeRoute.actionLabel}</span>
+              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </div>
     </div>

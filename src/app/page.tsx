@@ -105,7 +105,7 @@ export default async function HomePage() {
                   width={1024}
                   height={576}
                   loading="eager"
-                  decoding="async"
+                  decoding="sync"
                   className="nx-visual-feather h-auto w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.025]"
                 />
               </div>
@@ -246,7 +246,7 @@ export default async function HomePage() {
                   width={828}
                   height={828}
                   loading="eager"
-                  decoding="async"
+                  decoding="sync"
                   className="nx-visual-feather h-auto w-full object-contain -rotate-1 transition-all duration-700 ease-out group-hover:scale-[1.03] group-hover:rotate-0"
                 />
               </div>
@@ -358,7 +358,7 @@ export default async function HomePage() {
                     width={1024}
                     height={571}
                     loading="eager"
-                    decoding="async"
+                    decoding="sync"
                     className="nx-visual-feather-studio h-auto w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   />
                 </div>

@@ -12,15 +12,21 @@ interface EaProductCardProps {
 
 export function EaProductCard({ product }: EaProductCardProps) {
   return (
-    <article className="nx-stagger-item group relative flex flex-col justify-between rounded-2xl border border-[#1F231F] bg-[#101210] p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C8F970]/45 hover:bg-[#131613] hover:shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
+    <article className="nx-stagger-item nx-spring-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#1F231F] bg-[#101210] p-4 hover:-translate-y-1 hover:border-[#C8F970]/50 hover:bg-[#131713] hover:shadow-[0_14px_34px_rgba(0,0,0,0.48)]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#C8F970] via-[#E1FFA3] to-transparent transition-transform duration-300 group-hover:scale-x-100"
+      />
       <div>
         {/* Baris Identitas */}
         <div className="flex items-start gap-3">
-          <EaEmblem
-            code={product.emblemCode}
-            accent={product.emblemAccent}
-            size="md"
-          />
+          <div className="transition-transform duration-300 group-hover:scale-105">
+            <EaEmblem
+              code={product.emblemCode}
+              accent={product.emblemAccent}
+              size="md"
+            />
+          </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
               <span className="truncate font-mono text-[11px] font-medium uppercase tracking-wider text-[#C8F970]">
@@ -136,7 +142,7 @@ export function EaProductCard({ product }: EaProductCardProps) {
 
         <span
           aria-hidden="true"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#242923] bg-[#161916] text-[#C3C8C2] transition-colors group-hover:border-[#C8F970]/60 group-hover:bg-[#C8F970] group-hover:text-[#090A09]"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#242923] bg-[#161916] text-[#C3C8C2] transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-[#C8F970]/60 group-hover:bg-[#C8F970] group-hover:text-[#090A09]"
         >
           <ArrowUpRight className="h-4 w-4" />
         </span>

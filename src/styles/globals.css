@@ -33,9 +33,27 @@
   --accent-amber: #eab308;
   --scrollbar-track: #101210;
   --scrollbar-thumb: #2d332c;
+  --nx-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --nx-spring-snap: cubic-bezier(0.16, 1, 0.3, 1);
 
   accent-color: var(--accent-lime);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --nx-spring: linear(
+      0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
+      1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%,
+      1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%,
+      0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
+    );
+    --nx-spring-snap: linear(
+      0, 0.012, 0.048 2.4%, 0.21 6.2%, 0.618 12.6%, 0.892 17.8%,
+      1.004 22%, 1.045 25.4%, 1.042 29.5%, 1.012 36.2%, 0.996 44.5%,
+      0.999 58%, 1
+    );
+  }
 }
 
 @supports not (scrollbar-color: auto) {
@@ -267,6 +285,46 @@ dialog::backdrop {
   }
 }
 
+@keyframes nx-counter-spin {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes nx-route-swap {
+  from {
+    opacity: 0.4;
+    transform: translate3d(0, 5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nx-scroll-progress-line {
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+}
+
+.nx-spring-card {
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 300ms ease;
+}
+
+.nx-spring-btn {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
 .nx-signal-path {
   opacity: 0.78;
 }
@@ -280,10 +338,57 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    @keyframes nx-scroll-progress {
+      from {
+        transform: scaleX(0);
+        opacity: 0.45;
+      }
+      to {
+        transform: scaleX(1);
+        opacity: 1;
+      }
+    }
+
+    .nx-scroll-progress-line {
+      animation: nx-scroll-progress linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0% 100%;
+    }
+  }
+
+  .nx-spring-card {
+    transition:
+      transform 480ms var(--nx-spring),
+      border-color 220ms ease,
+      background-color 220ms ease,
+      box-shadow 300ms ease;
+  }
+
+  .nx-spring-btn {
+    transition:
+      transform 380ms var(--nx-spring-snap),
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease;
+  }
+
+  .nx-spring-btn:active {
+    transform: scale(0.975);
+  }
+
+  .nx-route-swap {
+    animation: nx-route-swap 340ms var(--nx-spring-snap) both;
+  }
+
+  .nx-tab-panel-in:not([hidden]) {
+    animation: nx-route-swap 280ms var(--nx-spring-snap) both;
+  }
+
   .nx-signal-path {
     opacity: 0.95;
-    stroke-dasharray: 6 12;
-    animation: nx-signal-flow 1.35s linear infinite;
+    stroke-dasharray: 7 11;
+    animation: nx-signal-flow 1.2s linear infinite;
   }
 
   .nx-core-halo {
@@ -293,6 +398,11 @@ dialog::backdrop {
   .nx-orbit-ring {
     transform-origin: center;
     animation: nx-orbit-spin 18s linear infinite;
+  }
+
+  .nx-counter-orbit {
+    transform-origin: center;
+    animation: nx-counter-spin 26s linear infinite;
   }
 
   .nx-node-beacon {
