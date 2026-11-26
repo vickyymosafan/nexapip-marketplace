@@ -89,7 +89,7 @@ export function NexaPipCuratedStandardsSection({
     <section
       data-mascot-section="pillars"
       data-section-visible="false"
-      className="nx-sec03-studio relative overflow-hidden border-b border-[#1F231F]"
+      className="nx-sec03-studio nx-section-seam relative overflow-hidden border-b border-[#1F231F]"
     >
       {/* Lapisan atmosfer cahaya studio + busur orbital chartreuse & horizon 3D obsidian */}
       <div
@@ -250,7 +250,7 @@ export function NexaPipCuratedStandardsSection({
         <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#090A09]/90 to-transparent" />
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <div className="nx-scroll-section-body relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         {/* Baris 1: Panggung Perisai 3D + Bingkai Portal Maskot + Tajuk Editorial & CTA */}
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-7">
           {/* Kolom Kiri (5 kol): Visual Perisai & Server Stage */}
@@ -260,7 +260,7 @@ export function NexaPipCuratedStandardsSection({
               className="pointer-events-none absolute -inset-4 rounded-full bg-[radial-gradient(ellipse_68%_60%_at_50%_46%,rgba(200,249,112,0.22),transparent_72%)] blur-2xl"
             />
             <div className="relative mx-auto max-w-xl">
-              <div className="nx-visual-float group relative">
+              <div className="nx-visual-float nx-photo-frame group relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/media/section03/01-security-shield-server-stage.webp"
@@ -269,7 +269,7 @@ export function NexaPipCuratedStandardsSection({
                   height={465}
                   loading="eager"
                   decoding="sync"
-                  className="nx-stage-shield-feather h-auto w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                  className="nx-stage-shield-feather nx-photo-hover h-auto w-full object-contain"
                 />
               </div>
 

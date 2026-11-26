@@ -26,6 +26,28 @@ export function SiteHeader({ user }: SiteHeaderProps) {
   const [catOpen, setCatOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const catWrapRef = useRef<HTMLDivElement | null>(null);
+  const progressRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const progressEl = progressRef.current;
+    if (
+      !progressEl ||
+      CSS.supports("animation-timeline", "scroll()") ||
+      !window.matchMedia("(prefers-reduced-motion: no-preference)").matches
+    ) {
+      return;
+    }
+
+    const syncProgress = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      progressEl.style.opacity = ratio > 0.01 ? "1" : "0.45";
+      progressEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
+    syncProgress();
+    window.addEventListener("scroll", syncProgress, { passive: true });
+    return () => window.removeEventListener("scroll", syncProgress);
+  }, []);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -302,7 +324,10 @@ export function SiteHeader({ user }: SiteHeaderProps) {
         aria-hidden="true"
         className="pointer-events-none relative h-[2px] w-full overflow-hidden bg-transparent"
       >
-        <div className="nx-scroll-progress-line h-full w-full bg-gradient-to-r from-[#C8F970]/60 via-[#C8F970] to-[#E1FFA3]" />
+        <div
+          ref={progressRef}
+          className="nx-scroll-progress-line h-full w-full bg-gradient-to-r from-[#C8F970]/60 via-[#C8F970] to-[#E1FFA3]"
+        />
       </div>
     </header>
   );

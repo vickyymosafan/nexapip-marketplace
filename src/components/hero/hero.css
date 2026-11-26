@@ -440,21 +440,176 @@
   opacity: 0.8;
 }
 
+/* --- Animasi Latar Belakang Hero Section (Compositor-Only, GPU) --- */
+@keyframes nx-hero-grid-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-72px, 72px, 0);
+  }
+}
+
+@keyframes nx-hero-aurora-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, -8px, 0) scale(1.06);
+  }
+}
+
+.nx-hero-bg-grid {
+  position: absolute;
+  inset: -72px 0 0 -72px;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.nx-hero-bg-aurora {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 38% at 50% 44%, rgba(200, 249, 112, 0.14), transparent 68%),
+    radial-gradient(ellipse 34% 28% at 18% 18%, rgba(200, 249, 112, 0.08), transparent 70%),
+    radial-gradient(ellipse 34% 28% at 84% 78%, rgba(162, 232, 56, 0.08), transparent 70%);
+}
+
+/* --- Transisi Antar-Section (Section-to-Section Seam & Scroll Entry) --- */
+.nx-section-seam {
+  position: relative;
+}
+
+.nx-section-seam::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  pointer-events: none;
+  z-index: 20;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(200, 249, 112, 0.45) 35%,
+    rgba(215, 251, 148, 0.85) 50%,
+    rgba(200, 249, 112, 0.45) 65%,
+    transparent 100%
+  );
+  transform: scaleX(0.32);
+  opacity: 0.45;
+  transition:
+    transform 880ms var(--nx-spring-snap, cubic-bezier(0.16, 1, 0.3, 1)),
+    opacity 620ms ease;
+}
+
+[data-mascot-section][data-section-visible="true"].nx-section-seam::before {
+  transform: scaleX(1);
+  opacity: 0.9;
+}
+
+/* --- Animasi Foto / Gambar & Pergantian Panel Halus --- */
+.nx-photo-frame {
+  overflow: hidden;
+}
+
+.nx-photo-hover {
+  transition: transform 620ms var(--nx-spring-snap, cubic-bezier(0.16, 1, 0.3, 1));
+  will-change: transform;
+}
+
+@keyframes nx-photo-enter {
+  from {
+    transform: translate3d(0, 8px, 0) scale(0.975);
+    filter: brightness(0.94);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+.nx-photo-swap {
+  animation: nx-photo-enter 420ms var(--nx-spring-snap, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+/* --- Scroll-Driven Section & Button Polish (Progressive Enhancement) --- */
 @media (prefers-reduced-motion: no-preference) {
+  .nx-hero-bg-grid {
+    animation: nx-hero-grid-drift 18s linear infinite;
+    will-change: transform;
+  }
+
+  .nx-hero-bg-aurora {
+    animation: nx-hero-aurora-pulse 8.5s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
   .nx-sec04-aurora,
   .nx-sec05-aurora {
     animation: nx-sec03-ambient 9.5s ease-in-out infinite;
     will-change: transform, opacity;
   }
+
+  .nx-spring-card:hover {
+    transform: translate3d(0, -3px, 0);
+  }
+
+  .nx-spring-btn:hover {
+    transform: translate3d(0, -1.5px, 0);
+  }
+
+  .nx-spring-btn:active {
+    transform: scale(0.97);
+  }
+
+  .group:hover .nx-photo-hover,
+  .nx-spring-card:hover .nx-photo-hover {
+    transform: scale(1.045);
+  }
+
+  .nx-spring-btn:hover .nx-btn-arrow,
+  .group:hover .nx-btn-arrow {
+    transform: translate3d(3px, 0, 0);
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes nx-scroll-section-rise {
+      from {
+        transform: translate3d(0, 22px, 0) scale(0.985);
+      }
+      to {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .nx-scroll-section-body {
+      animation: nx-scroll-section-rise auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 28%;
+    }
+  }
+}
+
+.nx-btn-arrow {
+  transition: transform 280ms var(--nx-spring-snap, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 @media (prefers-reduced-motion: reduce) {
   .nx-hero-line-inner,
   .nx-hero-fade-rise,
   .nx-hero-ticker-reveal,
+  .nx-hero-bg-grid,
+  .nx-hero-bg-aurora,
   .nx-sec-text,
   .nx-visual-stage,
   .nx-visual-float,
+  .nx-photo-swap,
+  .nx-photo-hover,
+  .nx-scroll-section-body,
   .nx-sec03-aurora,
   .nx-sec04-aurora,
   .nx-sec05-aurora {

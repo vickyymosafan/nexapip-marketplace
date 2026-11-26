@@ -192,7 +192,7 @@ export function NexaPipFeaturedCatalogSection({
     <section
       data-mascot-section="catalog"
       data-section-visible="false"
-      className="nx-sec04-studio relative overflow-hidden border-b border-[#1F231F]"
+      className="nx-sec04-studio nx-section-seam relative overflow-hidden border-b border-[#1F231F]"
     >
       {/* Lapisan Studio Candlestick Gelap, Busur Orbital, & Lantai Cakrawala 3D */}
       <div
@@ -318,7 +318,7 @@ export function NexaPipFeaturedCatalogSection({
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#090A09]/90 to-transparent" />
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="nx-scroll-section-body relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         {/* Baris 1: Editorial Kiri + Pedestal Maskot Tengah + Showcase Monitor Kanan */}
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-5">
           {/* Kolom Kiri (5 kol): Judul, Subjudul NexaPip, CTA Katalog & Preview EA */}
@@ -355,11 +355,11 @@ export function NexaPipFeaturedCatalogSection({
             >
               <Link
                 href="/market"
-                className="nx-spring-btn inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-[#C8F970] px-5 py-2 text-xs font-bold text-[#090A09] shadow-[0_0_26px_rgba(200,249,112,0.28)] hover:bg-[#D7FB94]"
+                className="nx-spring-btn group inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-[#C8F970] px-5 py-2 text-xs font-bold text-[#090A09] shadow-[0_0_26px_rgba(200,249,112,0.28)] hover:bg-[#D7FB94]"
               >
                 <span>Lihat Semua Katalog ({totalCount} EA)</span>
                 <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#090A09] text-[#C8F970]">
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowRight className="nx-btn-arrow h-3.5 w-3.5" aria-hidden="true" />
                 </span>
               </Link>
 
@@ -395,7 +395,7 @@ export function NexaPipFeaturedCatalogSection({
 
             <div className="relative mx-auto max-w-md">
               {/* Gambar monitor besar aktif */}
-              <div className="nx-visual-float relative">
+              <div className="nx-visual-float nx-photo-frame group relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   key={activeMonitor.id}
@@ -405,7 +405,7 @@ export function NexaPipFeaturedCatalogSection({
                   height={activeMonitor.height}
                   loading="eager"
                   decoding="sync"
-                  className="nx-sec04-monitor-feather h-auto w-full object-contain"
+                  className="nx-sec04-monitor-feather nx-photo-swap nx-photo-hover h-auto w-full object-contain"
                 />
               </div>
 

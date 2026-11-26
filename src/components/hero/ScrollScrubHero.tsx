@@ -29,8 +29,10 @@ export function ScrollScrubHero({
       data-mascot-section="hero"
       data-section-visible="true"
       data-hero-cue="waiting"
-      className="nx-scrub-hero nx-grid-bg relative overflow-x-clip border-b border-[#1F231F] bg-[#090A09]"
+      className="nx-scrub-hero relative overflow-x-clip border-b border-[#1F231F] bg-[#090A09]"
     >
+      <div aria-hidden="true" className="nx-hero-bg-grid nx-grid-bg" />
+      <div aria-hidden="true" className="nx-hero-bg-aurora" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_32%,#090A09_90%)]"
@@ -178,17 +180,17 @@ export function ScrollScrubHero({
             >
               <Link
                 href="/market"
-                className="group inline-flex items-center gap-3 rounded-xl bg-[#C8F970] py-2 pr-2 pl-4 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
+                className="nx-spring-btn group inline-flex items-center gap-3 rounded-xl bg-[#C8F970] py-2 pr-2 pl-4 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
               >
                 <span>Jelajahi Katalog EA</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#090A09] text-[#C8F970] transition-transform group-hover:translate-x-0.5">
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#090A09] text-[#C8F970]">
+                  <ArrowRight className="nx-btn-arrow h-4 w-4" aria-hidden="true" />
                 </span>
               </Link>
 
               <Link
                 href="/library"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#242923] bg-[#101210]/95 px-4 py-3 text-sm font-medium text-[#F4F6F4] transition-colors hover:border-[#C8F970]/45 hover:bg-[#161916]"
+                className="nx-spring-btn group inline-flex items-center gap-2 rounded-xl border border-[#242923] bg-[#101210]/95 px-4 py-3 text-sm font-medium text-[#F4F6F4] transition-colors hover:border-[#C8F970]/45 hover:bg-[#161916]"
               >
                 <FolderDown className="h-4 w-4 text-[#C8F970]" aria-hidden="true" />
                 <span>Koleksi Saya</span>

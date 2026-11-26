@@ -43,9 +43,9 @@ export default async function HomePage() {
       <section
         data-mascot-section="flow"
         data-section-visible="false"
-        className="border-b border-[#1F231F] bg-[#0B0C0B]"
+        className="nx-section-seam border-b border-[#1F231F] bg-[#0B0C0B]"
       >
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="nx-scroll-section-body mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-2xl">
               <p
