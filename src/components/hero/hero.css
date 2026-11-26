@@ -424,8 +424,25 @@
   opacity: 0.85;
 }
 
+.nx-sec05-studio {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 68% 58% at 78% 28%, rgba(200, 249, 112, 0.14), transparent 64%),
+    radial-gradient(ellipse 52% 45% at 18% 82%, rgba(200, 249, 112, 0.08), transparent 60%),
+    linear-gradient(180deg var(--in-oklab), #090a09 0%, #070907 52%, #0a0c0a 100%);
+}
+
+.nx-sec05-stage {
+  isolation: isolate;
+}
+
+.nx-sec05-aurora {
+  opacity: 0.8;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .nx-sec04-aurora {
+  .nx-sec04-aurora,
+  .nx-sec05-aurora {
     animation: nx-sec03-ambient 9.5s ease-in-out infinite;
     will-change: transform, opacity;
   }
@@ -439,7 +456,8 @@
   .nx-visual-stage,
   .nx-visual-float,
   .nx-sec03-aurora,
-  .nx-sec04-aurora {
+  .nx-sec04-aurora,
+  .nx-sec05-aurora {
     animation: none !important;
     transition: none !important;
     transform: none !important;
