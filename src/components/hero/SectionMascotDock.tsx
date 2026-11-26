@@ -1,8 +1,10 @@
+import { useId } from "react";
+
 interface SectionMascotDockProps {
   id: string;
   label: string;
   className?: string;
-  variant?: "default" | "portal";
+  variant?: "default" | "portal" | "stage";
 }
 
 /**
@@ -15,6 +17,104 @@ export function SectionMascotDock({
   className = "",
   variant = "default",
 }: SectionMascotDockProps) {
+  const uid = useId().replace(/:/g, "");
+
+  if (variant === "stage") {
+    return (
+      <div
+        data-mascot-dock={id}
+        data-dock-active="false"
+        aria-hidden="true"
+        className={`nx-mascot-dock-pad relative flex shrink-0 flex-col items-center justify-end overflow-visible p-2 select-none ${className}`}
+      >
+        {/* Pendar energi melingkar di sekitar landasan podium maskot */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-1 bottom-2 h-24 rounded-full bg-[radial-gradient(ellipse_74%_48%_at_50%_72%,rgba(200,249,112,0.26),rgba(136,204,34,0.08)_55%,transparent_78%)] blur-xl"
+        />
+
+        {/* Podium bundar 3D & cincin orbital chartreuse untuk maskot 3D roaming NexaPip */}
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          viewBox="0 0 260 112"
+          className="pointer-events-none relative z-0 -mb-2 w-full max-w-[248px]"
+        >
+          <defs>
+            <linearGradient id={`${uid}-ring`} x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#9ED93F" stopOpacity="0.15" />
+              <stop offset="30%" stopColor="#D7FB94" stopOpacity="0.92" />
+              <stop offset="70%" stopColor="#C8F970" stopOpacity="0.72" />
+              <stop offset="100%" stopColor="#9ED93F" stopOpacity="0.15" />
+            </linearGradient>
+            <linearGradient id={`${uid}-tier`} x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#1A2217" />
+              <stop offset="45%" stopColor="#0C0F0B" />
+              <stop offset="100%" stopColor="#050605" />
+            </linearGradient>
+          </defs>
+
+          {/* Cincin energi melingkar di bagian kaki-pinggang maskot */}
+          <ellipse
+            cx="130"
+            cy="34"
+            rx="108"
+            ry="22"
+            fill="none"
+            stroke={`url(#${uid}-ring)`}
+            strokeWidth="2.2"
+            opacity="0.78"
+            transform="rotate(-8 130 34)"
+          />
+          <ellipse
+            cx="130"
+            cy="42"
+            rx="92"
+            ry="17"
+            fill="none"
+            stroke={`url(#${uid}-ring)`}
+            strokeWidth="1.2"
+            opacity="0.45"
+            transform="rotate(-5 130 42)"
+          />
+
+          {/* Lapisan podium logam obsidian 3D */}
+          <ellipse cx="130" cy="86" rx="116" ry="20" fill="#050605" stroke="#2D3B28" strokeWidth="1" />
+          <path
+            d="M 28 74 L 28 84 A 102 18 0 0 0 232 84 L 232 74 Z"
+            fill={`url(#${uid}-tier)`}
+          />
+          <ellipse
+            cx="130"
+            cy="74"
+            rx="102"
+            ry="17"
+            fill="#10150E"
+            stroke={`url(#${uid}-ring)`}
+            strokeWidth="1.5"
+          />
+          <ellipse
+            cx="130"
+            cy="68"
+            rx="78"
+            ry="12"
+            fill="#0A0E09"
+            stroke="#C8F970"
+            strokeOpacity="0.6"
+            strokeWidth="1.2"
+          />
+
+          {/* Aksentuasi LED neon pada sisi podium */}
+          <rect x="64" y="84" width="14" height="3.5" rx="1.5" fill="#C8F970" opacity="0.9" />
+          <rect x="123" y="88" width="14" height="3.5" rx="1.5" fill="#D7FB94" opacity="0.95" />
+          <rect x="182" y="84" width="14" height="3.5" rx="1.5" fill="#C8F970" opacity="0.9" />
+        </svg>
+
+        <span className="sr-only">{label}</span>
+      </div>
+    );
+  }
+
   if (variant === "portal") {
     return (
       <div

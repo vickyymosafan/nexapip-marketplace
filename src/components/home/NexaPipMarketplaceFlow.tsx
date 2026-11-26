@@ -531,7 +531,7 @@ export function NexaPipMarketplaceFlow() {
                     onClick={() => setRouteIdx(idx)}
                     aria-label={`Tampilkan alur ${idx + 1}`}
                     aria-pressed={selected}
-                    className={`nx-spring-btn min-h-[28px] rounded-md px-2.5 font-mono text-[11px] ${
+                    className={`min-h-[28px] rounded-md px-2.5 font-mono text-[11px] active:scale-95 ${
                       selected
                         ? "bg-[#C8F970] font-bold text-[#090A09]"
                         : "bg-[#161916] text-[#8E958E] hover:text-[#F4F6F4]"

@@ -5,9 +5,9 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { listCatalogProducts, listSection3IntegrityTargets } from "@/application/catalog";
-import { EaProductCard } from "@/components/market/EaProductCard";
 import { NexaPipMarketplaceFlow } from "@/components/home/NexaPipMarketplaceFlow";
 import { NexaPipCuratedStandardsSection } from "@/components/home/NexaPipCuratedStandardsSection";
+import { NexaPipFeaturedCatalogSection } from "@/components/home/NexaPipFeaturedCatalogSection";
 import { ScrollScrubHero } from "@/components/hero/ScrollScrubHero";
 import { HomeMascotDirector } from "@/components/hero/HomeMascotDirector";
 import { SectionMascotDock } from "@/components/hero/SectionMascotDock";
@@ -88,82 +88,11 @@ export default async function HomePage() {
       <NexaPipCuratedStandardsSection targets={integrityTargets} />
 
       {/* 04 // Katalog Expert Advisor Unggulan */}
-      <section
-        data-mascot-section="catalog"
-        data-section-visible="false"
-        className="relative overflow-hidden border-b border-[#1F231F] bg-[#0B0C0B]"
-      >
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mb-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center lg:col-span-6">
-              <div>
-                <p
-                  style={staggerDelay(0)}
-                  className="nx-sec-text font-mono text-xs font-semibold uppercase tracking-wider text-[#C8F970]"
-                >
-                  04 // Pilihan Editor NexaPip
-                </p>
-                <h2
-                  style={staggerDelay(90)}
-                  className="nx-sec-text mt-1 text-2xl font-bold tracking-tight text-[#F4F6F4] sm:text-3xl"
-                >
-                  Expert Advisor MetaTrader 5 Pilihan
-                </h2>
-                <p
-                  style={staggerDelay(150)}
-                  className="nx-sec-text mt-2 max-w-md text-sm leading-relaxed text-[#8E958E]"
-                >
-                  Kurasi robot XAUUSD, multi-pair tren, Prop-Firm, hingga scalper ECN
-                  lengkap dengan grafik ekuitas historis dan harga tunggal selamanya.
-                </p>
-                <Link
-                  href="/market"
-                  style={staggerDelay(210)}
-                  className="nx-sec-text mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#C8F970] transition-colors hover:text-[#D7FB94]"
-                >
-                  Lihat Semua Katalog ({allProducts.length} EA)
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-
-              <SectionMascotDock
-                id="catalog"
-                label="04 // Katalog"
-                className="h-28 w-24 shrink-0 self-end sm:h-36 sm:w-28 sm:self-auto md:h-40 md:w-32"
-              />
-            </div>
-
-            <div className="nx-visual-stage relative lg:col-span-6">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-6 rounded-full bg-[radial-gradient(circle_at_50%_50%,rgba(200,249,112,0.14),transparent_68%)] blur-2xl"
-              />
-              <div className="nx-visual-float group relative mx-auto max-w-md lg:max-w-lg">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/media/section-4-platform.v1.webp"
-                  alt="Matriks portofolio dan performa Expert Advisor MetaTrader 5 di NexaPip"
-                  width={828}
-                  height={828}
-                  loading="eager"
-                  decoding="sync"
-                  className="nx-visual-feather h-auto w-full object-contain -rotate-1 transition-all duration-700 ease-out group-hover:scale-[1.03] group-hover:rotate-0"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div
-            className={`nx-stagger-grid grid grid-cols-1 gap-4 ${
-              showcase.length <= 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-4"
-            }`}
-          >
-            {showcase.map((product) => (
-              <EaProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </div>
-      </section>
+      <NexaPipFeaturedCatalogSection
+        showcase={showcase}
+        totalCount={allProducts.length}
+        integrityTargets={integrityTargets}
+      />
 
       {/* 05 // Studio Penjual & Manajemen Rilis .EX5 */}
       <section
