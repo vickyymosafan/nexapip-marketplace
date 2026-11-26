@@ -37,14 +37,46 @@ export async function generateMetadata(props: {
 
 export default async function ProductDetailPage(props: {
   params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ tab?: string }>;
 }) {
-  const { slug } = await props.params;
+  const [{ slug }, sp] = await Promise.all([
+    props.params,
+    props.searchParams ?? Promise.resolve({} as { tab?: string }),
+  ]);
   const [product, user] = await Promise.all([
     getProductDetailBySlug(slug),
     getCurrentUser(),
   ]);
 
   if (!product) notFound();
+
+  const validTabs = new Set([
+    "overview",
+    "backtest",
+    "parameters",
+    "screenshots",
+    "changelog",
+    "reviews",
+  ] as const);
+  const initialTab =
+    sp.tab &&
+    validTabs.has(
+      sp.tab as
+        | "overview"
+        | "backtest"
+        | "parameters"
+        | "screenshots"
+        | "changelog"
+        | "reviews"
+    )
+      ? (sp.tab as
+          | "overview"
+          | "backtest"
+          | "parameters"
+          | "screenshots"
+          | "changelog"
+          | "reviews")
+      : "overview";
 
   const isOwned = user
     ? user.role === "ADMIN" || (await hasUserPurchasedProduct(user.id, product.id))
@@ -98,10 +130,13 @@ export default async function ProductDetailPage(props: {
                       {CATEGORY_LABELS[product.category]}
                     </span>
                     {product.reviewCount > 0 && (
-                      <span className="inline-flex items-center gap-1 font-mono text-xs text-amber-300">
+                      <Link
+                        href={`/market/${product.slug}?tab=reviews#detail-tabs`}
+                        className="inline-flex min-h-[26px] items-center gap-1 rounded border border-amber-400/35 bg-[#1B170A] px-2.5 py-1 font-mono text-xs text-amber-300 transition-colors hover:border-amber-300 hover:text-amber-200"
+                      >
                         <Star className="h-3.5 w-3.5 fill-amber-300" aria-hidden="true" />
                         {product.avgRating.toFixed(1)} ({product.reviewCount} ulasan)
-                      </span>
+                      </Link>
                     )}
                   </div>
 
@@ -189,11 +224,15 @@ export default async function ProductDetailPage(props: {
               )}
             </header>
 
-            <ProductDetailTabs
-              product={product}
-              isAuthenticated={Boolean(user)}
-              isOwned={isOwned}
-            />
+            <section id="detail-tabs" className="scroll-mt-24">
+              <ProductDetailTabs
+                product={product}
+                isAuthenticated={Boolean(user)}
+                isOwned={isOwned}
+                isAdmin={user?.role === "ADMIN"}
+                initialTab={initialTab}
+              />
+            </section>
           </div>
 
           {/* Kolom Kanan (4 kol): Kartu Beli Tunggal Lifetime */}

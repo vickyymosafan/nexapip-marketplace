@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/infrastructure/db/prisma";
 import { requireUser } from "@/infrastructure/auth/session";
+import { checkRateLimit } from "@/infrastructure/rateLimit";
 import { reviewSchema } from "@/shared/validation";
 
 export async function POST(
@@ -18,6 +19,14 @@ export async function POST(
   }
 
   const { slug } = await context.params;
+  const rl = checkRateLimit(`review:${user.id}:${slug}`, 10, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Terlalu banyak percobaan pengiriman ulasan. Coba lagi sebentar." },
+      { status: 429 }
+    );
+  }
+
   const product = await prisma.product.findUnique({ where: { slug } });
   if (!product || !product.isPublished) {
     return NextResponse.json(
@@ -59,6 +68,7 @@ export async function POST(
       body: parsed.data.body,
       mt5Broker: parsed.data.mt5Broker || null,
       verifiedPurchase: Boolean(hasPurchased),
+      purchaseSource: "NexaPip",
     },
     create: {
       productId: product.id,
@@ -68,6 +78,7 @@ export async function POST(
       body: parsed.data.body,
       mt5Broker: parsed.data.mt5Broker || null,
       verifiedPurchase: Boolean(hasPurchased),
+      purchaseSource: "NexaPip",
     },
   });
 

@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  ArrowRight,
   CheckCircle2,
+  CornerDownRight,
   Download,
   Expand,
   FileCode2,
@@ -27,24 +29,74 @@ interface ProductDetailTabsProps {
   product: ProductDetailView;
   isAuthenticated: boolean;
   isOwned: boolean;
+  isAdmin?: boolean;
+  initialTab?: TabId;
 }
 
-const TABS: { id: TabId; label: string; shortLabel: string }[] = [
-  { id: "overview", label: "Ringkasan", shortLabel: "Ringkasan" },
-  { id: "backtest", label: "Backtest & Ekuitas", shortLabel: "Backtest" },
-  { id: "parameters", label: "Parameter & .SET", shortLabel: "Input" },
-  { id: "screenshots", label: "Pratinjau Chart", shortLabel: "Grafik" },
-  { id: "changelog", label: "Rilis (.ex5)", shortLabel: ".ex5" },
-  { id: "reviews", label: "Ulasan", shortLabel: "Ulasan" },
+const JAKARTA_DATE_FORMAT = new Intl.DateTimeFormat("id-ID", {
+  timeZone: "Asia/Jakarta",
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+});
+
+function formatReviewDate(iso: string): string {
+  return JAKARTA_DATE_FORMAT.format(new Date(iso));
+}
+
+const TABS: {
+  id: TabId;
+  label: string;
+  compactLabel: string;
+  shortLabel: string;
+}[] = [
+  {
+    id: "overview",
+    label: "Ringkasan",
+    compactLabel: "Ringkasan",
+    shortLabel: "Ringkasan",
+  },
+  {
+    id: "backtest",
+    label: "Backtest & Ekuitas",
+    compactLabel: "Backtest",
+    shortLabel: "Backtest",
+  },
+  {
+    id: "parameters",
+    label: "Parameter & .SET",
+    compactLabel: "Parameter",
+    shortLabel: "Input",
+  },
+  {
+    id: "screenshots",
+    label: "Pratinjau Chart",
+    compactLabel: "Grafik",
+    shortLabel: "Grafik",
+  },
+  {
+    id: "changelog",
+    label: "Rilis (.ex5)",
+    compactLabel: "Rilis .ex5",
+    shortLabel: ".ex5",
+  },
+  {
+    id: "reviews",
+    label: "Ulasan",
+    compactLabel: "Ulasan",
+    shortLabel: "Ulasan",
+  },
 ];
 
 export function ProductDetailTabs({
   product,
   isAuthenticated,
   isOwned,
+  isAdmin = false,
+  initialTab = "overview",
 }: ProductDetailTabsProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const [activeTab, setActiveTab] = useState<TabId>(initialTab);
   const [selectedShot, setSelectedShot] = useState<EaScreenshotSpec | null>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({
@@ -56,6 +108,11 @@ export function ProductDetailTabs({
     reviews: null,
   });
 
+  // Sinkronisasi tab awal jika berubah lewat tautan ?tab=reviews
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
+
   // State formulir ulasan
   const [rating, setRating] = useState(5);
   const [title, setTitle] = useState("");
@@ -65,6 +122,16 @@ export function ProductDetailTabs({
     null
   );
   const [submittingReview, setSubmittingReview] = useState(false);
+
+  // State balasan developer (Admin Studio)
+  const [replyOpenId, setReplyOpenId] = useState<string | null>(null);
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [replySavingId, setReplySavingId] = useState<string | null>(null);
+  const [replyMsg, setReplyMsg] = useState<{
+    reviewId: string;
+    type: "ok" | "err";
+    text: string;
+  } | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -171,6 +238,53 @@ export function ProductDetailTabs({
     }
   }
 
+  async function handleDeveloperReplySubmit(
+    e: React.FormEvent<HTMLFormElement>,
+    reviewId: string
+  ) {
+    e.preventDefault();
+    const draft = (replyDrafts[reviewId] ?? "").trim();
+    setReplyMsg(null);
+    setReplySavingId(reviewId);
+    try {
+      const res = await fetch(`/api/admin/reviews/${reviewId}/reply`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reply: draft }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setReplyMsg({
+          reviewId,
+          type: "err",
+          text: data.error || "Gagal menyimpan balasan developer.",
+        });
+        return;
+      }
+      setReplyMsg({
+        reviewId,
+        type: "ok",
+        text: "Balasan resmi developer tersimpan.",
+      });
+      setReplyOpenId(null);
+      router.refresh();
+    } catch {
+      setReplyMsg({
+        reviewId,
+        type: "err",
+        text: "Terjadi gangguan jaringan saat menyimpan balasan.",
+      });
+    } finally {
+      setReplySavingId(null);
+    }
+  }
+
+  const repliedCount = product.reviews.filter((r) => Boolean(r.developerReply)).length;
+  const ratingCounts = [5, 4, 3, 2, 1].map((star) => ({
+    star,
+    count: product.reviews.filter((r) => r.rating === star).length,
+  }));
+
   return (
     <div>
       {/* Bilah Tab Satu Baris Aksesibel (modern-web-guidance: tabs) */}
@@ -178,7 +292,7 @@ export function ProductDetailTabs({
         <div
           role="tablist"
           aria-label="Detail Expert Advisor"
-          className="nx-tablist justify-between sm:justify-start sm:gap-1"
+          className="nx-tablist-responsive"
         >
           {TABS.map((t, idx) => {
             const selected = activeTab === t.id;
@@ -195,14 +309,15 @@ export function ProductDetailTabs({
                 tabIndex={selected ? 0 : -1}
                 onClick={() => selectTab(t.id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`nx-tab px-2 py-3 text-xs font-medium whitespace-nowrap transition-colors sm:px-3.5 sm:text-sm ${
+                className={`nx-tab inline-flex min-h-[40px] w-full items-center justify-center px-2 py-2.5 text-xs font-medium whitespace-nowrap transition-colors sm:w-auto sm:justify-start sm:px-2.5 sm:py-3 md:text-[13px] xl:px-3.5 xl:text-sm ${
                   selected ? "text-[#C8F970]" : "text-[#8E958E] hover:text-[#F4F6F4]"
                 }`}
               >
                 <span className="sm:hidden">{t.shortLabel}</span>
-                <span className="hidden sm:inline">{t.label}</span>
+                <span className="hidden sm:inline xl:hidden">{t.compactLabel}</span>
+                <span className="hidden xl:inline">{t.label}</span>
                 {t.id === "reviews" && (
-                  <span className="ml-1.5 hidden rounded bg-[#161916] px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-[#C3C8C2] sm:inline">
+                  <span className="ml-1.5 inline-flex rounded bg-[#161916] px-1.5 py-0.5 font-mono text-[11px] leading-none tabular-nums text-[#C3C8C2]">
                     {product.reviews.length.toLocaleString("id-ID")}
                   </span>
                 )}
@@ -286,6 +401,61 @@ export function ProductDetailTabs({
               </li>
             </ol>
           </section>
+
+          {product.reviews.length > 0 && (
+            <section className="rounded-xl border border-[#1F231F] bg-[#101210] p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#C8F970]">
+                    Rekam Jejak Pembeli Terverifikasi
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 font-mono text-base font-bold tabular-nums text-amber-300">
+                      <Star className="h-4 w-4 fill-amber-300" aria-hidden="true" />
+                      {product.avgRating.toFixed(1)} / 5.0
+                    </span>
+                    <span className="text-sm text-[#C3C8C2]">
+                      dari {product.reviews.length} pembeli terverifikasi
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => selectTab("reviews", true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#C8F970]/45 bg-[#141D0B] px-3.5 py-2 text-xs font-semibold text-[#C8F970] transition-colors hover:bg-[#C8F970] hover:text-[#090A09]"
+                >
+                  Baca {product.reviews.length} Ulasan &amp; Balasan
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {product.reviews.slice(0, 3).map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="rounded-lg border border-[#1F231F] bg-[#0B0C0B] p-3.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-xs font-semibold text-[#F4F6F4]">
+                        {rev.authorName}
+                      </span>
+                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-amber-300">
+                        {"★".repeat(rev.rating)}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#8E958E]">
+                      {rev.title}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[#7E857E]">
+                      {rev.mt5Broker && <span className="text-[#C3C8C2]">{rev.mt5Broker}</span>}
+                      {rev.mt5Broker && rev.purchaseSource && <span aria-hidden="true">•</span>}
+                      <span>{rev.purchaseSource}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </div>
 
@@ -639,57 +809,247 @@ export function ProductDetailTabs({
         tabIndex={activeTab === "reviews" ? 0 : undefined}
       >
         <div className="space-y-6 pt-6">
-          <div className="space-y-3">
+          {product.reviews.length > 0 && (
+            <section
+              aria-label="Ringkasan rating pembeli"
+              className="grid grid-cols-1 gap-5 rounded-xl border border-[#1F231F] bg-[#101210] p-5 sm:grid-cols-12 sm:items-center"
+            >
+              <div className="sm:col-span-5">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C8F970]">
+                  Ulasan Pembeli Asli
+                </p>
+                <div className="mt-1.5 flex items-baseline gap-2.5">
+                  <span className="font-mono text-3xl font-extrabold tabular-nums text-[#F4F6F4]">
+                    {product.avgRating.toFixed(1)}
+                  </span>
+                  <span className="font-mono text-xs text-[#8E958E]">/ 5.0</span>
+                </div>
+                <div
+                  role="img"
+                  aria-label={`Rata-rata ${product.avgRating.toFixed(1)} dari 5 bintang`}
+                  className="mt-1.5 flex items-center gap-1 text-amber-400"
+                >
+                  {Array.from({ length: 5 }, (_, idx) => (
+                    <Star
+                      key={idx}
+                      className={`h-4 w-4 ${
+                        idx < Math.round(product.avgRating)
+                          ? "fill-amber-400"
+                          : "text-[#2D332C]"
+                      }`}
+                      aria-hidden="true"
+                    />
+                  ))}
+                </div>
+                <p className="mt-2 text-xs text-[#8E958E]">
+                  {product.reviews.length} ulasan pembeli terverifikasi •{" "}
+                  <span className="font-mono text-[#C8F970]">
+                    {repliedCount}/{product.reviews.length} direspon developer
+                  </span>
+                </p>
+              </div>
+
+              <div className="space-y-1.5 sm:col-span-7">
+                {ratingCounts.map(({ star, count }) => {
+                  const pct =
+                    product.reviews.length > 0
+                      ? Math.round((count / product.reviews.length) * 100)
+                      : 0;
+                  return (
+                    <div key={star} className="flex items-center gap-2.5 font-mono text-xs">
+                      <span className="w-8 shrink-0 text-right tabular-nums text-[#C3C8C2]">
+                        {star}★
+                      </span>
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#161916]">
+                        <div
+                          className="h-full rounded-full bg-[#C8F970] transition-[width]"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <span className="w-8 shrink-0 tabular-nums text-[#8E958E]">
+                        {count}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          <div className="space-y-4">
             {product.reviews.length === 0 ? (
               <p className="rounded-xl border border-[#1F231F] bg-[#101210] p-6 text-sm text-[#8E958E]">
                 Belum ada ulasan pembeli. Jadilah yang pertama mengulas Expert Advisor ini.
               </p>
             ) : (
-              product.reviews.map((rev) => (
-                <article
-                  key={rev.id}
-                  className="rounded-xl border border-[#1F231F] bg-[#101210] p-5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-[#F4F6F4]">
-                        {rev.authorName}
-                      </span>
-                      {rev.verifiedPurchase && (
-                        <span className="inline-flex items-center gap-1 rounded border border-[#C8F970]/40 bg-[#141D0B] px-2 py-0.5 font-mono text-[11px] text-[#C8F970]">
-                          <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                          Pembelian Terverifikasi
+              product.reviews.map((rev) => {
+                const isReplying = replyOpenId === rev.id;
+                return (
+                  <article
+                    key={rev.id}
+                    className="rounded-xl border border-[#1F231F] bg-[#101210] p-5"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold text-[#F4F6F4]">
+                          {rev.authorName}
                         </span>
-                      )}
-                      {rev.mt5Broker && (
-                        <span className="font-mono text-[11px] text-[#8E958E]">
-                          • {rev.mt5Broker}
-                        </span>
-                      )}
+                        {rev.verifiedPurchase && (
+                          <span className="inline-flex items-center gap-1 rounded border border-[#C8F970]/40 bg-[#141D0B] px-2 py-0.5 font-mono text-[11px] text-[#C8F970]">
+                            <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                            Pembelian Terverifikasi
+                          </span>
+                        )}
+                        {rev.purchaseSource && rev.purchaseSource !== "NexaPip" && (
+                          <span className="rounded border border-[#2D332C] bg-[#161916] px-2 py-0.5 font-mono text-[11px] text-[#C3C8C2]">
+                            {rev.purchaseSource}
+                          </span>
+                        )}
+                        {rev.mt5Broker && (
+                          <span className="rounded border border-[#242923] bg-[#0B0C0B] px-2 py-0.5 font-mono text-[11px] text-[#8E958E]">
+                            Akun: {rev.mt5Broker}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2.5">
+                        <div
+                          role="img"
+                          aria-label={`Rating ${rev.rating} dari 5 bintang`}
+                          className="flex items-center gap-0.5 text-amber-400"
+                        >
+                          {Array.from({ length: 5 }, (_, idx) => (
+                            <Star
+                              key={idx}
+                              className={`h-3.5 w-3.5 ${
+                                idx < rev.rating ? "fill-amber-400" : "text-[#2D332C]"
+                              }`}
+                              aria-hidden="true"
+                            />
+                          ))}
+                        </div>
+                        <time
+                          dateTime={rev.createdAt}
+                          className="font-mono text-[11px] text-[#8E958E]"
+                        >
+                          {formatReviewDate(rev.createdAt)}
+                        </time>
+                      </div>
                     </div>
-                    <div
-                      aria-label={`Rating ${rev.rating} dari 5 bintang`}
-                      className="flex items-center gap-0.5 text-amber-400"
-                    >
-                      {Array.from({ length: 5 }, (_, idx) => (
-                        <Star
-                          key={idx}
-                          className={`h-3.5 w-3.5 ${
-                            idx < rev.rating ? "fill-amber-400" : "text-[#2D332C]"
-                          }`}
-                          aria-hidden="true"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <h3 className="mt-2 text-sm font-semibold text-[#F4F6F4]">
-                    {rev.title}
-                  </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-[#C3C8C2]">
-                    {rev.body}
-                  </p>
-                </article>
-              ))
+
+                    <h3 className="mt-2.5 text-sm font-semibold text-[#F4F6F4]">
+                      {rev.title}
+                    </h3>
+                    <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-[#C3C8C2]">
+                      {rev.body}
+                    </p>
+
+                    {rev.developerReply && (
+                      <div className="mt-4 rounded-xl border border-[#1F231F] border-l-2 border-l-[#C8F970] bg-[#0B0C0B] p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <CornerDownRight
+                              className="h-3.5 w-3.5 text-[#C8F970]"
+                              aria-hidden="true"
+                            />
+                            <span className="text-xs font-bold text-[#F4F6F4]">
+                              {rev.developerReplyBy || "M Vicky Mosafan"}
+                            </span>
+                            <span className="rounded border border-[#C8F970]/40 bg-[#141D0B] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#C8F970]">
+                              Balasan Developer
+                            </span>
+                          </div>
+                          {rev.developerReplyAt && (
+                            <time
+                              dateTime={rev.developerReplyAt}
+                              className="font-mono text-[11px] text-[#8E958E]"
+                            >
+                              {formatReviewDate(rev.developerReplyAt)}
+                            </time>
+                          )}
+                        </div>
+                        <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-[#C3C8C2] sm:text-sm">
+                          {rev.developerReply}
+                        </p>
+                      </div>
+                    )}
+
+                    {isAdmin && (
+                      <div className="mt-3 border-t border-[#1A1E1A] pt-3">
+                        {!isReplying ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setReplyOpenId(rev.id);
+                              setReplyDrafts((prev) => ({
+                                ...prev,
+                                [rev.id]: prev[rev.id] ?? rev.developerReply ?? "",
+                              }));
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#2D332C] bg-[#161916] px-2.5 py-1 text-xs font-medium text-[#C3C8C2] transition-colors hover:border-[#C8F970]/45 hover:text-[#C8F970]"
+                          >
+                            <CornerDownRight className="h-3 w-3" aria-hidden="true" />
+                            {rev.developerReply ? "Ubah Balasan Developer" : "Balas sebagai Developer"}
+                          </button>
+                        ) : (
+                          <form
+                            onSubmit={(e) => handleDeveloperReplySubmit(e, rev.id)}
+                            className="space-y-2.5"
+                          >
+                            <label
+                              htmlFor={`dev-reply-${rev.id}`}
+                              className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C8F970]"
+                            >
+                              Balasan Resmi Developer
+                            </label>
+                            <textarea
+                              id={`dev-reply-${rev.id}`}
+                              required
+                              minLength={3}
+                              rows={2}
+                              value={replyDrafts[rev.id] ?? ""}
+                              onChange={(e) =>
+                                setReplyDrafts((prev) => ({
+                                  ...prev,
+                                  [rev.id]: e.target.value,
+                                }))
+                              }
+                              placeholder="Tulis tanggapan resmi developer terhadap ulasan pembeli..."
+                              className="w-full rounded-lg border border-[#242923] bg-[#0B0C0B] px-3 py-2 text-xs text-[#F4F6F4] placeholder:text-[#8E958E] focus:border-[#C8F970] focus:outline-none sm:text-sm"
+                            />
+                            {replyMsg?.reviewId === rev.id && (
+                              <p
+                                role="status"
+                                className={`text-xs ${
+                                  replyMsg.type === "ok" ? "text-[#C8F970]" : "text-red-400"
+                                }`}
+                              >
+                                {replyMsg.text}
+                              </p>
+                            )}
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="submit"
+                                disabled={replySavingId === rev.id}
+                                className="rounded-lg bg-[#C8F970] px-3 py-1.5 text-xs font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94] disabled:opacity-50"
+                              >
+                                {replySavingId === rev.id ? "Menyimpan..." : "Simpan Balasan"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setReplyOpenId(null)}
+                                className="rounded-lg border border-[#2D332C] bg-[#161916] px-3 py-1.5 text-xs text-[#C3C8C2] hover:text-[#F4F6F4]"
+                              >
+                                Batal
+                              </button>
+                            </div>
+                          </form>
+                        )}
+                      </div>
+                    )}
+                  </article>
+                );
+              })
             )}
           </div>
 

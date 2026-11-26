@@ -33,6 +33,14 @@ export const reviewSchema = z.object({
   mt5Broker: z.string().trim().max(80).optional(),
 });
 
+export const reviewReplySchema = z.object({
+  reply: z
+    .string()
+    .trim()
+    .min(3, "Balasan developer minimal 3 karakter.")
+    .max(1500, "Balasan developer maksimal 1.500 karakter."),
+});
+
 export const adminProductSchema = z.object({
   name: z.string().trim().min(3, "Nama EA minimal 3 karakter.").max(100),
   slug: z

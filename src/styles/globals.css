@@ -121,6 +121,24 @@ dialog::backdrop {
   scrollbar-width: thin;
 }
 
+/* Tablist responsif: 3 kolom rapi di layar sempit (< 640px), satu baris presisi >= 640px */
+.nx-tablist-responsive {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+@media (min-width: 640px) {
+  .nx-tablist-responsive {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scroll-snap-type: inline proximity;
+    scrollbar-width: thin;
+  }
+}
+
 .nx-tab {
   position: relative;
   flex: none;

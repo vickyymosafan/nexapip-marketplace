@@ -6,6 +6,7 @@ import {
   formatIdr,
   formatIdrCompact,
 } from "../src/domain/pricing";
+import { reviewReplySchema, reviewSchema } from "../src/shared/validation";
 
 describe("Domain: Validasi Biner .ex5 NexaPip", () => {
   it("menerima biner .ex5 MetaTrader 5 yang valid dan menghitung SHA-256 deterministik", () => {
@@ -70,5 +71,34 @@ describe("Domain: Harga Tunggal Lifetime & Pemformatan Rupiah", () => {
       platformFeeIdr: 0,
       totalIdr: 4_490_000,
     });
+  });
+});
+
+describe("Validation: Ulasan Pembeli & Balasan Developer", () => {
+  it("menerima ulasan pembeli MT5 valid dan menolak isi terlalu pendek", () => {
+    const ok = reviewSchema.safeParse({
+      rating: 5,
+      title: "Teruji akun live TMGM",
+      body: "Eksekusi breakout M15 konsisten pada spread ECN tipis.",
+      mt5Broker: "TMGM Live",
+    });
+    assert.equal(ok.success, true);
+
+    const tooShort = reviewSchema.safeParse({
+      rating: 5,
+      title: "Ok",
+      body: "Bagus",
+    });
+    assert.equal(tooShort.success, false);
+  });
+
+  it("memvalidasi panjang balasan developer", () => {
+    const ok = reviewReplySchema.safeParse({
+      reply: "thank u sir, preset .set sudah diperbarui pada rilis v5.10.",
+    });
+    assert.equal(ok.success, true);
+
+    const empty = reviewReplySchema.safeParse({ reply: "ok" });
+    assert.equal(empty.success, false);
   });
 });

@@ -140,20 +140,27 @@ model Order {
 }
 
 model Review {
-  id               String   @id @default(cuid())
+  id               String    @id @default(cuid())
   productId        String
-  product          Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  userId           String
-  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product          Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId           String?
+  user             User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  authorName       String?
+  purchaseSource   String    @default("NexaPip")
+  externalRef      String?
   rating           Int
   title            String
   body             String
-  verifiedPurchase Boolean  @default(false)
+  verifiedPurchase Boolean   @default(false)
   mt5Broker        String?
-  createdAt        DateTime @default(now())
+  developerReply   String?
+  developerReplyBy String?
+  developerReplyAt DateTime?
+  createdAt        DateTime  @default(now())
 
   @@unique([productId, userId])
   @@index([productId])
+  @@index([externalRef])
 }
 
 model DownloadLog {

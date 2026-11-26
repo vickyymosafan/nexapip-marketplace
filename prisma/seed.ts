@@ -226,6 +226,13 @@ InpShowHUD=true
         description: "Magic Number unik MT5 untuk isolasi order dan pelacakan histori transaksi ScalpZone EA.",
       },
       {
+        group: "General & Comments",
+        name: "InpTradeBuyComment",
+        type: "string",
+        defaultValue: "ScalpZone Buy / Sell",
+        description: "Komentar order Buy & Sell yang dapat dikustomisasi (pembaruan atas masukan pembeli sejak v5.10).",
+      },
+      {
         group: "Dynamic Auto-Lot",
         name: "InpEnableCompounding",
         type: "bool",
@@ -300,6 +307,8 @@ InpShowHUD=true
 ; Platform: MetaTrader 5 (.ex5) Build 4260+
 InpShowDashboard=true
 InpMagic=20260811
+InpTradeBuyComment=ScalpZone Buy
+InpTradeSellComment=ScalpZone Sell
 InpFixedLot=0.05
 InpEnableCompounding=true
 InpRiskPercentBalance=5.5
@@ -339,6 +348,64 @@ InpTradeEndHour=18
   },
 ];
 
+const SCALPZONE_VERIFIED_REVIEWS = [
+  {
+    externalRef: "mql5-scalpzone-qq733156-20260827",
+    authorName: "qq733156",
+    purchaseSource: "MQL5 Market",
+    rating: 5,
+    title: "Hasil pengujian bagus, butuh template preset .set agar lebih praktis",
+    body: "My testing results are decent, but I hope the author can provide some parameter templates. Especially with the new version, there are too many adjustable parameters, which is quite troublesome for me",
+    verifiedPurchase: true,
+    mt5Broker: null,
+    createdAt: new Date("2026-08-27T02:04:00+07:00"),
+    developerReply:
+      "thank u sir, later i'll give the set files and easy parameter for user experience",
+    developerReplyBy: "M Vicky Mosafan",
+    developerReplyAt: new Date("2026-08-27T02:44:00+07:00"),
+  },
+  {
+    externalRef: "mql5-scalpzone-soranat-amsri-20260826",
+    authorName: "SORANAT AMSRI",
+    purchaseSource: "MQL5 Market",
+    rating: 5,
+    title: "Konsep breakout berbeda, teruji akun live TMGM & update v5.10 lancar",
+    body: [
+      "28-08-2026",
+      "I move to version 5.10 now. All updates is working good.",
+      "26-08-2026",
+      "This EA has a very good concept and is clearly different from other breakout EAs on the market.",
+      "The developer is enthusiastic, open to feedback, and constantly improving the EA.",
+      "However, while the standard settings show good results in backtesting, they don't generate significant profits on a live trading account, which is characteristic of this type of EA.",
+      "Ultimately, you need to find the optimal settings for your broker.",
+      "I've now tested it on a live trading account on TMGM with my own settings, and the results are quite good.",
+      "I hope you will continue to develop it further.",
+      "P.S. I'm still using version 3.38 as it's the most stable for me right now.",
+    ].join("\n"),
+    verifiedPurchase: true,
+    mt5Broker: "TMGM Live",
+    createdAt: new Date("2026-08-26T00:48:00+07:00"),
+    developerReply: "thank u sir, later i'll make a sygnal for help the client",
+    developerReplyBy: "M Vicky Mosafan",
+    developerReplyAt: new Date("2026-08-27T02:46:00+07:00"),
+  },
+  {
+    externalRef: "mql5-scalpzone-devilcode-20260821",
+    authorName: "devilcode",
+    purchaseSource: "MQL5 Market",
+    rating: 5,
+    title: "Usulan parameter komentar order (sudah hadir di v5.10)",
+    body: "Hello, I've bought your EA. Would you mind adding an input parameter for customizing order comments? It helps clients manage trades conveniently. The current hard-coded comments are `lawansopbuy` and `lawanstpsell`. Please make them editable in the EA settings. Thanks.",
+    verifiedPurchase: true,
+    mt5Broker: null,
+    createdAt: new Date("2026-08-21T06:01:00+07:00"),
+    developerReply:
+      "Hi there! First of all, thank you so much for purchasing the EA and for your support. That is a fantastic suggestion. I completely agree that having customizable order comments will make trade management much easier for you and other clients. I will definitely add an input parameter in the EA settings so you can easily change the lawanstopbuy and lawanstopsell comments to whatever you prefer. I'll work on this update right away and let you know as soon as the new version is ready to download. Thanks again for the great feedback!",
+    developerReplyBy: "M Vicky Mosafan",
+    developerReplyAt: new Date("2026-08-21T06:17:00+07:00"),
+  },
+] as const;
+
 async function cleanupLegacyStorageAndDb() {
   const keepStorageNames = new Set(REAL_PRODUCTS.map((p) => p.storageFilename));
   const keepSlugs = new Set(REAL_PRODUCTS.map((p) => p.slug));
@@ -354,10 +421,17 @@ async function cleanupLegacyStorageAndDb() {
     }
   }
 
-  // Hapus data dummy lama (ulasan, pesanan, rilis, produk, akun demo buyer)
-  await prisma.review.deleteMany({});
-  await prisma.downloadLog.deleteMany({});
-  await prisma.order.deleteMany({});
+  // Hapus produk/rilis dummy lama dan akun demo lama (pertahankan ulasan/pesanan riil)
+  await prisma.user.deleteMany({
+    where: {
+      email: { in: ["trader@nexapip.id", "quant@nexapip.id"] },
+    },
+  });
+  await prisma.order.deleteMany({
+    where: {
+      product: { slug: { notIn: Array.from(keepSlugs) } },
+    },
+  });
   await prisma.productRelease.deleteMany({
     where: {
       product: { slug: { notIn: Array.from(keepSlugs) } },
@@ -366,11 +440,6 @@ async function cleanupLegacyStorageAndDb() {
   await prisma.product.deleteMany({
     where: {
       slug: { notIn: Array.from(keepSlugs) },
-    },
-  });
-  await prisma.user.deleteMany({
-    where: {
-      email: { in: ["trader@nexapip.id", "quant@nexapip.id"] },
     },
   });
 }
@@ -499,10 +568,57 @@ async function main() {
         isLatest: true,
       },
     });
+
+    if (spec.slug === "scalpzone-ea-v5") {
+      for (const rev of SCALPZONE_VERIFIED_REVIEWS) {
+        const existingRev = await prisma.review.findFirst({
+          where: { externalRef: rev.externalRef },
+          select: { id: true },
+        });
+        if (existingRev) {
+          await prisma.review.update({
+            where: { id: existingRev.id },
+            data: {
+              productId: product.id,
+              authorName: rev.authorName,
+              purchaseSource: rev.purchaseSource,
+              rating: rev.rating,
+              title: rev.title,
+              body: rev.body,
+              verifiedPurchase: rev.verifiedPurchase,
+              mt5Broker: rev.mt5Broker,
+              developerReply: rev.developerReply,
+              developerReplyBy: rev.developerReplyBy,
+              developerReplyAt: rev.developerReplyAt,
+              createdAt: rev.createdAt,
+            },
+          });
+        } else {
+          await prisma.review.create({
+            data: {
+              productId: product.id,
+              userId: null,
+              externalRef: rev.externalRef,
+              authorName: rev.authorName,
+              purchaseSource: rev.purchaseSource,
+              rating: rev.rating,
+              title: rev.title,
+              body: rev.body,
+              verifiedPurchase: rev.verifiedPurchase,
+              mt5Broker: rev.mt5Broker,
+              developerReply: rev.developerReply,
+              developerReplyBy: rev.developerReplyBy,
+              developerReplyAt: rev.developerReplyAt,
+              createdAt: rev.createdAt,
+            },
+          });
+        }
+      }
+    }
   }
 
   console.log(
-    `Sinkronisasi selesai! Admin: ${admin.email} | Produk Riil (.ex5): ${REAL_PRODUCTS.map((p) => p.name).join(", ")}`
+    `Sinkronisasi selesai! Admin: ${admin.email} | Produk Riil (.ex5): ${REAL_PRODUCTS.map((p) => p.name).join(", ")} | Ulasan Terverifikasi ScalpZone: ${SCALPZONE_VERIFIED_REVIEWS.length}`
   );
 }
 

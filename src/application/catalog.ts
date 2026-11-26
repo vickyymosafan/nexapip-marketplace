@@ -70,8 +70,12 @@ export interface ProductDetailView extends CatalogProductSummary {
     title: string;
     body: string;
     verifiedPurchase: boolean;
+    purchaseSource: string;
     mt5Broker: string | null;
     authorName: string;
+    developerReply: string | null;
+    developerReplyBy: string | null;
+    developerReplyAt: string | null;
     createdAt: string;
   }[];
 }
@@ -121,7 +125,7 @@ export async function listCatalogProducts(
         ? Number(
             (p.reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(1)
           )
-        : 5.0;
+        : 0;
     const curve = Array.isArray(p.equityCurve)
       ? (p.equityCurve as unknown as EquityPoint[])
       : [];
@@ -238,7 +242,7 @@ export async function getProductDetailBySlug(
       ? Number(
           (p.reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(1)
         )
-      : 5.0;
+      : 0;
 
   const equityCurve = Array.isArray(p.equityCurve)
     ? (p.equityCurve as unknown as EquityPoint[])
@@ -313,8 +317,12 @@ export async function getProductDetailBySlug(
       title: rev.title,
       body: rev.body,
       verifiedPurchase: rev.verifiedPurchase,
+      purchaseSource: rev.purchaseSource || "NexaPip",
       mt5Broker: rev.mt5Broker,
-      authorName: rev.user.name,
+      authorName: rev.authorName ?? rev.user?.name ?? "Trader NexaPip",
+      developerReply: rev.developerReply ?? null,
+      developerReplyBy: rev.developerReplyBy ?? null,
+      developerReplyAt: rev.developerReplyAt ? rev.developerReplyAt.toISOString() : null,
       createdAt: rev.createdAt.toISOString(),
     })),
   };

@@ -27,9 +27,9 @@ export function EaProductCard({ product }: EaProductCardProps) {
                 {CATEGORY_LABELS[product.category]}
               </span>
               {product.reviewCount > 0 ? (
-                <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs tabular-nums text-amber-300">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded border border-amber-400/35 bg-[#1B170A] px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-amber-300">
                   <Star className="h-3 w-3 fill-amber-300" aria-hidden="true" />
-                  {product.avgRating.toFixed(1)}
+                  {product.avgRating.toFixed(1)} ({product.reviewCount})
                 </span>
               ) : (
                 <span className="shrink-0 rounded border border-[#C8F970]/35 bg-[#141D0B] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#C8F970]">
