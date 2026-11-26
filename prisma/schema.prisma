@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  BUYER
+  ADMIN
+}
+
+enum StrategyCategory {
+  GOLD_XAUUSD
+  SCALPER
+  TREND
+  PROP_FIRM
+  GRID_HEDGING
+  NEWS_FILTER
+  UTILITY
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String
+  passwordHash String
+  role         UserRole      @default(BUYER)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  sessions     Session[]
+  orders       Order[]
+  reviews      Review[]
+  downloads    DownloadLog[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Product {
+  id                    String           @id @default(cuid())
+  slug                  String           @unique
+  name                  String
+  tagline               String
+  description           String
+  category              StrategyCategory
+  emblemCode            String           @default("NP5")
+  emblemAccent          String           @default("emerald")
+  priceIdr              Int
+  minDepositIdr         Int              @default(5000000)
+  mt5MinBuild           Int              @default(4260)
+  recommendedBrokerType String           @default("Raw ECN / Spread Rendah")
+  symbols               String[]
+  timeframes            String[]
+  features              String[]
+  isFeatured            Boolean          @default(false)
+  isPublished           Boolean          @default(true)
+
+  // Telemetri Strategy Tester MetaTrader 5
+  netProfitPct    Float
+  maxDrawdownPct  Float
+  profitFactor    Float
+  winRatePct      Float
+  sharpeRatio     Float
+  recoveryFactor  Float
+  totalTrades     Int
+  backtestPeriod  String @default("2021.01 - 2026.06")
+  modelingQuality String @default("99,9% Tick Riil")
+
+  // Data terstruktur untuk kurva ekuitas, tabel input EA, dan pratinjau chart
+  equityCurve Json
+  parameters  Json
+  screenshots Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  releases ProductRelease[]
+  orders   Order[]
+  reviews  Review[]
+
+  @@index([category, isPublished])
+}
+
+model ProductRelease {
+  id               String        @id @default(cuid())
+  productId        String
+  product          Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  version          String
+  originalFilename String
+  storageFilename  String        @unique
+  fileSizeBytes    Int
+  sha256           String
+  mt5MinBuild      Int           @default(4260)
+  changelog        String
+  presetContent    String?
+  isLatest         Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  downloads        DownloadLog[]
+
+  @@index([productId, isLatest])
+}
+
+model Order {
+  id               String        @id @default(cuid())
+  orderNumber      String        @unique
+  userId           String
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId        String
+  product          Product       @relation(fields: [productId], references: [id])
+  amountIdr        Int
+  currency         String        @default("IDR")
+  paymentProvider  String        @default("midtrans")
+  paymentMethod    String        @default("ewallet")
+  paymentReference String?
+  status           OrderStatus   @default(PAID)
+  paidAt           DateTime?
+  createdAt        DateTime      @default(now())
+  downloads        DownloadLog[]
+
+  @@index([userId, productId, status])
+  @@index([productId])
+}
+
+model Review {
+  id               String   @id @default(cuid())
+  productId        String
+  product          Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating           Int
+  title            String
+  body             String
+  verifiedPurchase Boolean  @default(false)
+  mt5Broker        String?
+  createdAt        DateTime @default(now())
+
+  @@unique([productId, userId])
+  @@index([productId])
+}
+
+model DownloadLog {
+  id        String         @id @default(cuid())
+  releaseId String
+  release   ProductRelease @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  orderId   String?
+  order     Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  ipAddress String?
+  createdAt DateTime       @default(now())
+
+  @@index([releaseId])
+  @@index([userId])
+}

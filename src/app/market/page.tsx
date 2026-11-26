@@ -1,0 +1,95 @@
+import type { Metadata } from "next";
+import { Infinity as InfinityIcon, ShieldCheck } from "lucide-react";
+import { listCatalogProducts } from "@/application/catalog";
+import { MarketCatalogClient } from "@/components/market/MarketCatalogClient";
+import { BrandMark } from "@/components/layout/BrandMark";
+import type { StrategyCategory } from "@/domain/types";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Katalog Expert Advisor MT5 (.ex5)",
+  description:
+    "Jelajahi katalog Expert Advisor MetaTrader 5 (.ex5) terkurasi di NexaPip. Sekali beli untuk kepemilikan permanen (lifetime) dalam Rupiah.",
+};
+
+const VALID_CATEGORIES = new Set<string>([
+  "ALL",
+  "GOLD_XAUUSD",
+  "SCALPER",
+  "TREND",
+  "PROP_FIRM",
+  "GRID_HEDGING",
+  "NEWS_FILTER",
+  "UTILITY",
+]);
+
+export default async function MarketPage(props: {
+  searchParams: Promise<{ category?: string; q?: string }>;
+}) {
+  const sp = await props.searchParams;
+  const products = await listCatalogProducts({ sort: "popular" });
+  const initialCategory = (
+    sp.category && VALID_CATEGORIES.has(sp.category) ? sp.category : "ALL"
+  ) as StrategyCategory | "ALL";
+
+  const avgPf =
+    products.length > 0
+      ? (products.reduce((s, p) => s + p.profitFactor, 0) / products.length).toFixed(2)
+      : "2.40";
+
+  return (
+    <div className="bg-[#090A09]">
+      {/* Header Katalog Editorial */}
+      <section className="nx-grid-bg border-b border-[#1F231F]">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#C8F970]">
+                <BrandMark size={16} variant="mark" className="text-[#F4F6F4]" />
+                NexaPip Marketplace // Khusus MetaTrader 5 (.ex5)
+              </p>
+              <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#F4F6F4] sm:text-4xl">
+                Katalog Expert Advisor MT5
+              </h1>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#8E958E]">
+                Bandingkan kurva ekuitas historis, batas drawdown, simbol, dan parameter
+                input tiap strategi. Semua produk tersedia dengan skema sekali beli untuk
+                kepemilikan permanen.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
+              <div className="rounded-xl border border-[#1F231F] bg-[#101210] px-4 py-3">
+                <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#C8F970]">
+                  <InfinityIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  Kepemilikan
+                </div>
+                <div className="mt-1 font-mono text-sm font-bold text-[#F4F6F4]">
+                  100% Lifetime
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#1F231F] bg-[#101210] px-4 py-3">
+                <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#C8F970]">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  Rata-Rata PF
+                </div>
+                <div className="mt-1 font-mono text-sm font-bold tabular-nums text-[#F4F6F4]">
+                  {avgPf} ({products.length} EA)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <MarketCatalogClient
+          initialProducts={products}
+          initialCategory={initialCategory}
+          initialQuery={sp.q || ""}
+        />
+      </div>
+    </div>
+  );
+}

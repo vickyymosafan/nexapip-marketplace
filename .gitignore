@@ -1,0 +1,60 @@
+# Dependencies & package manager caches
+node_modules/
+.pnpm-store/
+.pnp
+.pnp.*
+.yarn/
+
+# Next.js & build outputs
+.next/
+out/
+build/
+dist/
+.vercel/
+.turbo/
+next-env.d.ts
+
+# TypeScript incremental build cache
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# Environment & secrets (never commit real credentials; keep .env.example)
+.env
+.env.*
+!.env.example
+
+# Generated Prisma client & local SQLite databases
+src/generated/
+*.sqlite
+*.sqlite-journal
+*.db
+*.db-journal
+
+# Protected uploaded .ex5 binaries (keep directory structure via .gitkeep)
+storage/ex5/*
+!storage/ex5/.gitkeep
+
+# Testing, Playwright, coverage & local QA harness artifacts
+.craftrig/
+coverage/
+playwright-report/
+test-results/
+.playwright-mcp/
+
+# Raw source video files at workspace root (web assets live in public/media/)
+/*.mp4
+/*.mov
+
+# Logs, OS & IDE files
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo

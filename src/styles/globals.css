@@ -1,0 +1,305 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+
+  --color-canvas: #090a09;
+  --color-surface: #101210;
+  --color-surface-raised: #161916;
+  --color-surface-hover: #1d211d;
+  --color-terminal-border: #1f231f;
+  --color-terminal-border-strong: #2d332c;
+  --color-nexapip-lime: #c8f970;
+  --color-nexapip-lime-bright: #d7fb94;
+  --color-nexapip-lime-deep: #9ed93f;
+  --color-nexapip-muted: #8e958e;
+}
+
+/* Mode gelap permanen NexaPip (Charcoal-Black + Chartreuse-Lime) */
+:root {
+  color-scheme: dark;
+  --bg-canvas: #090a09;
+  --bg-surface: #101210;
+  --bg-raised: #161916;
+  --bg-interactive: #1d211d;
+  --border-subtle: #1f231f;
+  --border-strong: #2d332c;
+  --text-primary: #f4f6f4;
+  --text-secondary: #c3c8c2;
+  --text-muted: #8e958e;
+  --accent-lime: #c8f970;
+  --accent-lime-hover: #d7fb94;
+  --accent-amber: #eab308;
+  --scrollbar-track: #101210;
+  --scrollbar-thumb: #2d332c;
+
+  accent-color: var(--accent-lime);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 6px;
+  }
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: clip;
+  scrollbar-gutter: stable;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Focus outline aksesibel */
+:where(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--accent-lime);
+  outline-offset: 2px;
+}
+
+/* Native <dialog> modal scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgb(4 5 4 / 0.84);
+  backdrop-filter: blur(5px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Validasi form progresif (:user-invalid) dengan indikator non-warna */
+.nx-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #ef4444;
+  background-color: rgb(69 10 10 / 0.35);
+}
+
+.nx-input:is(:user-invalid, .user-invalid-fallback) + .nx-field-error {
+  display: block;
+}
+
+.nx-input:user-valid {
+  border-color: rgb(200 249 112 / 0.55);
+}
+
+.nx-field-error {
+  display: none;
+}
+
+/* Single-row accessible tablist dengan indikator garis bawah non-warna */
+.nx-tablist {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scroll-snap-type: inline proximity;
+  scrollbar-width: thin;
+}
+
+.nx-tab {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.nx-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2px solid var(--accent-lime);
+}
+
+/* Tabel responsif berbasis container-query (modern-web-guidance: responsive-table) */
+.nx-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.nx-data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.nx-data-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background-color: #141714;
+}
+
+@container (width < 600px) {
+  .nx-data-table.nx-stackable,
+  .nx-data-table.nx-stackable thead,
+  .nx-data-table.nx-stackable tbody,
+  .nx-data-table.nx-stackable tr,
+  .nx-data-table.nx-stackable th,
+  .nx-data-table.nx-stackable td {
+    display: block;
+  }
+
+  .nx-data-table.nx-stackable thead {
+    display: none;
+  }
+
+  .nx-data-table.nx-stackable tbody tr {
+    margin-block-end: 0.75rem;
+    border: 1px solid #242923;
+    border-radius: 0.75rem;
+    padding: 0.875rem;
+    background-color: #101210;
+  }
+
+  .nx-data-table.nx-stackable td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: #8e958e;
+    font-weight: 500;
+  }
+}
+
+/* Latar grid arsitektural gelap NexaPip */
+.nx-grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 72px 72px;
+  background-position: center top;
+}
+
+/* Animasi aliran sirkuit marketplace (hanya berjalan jika prefers-reduced-motion: no-preference) */
+@keyframes nx-signal-flow {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes nx-core-breathe {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+@keyframes nx-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nx-node-beacon {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes nx-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nx-signal-path {
+  opacity: 0.78;
+}
+
+.nx-core-halo {
+  opacity: 0.55;
+}
+
+.nx-node-beacon {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nx-signal-path {
+    opacity: 0.95;
+    stroke-dasharray: 6 12;
+    animation: nx-signal-flow 1.35s linear infinite;
+  }
+
+  .nx-core-halo {
+    animation: nx-core-breathe 3.4s ease-in-out infinite;
+  }
+
+  .nx-orbit-ring {
+    transform-origin: center;
+    animation: nx-orbit-spin 18s linear infinite;
+  }
+
+  .nx-node-beacon {
+    animation: nx-node-beacon 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  .nx-stagger-grid > .nx-stagger-item {
+    --stagger-step: 0.07s;
+    animation: nx-card-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @supports (animation-delay: calc(sibling-index() * 0.1s)) {
+    .nx-stagger-grid > .nx-stagger-item {
+      animation-delay: calc(sibling-index() * var(--stagger-step));
+    }
+  }
+
+  @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+    .nx-stagger-grid > .nx-stagger-item:nth-child(1) { animation-delay: 0.05s; }
+    .nx-stagger-grid > .nx-stagger-item:nth-child(2) { animation-delay: 0.10s; }
+    .nx-stagger-grid > .nx-stagger-item:nth-child(3) { animation-delay: 0.15s; }
+    .nx-stagger-grid > .nx-stagger-item:nth-child(4) { animation-delay: 0.20s; }
+    .nx-stagger-grid > .nx-stagger-item:nth-child(5) { animation-delay: 0.25s; }
+    .nx-stagger-grid > .nx-stagger-item:nth-child(6) { animation-delay: 0.30s; }
+    .nx-stagger-grid > .nx-stagger-item:nth-child(7) { animation-delay: 0.35s; }
+    .nx-stagger-grid > .nx-stagger-item:nth-child(8) { animation-delay: 0.40s; }
+  }
+}
