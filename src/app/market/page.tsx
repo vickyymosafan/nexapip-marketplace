@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Infinity as InfinityIcon, ShieldCheck } from "lucide-react";
+import { Infinity as InfinityIcon, ShieldCheck, Tag } from "lucide-react";
 import { listCatalogProducts } from "@/application/catalog";
 import { MarketCatalogClient } from "@/components/market/MarketCatalogClient";
 import { BrandMark } from "@/components/layout/BrandMark";
+import { getDiscountBreakdown } from "@/domain/pricing";
 import type { StrategyCategory } from "@/domain/types";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +39,11 @@ export default async function MarketPage(props: {
     backtested.length > 0
       ? (backtested.reduce((s, p) => s + p.profitFactor, 0) / backtested.length).toFixed(2)
       : null;
+  const promos = products
+    .map((p) => getDiscountBreakdown(p.priceIdr, p.originalPriceIdr))
+    .filter((d): d is NonNullable<typeof d> => d !== null);
+  const maxDiscountPct =
+    promos.length > 0 ? Math.max(...promos.map((d) => d.discountPct)) : null;
 
   return (
     <div className="bg-[#090A09]">
@@ -60,7 +66,18 @@ export default async function MarketPage(props: {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
+            <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
+              {maxDiscountPct && (
+                <div className="rounded-xl border border-amber-400/40 bg-[#191508] px-4 py-3">
+                  <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#FCD34D]">
+                    <Tag className="h-3.5 w-3.5" aria-hidden="true" />
+                    Promo Aktif ({promos.length} EA)
+                  </div>
+                  <div className="mt-1 font-mono text-sm font-bold tabular-nums text-[#F4F6F4]">
+                    Diskon s.d. {maxDiscountPct}%
+                  </div>
+                </div>
+              )}
               <div className="rounded-xl border border-[#1F231F] bg-[#101210] px-4 py-3">
                 <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#C8F970]">
                   <InfinityIcon className="h-3.5 w-3.5" aria-hidden="true" />

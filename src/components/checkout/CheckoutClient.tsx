@@ -12,7 +12,8 @@ import {
   Infinity as InfinityIcon,
   Lock,
 } from "lucide-react";
-import { computeDiscountPct, formatIdr } from "@/domain/pricing";
+import { formatIdr, getDiscountBreakdown } from "@/domain/pricing";
+import { PriceDiscountPanel, PromoTopStrip } from "@/components/market/DiscountUi";
 import { EaEmblem } from "@/components/market/EaEmblem";
 import { BrandMark } from "@/components/layout/BrandMark";
 
@@ -40,6 +41,7 @@ export function CheckoutClient({
   userEmail,
   alreadyOwned,
 }: CheckoutClientProps) {
+  const promo = getDiscountBreakdown(product.priceIdr, product.originalPriceIdr);
   const [paymentProvider] = useState<"mayar" | "midtrans" | "stripe">("mayar");
   const [paymentMethod, setPaymentMethod] = useState<
     "mayar_checkout" | "ewallet" | "virtual_account" | "card"
@@ -238,22 +240,12 @@ export function CheckoutClient({
                 Koleksi Saya begitu pembayaran Mayar lunas diverifikasi.
               </p>
             </div>
-            <div className="shrink-0 text-right font-mono">
-              {computeDiscountPct(product.priceIdr, product.originalPriceIdr) &&
-                product.originalPriceIdr && (
-                  <div className="mb-0.5 flex items-center justify-end gap-1.5 text-xs">
-                    <s className="tabular-nums text-[#8E958E]">
-                      {formatIdr(product.originalPriceIdr)}
-                    </s>
-                    <span className="rounded border border-[#C8F970]/45 bg-[#141D0B] px-1.5 py-0.5 text-[11px] font-bold text-[#C8F970]">
-                      -{computeDiscountPct(product.priceIdr, product.originalPriceIdr)}%
-                    </span>
-                  </div>
-                )}
-              <div className="text-lg font-extrabold tabular-nums text-[#C8F970]">
-                {formatIdr(product.priceIdr)}
-              </div>
-            </div>
+            <PriceDiscountPanel
+              priceIdr={product.priceIdr}
+              originalPriceIdr={product.originalPriceIdr}
+              size="sm"
+              className="shrink-0"
+            />
           </div>
         </section>
 
@@ -314,7 +306,18 @@ export function CheckoutClient({
 
       {/* Kanan: Ringkasan Pesanan Sticky */}
       <aside className="lg:col-span-5">
-        <div className="sticky top-24 rounded-2xl border border-[#1F231F] bg-[#101210] p-5 sm:p-6">
+        <div
+          className={`sticky top-24 overflow-hidden rounded-2xl border bg-[#101210] p-5 sm:p-6 ${
+            promo ? "border-[#384326]" : "border-[#1F231F]"
+          }`}
+        >
+          <PromoTopStrip
+            priceIdr={product.priceIdr}
+            originalPriceIdr={product.originalPriceIdr}
+            compact
+            promoLabel="HARGA PROMO CHECKOUT"
+          />
+
           <div className="flex items-start gap-3.5 border-b border-[#1F231F] pb-4">
             <EaEmblem code={product.emblemCode} accent={product.emblemAccent} size="md" />
             <div className="min-w-0">
@@ -338,6 +341,22 @@ export function CheckoutClient({
                 Sekali Beli (Lifetime)
               </dd>
             </div>
+            {promo && (
+              <>
+                <div className="flex items-center justify-between gap-2 text-[#C3C8C2]">
+                  <dt className="shrink-0">Harga Normal</dt>
+                  <dd className="font-mono text-xs tabular-nums text-[#9BA39B]">
+                    <del>{formatIdr(promo.originalPriceIdr)}</del>
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[#FCD34D]">
+                  <dt className="shrink-0">Diskon Promo (-{promo.discountPct}%)</dt>
+                  <dd className="font-mono text-xs font-bold tabular-nums">
+                    -{formatIdr(promo.savingsIdr)}
+                  </dd>
+                </div>
+              </>
+            )}
             <div className="flex items-center justify-between gap-2 text-[#C3C8C2]">
               <dt className="shrink-0">Biaya Platform</dt>
               <dd className="font-mono text-xs text-[#C8F970]">Rp 0</dd>
@@ -345,15 +364,14 @@ export function CheckoutClient({
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1F231F] pt-3 text-base font-bold text-[#F4F6F4]">
               <dt>Total Pembayaran</dt>
               <dd className="text-right font-mono tabular-nums">
-                {product.originalPriceIdr &&
-                  computeDiscountPct(product.priceIdr, product.originalPriceIdr) && (
-                    <s className="mr-2 text-xs font-normal text-[#8E958E]">
-                      {formatIdr(product.originalPriceIdr)}
-                    </s>
-                  )}
                 <span className="text-xl text-[#C8F970]">
                   {formatIdr(product.priceIdr)}
                 </span>
+                {promo && (
+                  <span className="mt-0.5 block text-[11px] font-semibold text-[#FCD34D]">
+                    Hemat {formatIdr(promo.savingsIdr)}
+                  </span>
+                )}
               </dd>
             </div>
           </dl>

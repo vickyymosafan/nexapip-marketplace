@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Filter, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
+import { Filter, RotateCcw, Search, SlidersHorizontal, Tag } from "lucide-react";
 import type { CatalogProductSummary } from "@/application/catalog";
+import { getDiscountBreakdown } from "@/domain/pricing";
 import type { StrategyCategory } from "@/domain/types";
 import { STRATEGY_CATEGORIES } from "@/shared/brand";
+import { PromoCatalogBanner } from "./DiscountUi";
 import { EaProductCard } from "./EaProductCard";
 
 interface MarketCatalogClientProps {
@@ -34,14 +36,26 @@ export function MarketCatalogClient({
   const [search, setSearch] = useState(initialQuery);
   const [symbol, setSymbol] = useState("ALL");
   const [maxDrawdown, setMaxDrawdown] = useState<number>(25);
+  const [promoOnly, setPromoOnly] = useState(false);
   const [sortBy, setSortBy] = useState<
-    "popular" | "rating" | "price_asc" | "price_desc" | "drawdown" | "profit"
+    "popular" | "discount" | "rating" | "price_asc" | "price_desc" | "drawdown" | "profit"
   >("popular");
+
+  const promoCount = useMemo(
+    () =>
+      initialProducts.filter(
+        (p) => getDiscountBreakdown(p.priceIdr, p.originalPriceIdr) !== null
+      ).length,
+    [initialProducts]
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = initialProducts.filter((p) => {
       if (category !== "ALL" && p.category !== category) return false;
+      if (promoOnly && getDiscountBreakdown(p.priceIdr, p.originalPriceIdr) === null) {
+        return false;
+      }
       if (symbol !== "ALL" && !p.symbols.some((s) => s.toUpperCase().includes(symbol))) {
         return false;
       }
@@ -56,6 +70,16 @@ export function MarketCatalogClient({
 
     const sorted = [...list];
     switch (sortBy) {
+      case "discount":
+        sorted.sort((a, b) => {
+          const da = getDiscountBreakdown(a.priceIdr, a.originalPriceIdr);
+          const db = getDiscountBreakdown(b.priceIdr, b.originalPriceIdr);
+          return (
+            (db?.discountPct ?? 0) - (da?.discountPct ?? 0) ||
+            (db?.savingsIdr ?? 0) - (da?.savingsIdr ?? 0)
+          );
+        });
+        break;
       case "rating":
         sorted.sort((a, b) => b.avgRating - a.avgRating || b.reviewCount - a.reviewCount);
         break;
@@ -82,10 +106,11 @@ export function MarketCatalogClient({
         break;
     }
     return sorted;
-  }, [initialProducts, category, search, symbol, maxDrawdown, sortBy]);
+  }, [initialProducts, category, promoOnly, search, symbol, maxDrawdown, sortBy]);
 
   function resetFilters() {
     setCategory("ALL");
+    setPromoOnly(false);
     setSearch("");
     setSymbol("ALL");
     setMaxDrawdown(25);
@@ -94,13 +119,44 @@ export function MarketCatalogClient({
 
   return (
     <div className="space-y-6">
-      {/* Filter Kategori Strategi */}
+      {/* Banner Promo Dinamis Katalog */}
+      <PromoCatalogBanner
+        products={initialProducts}
+        isPromoFilterActive={promoOnly}
+        onTogglePromoFilter={() => setPromoOnly((prev) => !prev)}
+      />
+
+      {/* Filter Kategori Strategi + Quick Filter Promo */}
       <div className="border-b border-[#1F231F] pb-3.5">
         <div
           role="group"
           aria-label="Filter berdasarkan kategori Expert Advisor MT5"
           className="flex flex-wrap gap-1.5"
         >
+          {promoCount > 0 && (
+            <button
+              type="button"
+              aria-pressed={promoOnly}
+              onClick={() => setPromoOnly((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-bold transition-colors ${
+                promoOnly
+                  ? "border-amber-300 bg-[#FCD34D] text-[#090A09]"
+                  : "border-amber-400/45 bg-[#211A08] text-[#FCD34D] hover:border-amber-300"
+              }`}
+            >
+              <Tag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Sedang Diskon</span>
+              <span
+                className={`rounded px-1.5 py-0.5 text-[11px] tabular-nums ${
+                  promoOnly
+                    ? "bg-[#090A09]/15 text-[#090A09]"
+                    : "bg-[#090A09]/60 text-[#FDE68A]"
+                }`}
+              >
+                {promoCount}
+              </span>
+            </button>
+          )}
           {STRATEGY_CATEGORIES.map((cat) => {
             const active = category === cat.id;
             const count =
@@ -207,6 +263,7 @@ export function MarketCatalogClient({
               className="w-full rounded-lg border border-[#242923] bg-[#0B0C0B] py-2 pr-3 pl-8 text-sm text-[#F4F6F4] focus:border-[#C8F970] focus:outline-none"
             >
               <option value="popular">Urutkan: Unggulan &amp; Populer</option>
+              <option value="discount">Urutkan: Diskon &amp; Hemat Terbesar</option>
               <option value="drawdown">Urutkan: Drawdown Terendah</option>
               <option value="profit">Urutkan: Profit Bersih Tertinggi</option>
               <option value="rating">Urutkan: Rating Tertinggi</option>
@@ -227,7 +284,11 @@ export function MarketCatalogClient({
           dari {initialProducts.length.toLocaleString("id-ID")} Expert Advisor MetaTrader 5
           (.ex5) — seluruh harga sekali beli (lifetime)
         </p>
-        {(category !== "ALL" || search || symbol !== "ALL" || maxDrawdown < 25) && (
+        {(category !== "ALL" ||
+          promoOnly ||
+          search ||
+          symbol !== "ALL" ||
+          maxDrawdown < 25) && (
           <button
             type="button"
             onClick={resetFilters}

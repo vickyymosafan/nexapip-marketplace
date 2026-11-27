@@ -21,7 +21,12 @@ import type {
 import { SectionMascotDock } from "@/components/hero/SectionMascotDock";
 import { EaEmblem } from "@/components/market/EaEmblem";
 import { EquitySparkline } from "@/components/market/EquityCurveChart";
-import { computeDiscountPct, formatIdr } from "@/domain/pricing";
+import {
+  PriceDiscountPanel,
+  PromoCatalogBanner,
+  PromoTopStrip,
+} from "@/components/market/DiscountUi";
+import { formatIdr, getDiscountBreakdown } from "@/domain/pricing";
 import { BRAND_CONFIG, CATEGORY_LABELS } from "@/shared/brand";
 
 interface NexaPipFeaturedCatalogSectionProps {
@@ -456,22 +461,26 @@ export function NexaPipFeaturedCatalogSection({
           </div>
         </div>
 
-        {/* Baris 2: Dua Kartu Produk Flagship Identik UI/UX Referensi (03 & 04) */}
+        {/* Banner Ringkas Promo Aktif + Baris 2: Kartu Produk Flagship */}
+        <PromoCatalogBanner products={showcase} className="mt-8" />
+
         <div
-          className={`nx-stagger-grid mt-10 grid grid-cols-1 gap-5 ${
+          className={`nx-stagger-grid mt-6 grid grid-cols-1 gap-5 ${
             flagshipProducts.length === 1 ? "lg:max-w-2xl" : "lg:grid-cols-2"
           }`}
         >
           {flagshipProducts.map((product, idx) => {
             const art = resolveCardArtwork(product.slug, idx);
-            const discountPct = computeDiscountPct(
+            const promo = getDiscountBreakdown(
               product.priceIdr,
               product.originalPriceIdr
             );
             return (
               <article
                 key={product.id}
-                className="nx-stagger-item nx-spring-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#262F24] bg-[#0B0E0B]/84 p-5 shadow-[0_18px_40px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-[#C8F970]/70 hover:bg-[#0F140E]/92 sm:p-6"
+                className={`nx-stagger-item nx-spring-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-[#0B0E0B]/88 p-5 shadow-[0_18px_40px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-[#C8F970]/70 hover:bg-[#0F140E]/92 sm:p-6 ${
+                  promo ? "border-[#384326]" : "border-[#262F24]"
+                }`}
               >
                 {/* Sorot lantai neon di bawah & sudut kanan kartu */}
                 <span
@@ -484,6 +493,10 @@ export function NexaPipFeaturedCatalogSection({
                 />
 
                 <div>
+                  <PromoTopStrip
+                    priceIdr={product.priceIdr}
+                    originalPriceIdr={product.originalPriceIdr}
+                  />
                   {/* Kepala Kartu: Heksagon Emblem + Kategori + Nama + Rating */}
                   <div className="flex items-start gap-3">
                     <div className="shrink-0 transition-transform duration-300 group-hover:scale-105">
@@ -595,28 +608,16 @@ export function NexaPipFeaturedCatalogSection({
                   </dl>
                 </div>
 
-                {/* Footer Harga Tunggal Lifetime + Kontrol Terpisah Preview & Indikator Arah */}
+                {/* Footer Harga Promo / Tunggal Lifetime + Kontrol Terpisah Preview & Indikator Arah */}
                 <div className="mt-4 flex flex-wrap items-end justify-between gap-2.5">
-                  <div>
-                    <span className="block font-mono text-[11px] uppercase tracking-[0.08em] text-[#8E958E]">
-                      Sekali Beli • Lifetime
-                    </span>
-                    {discountPct && product.originalPriceIdr && (
-                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-xs">
-                        <s className="tabular-nums text-[#8E958E]">
-                          {formatIdr(product.originalPriceIdr)}
-                        </s>
-                        <span className="rounded border border-[#C8F970]/40 bg-[#141D0B] px-1.5 py-0.5 text-[11px] font-bold text-[#C8F970]">
-                          -{discountPct}%
-                        </span>
-                      </div>
-                    )}
-                    <span className="whitespace-nowrap font-mono text-lg font-extrabold tabular-nums text-[#F4F6F4] sm:text-2xl">
-                      {formatIdr(product.priceIdr)}
-                    </span>
-                  </div>
+                  <PriceDiscountPanel
+                    priceIdr={product.priceIdr}
+                    originalPriceIdr={product.originalPriceIdr}
+                    size="md"
+                    className="min-w-0 flex-1 sm:flex-initial"
+                  />
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2">
                     <button
                       type="button"
                       onClick={() => openPreviewDialog(idx)}
@@ -792,28 +793,12 @@ export function NexaPipFeaturedCatalogSection({
             </div>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#1D241C] pt-4">
-              <div>
-                <span className="block font-mono text-[11px] uppercase text-[#8E958E]">
-                  Harga Tunggal • Kepemilikan Selamanya
-                </span>
-                {computeDiscountPct(
-                  selectedProduct.priceIdr,
-                  selectedProduct.originalPriceIdr
-                ) &&
-                  selectedProduct.originalPriceIdr && (
-                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-xs">
-                      <s className="tabular-nums text-[#8E958E]">
-                        {formatIdr(selectedProduct.originalPriceIdr)}
-                      </s>
-                      <span className="rounded border border-[#C8F970]/40 bg-[#141D0B] px-1.5 py-0.5 text-[11px] font-bold text-[#C8F970]">
-                        -{computeDiscountPct(selectedProduct.priceIdr, selectedProduct.originalPriceIdr)}%
-                      </span>
-                    </div>
-                  )}
-                <span className="font-mono text-lg font-extrabold tabular-nums text-[#F4F6F4]">
-                  {formatIdr(selectedProduct.priceIdr)}
-                </span>
-              </div>
+              <PriceDiscountPanel
+                priceIdr={selectedProduct.priceIdr}
+                originalPriceIdr={selectedProduct.originalPriceIdr}
+                size="md"
+                className="min-w-0 flex-1 sm:flex-initial"
+              />
 
               <div className="flex flex-wrap items-center gap-2.5">
                 {selectedProduct.checkoutUrl ? (
@@ -823,7 +808,12 @@ export function NexaPipFeaturedCatalogSection({
                     rel="noopener noreferrer"
                     className="nx-spring-btn inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#C8F970]/45 bg-[#141D0B] px-4 py-2 text-xs font-bold text-[#C8F970] hover:bg-[#C8F970] hover:text-[#090A09]"
                   >
-                    Beli via Mayar
+                    {getDiscountBreakdown(
+                      selectedProduct.priceIdr,
+                      selectedProduct.originalPriceIdr
+                    )
+                      ? "Ambil Harga Promo via Mayar"
+                      : "Beli via Mayar"}
                   </a>
                 ) : (
                   <Link

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ArrowUpRight, Star } from "lucide-react";
 import type { CatalogProductSummary } from "@/application/catalog";
-import { computeDiscountPct, formatIdr } from "@/domain/pricing";
+import { formatIdr, getDiscountBreakdown } from "@/domain/pricing";
 import { CATEGORY_LABELS } from "@/shared/brand";
+import { PriceDiscountPanel, PromoTopStrip } from "./DiscountUi";
 import { EaEmblem } from "./EaEmblem";
 import { EquitySparkline } from "./EquityCurveChart";
 
@@ -11,13 +12,26 @@ interface EaProductCardProps {
 }
 
 export function EaProductCard({ product }: EaProductCardProps) {
-  const discountPct = computeDiscountPct(product.priceIdr, product.originalPriceIdr);
+  const promo = getDiscountBreakdown(product.priceIdr, product.originalPriceIdr);
   return (
-    <article className="nx-stagger-item nx-spring-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#1F231F] bg-[#101210] p-4 hover:-translate-y-1 hover:border-[#C8F970]/50 hover:bg-[#131713] hover:shadow-[0_14px_34px_rgba(0,0,0,0.48)]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#C8F970] via-[#E1FFA3] to-transparent transition-transform duration-300 group-hover:scale-x-100"
-      />
+    <article
+      className={`nx-stagger-item nx-spring-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-[#101210] p-4 hover:-translate-y-1 hover:border-[#C8F970]/50 hover:bg-[#131713] hover:shadow-[0_14px_34px_rgba(0,0,0,0.48)] ${
+        promo ? "border-[#364026]" : "border-[#1F231F]"
+      }`}
+    >
+      {promo ? (
+        <PromoTopStrip
+          priceIdr={product.priceIdr}
+          originalPriceIdr={product.originalPriceIdr}
+          compact
+          promoLabel="PROMO EA"
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#C8F970] via-[#E1FFA3] to-transparent transition-transform duration-300 group-hover:scale-x-100"
+        />
+      )}
       <div>
         {/* Baris Identitas */}
         <div className="flex items-start gap-3">
@@ -130,30 +144,18 @@ export function EaProductCard({ product }: EaProductCardProps) {
         )}
       </div>
 
-      {/* Footer Harga Tunggal Lifetime */}
-      <div className="mt-4 flex items-end justify-between gap-2 pt-1">
-        <div>
-          <span className="block font-mono text-[11px] uppercase tracking-wider text-[#8E958E]">
-            Sekali Beli • Lifetime
-          </span>
-          {discountPct && product.originalPriceIdr && (
-            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-xs">
-              <s className="tabular-nums text-[#8E958E]">
-                {formatIdr(product.originalPriceIdr)}
-              </s>
-              <span className="rounded border border-[#C8F970]/40 bg-[#141D0B] px-1.5 py-0.5 text-[11px] font-bold text-[#C8F970]">
-                -{discountPct}%
-              </span>
-            </div>
-          )}
-          <span className="font-mono text-base font-extrabold tabular-nums text-[#F4F6F4]">
-            {formatIdr(product.priceIdr)}
-          </span>
-        </div>
+      {/* Footer Harga Promo / Tunggal Lifetime */}
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-2.5 pt-1">
+        <PriceDiscountPanel
+          priceIdr={product.priceIdr}
+          originalPriceIdr={product.originalPriceIdr}
+          size="sm"
+          className="min-w-0 flex-1"
+        />
 
         <span
           aria-hidden="true"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#242923] bg-[#161916] text-[#C3C8C2] transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-[#C8F970]/60 group-hover:bg-[#C8F970] group-hover:text-[#090A09]"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#242923] bg-[#161916] text-[#C3C8C2] transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-[#C8F970]/60 group-hover:bg-[#C8F970] group-hover:text-[#090A09]"
         >
           <ArrowUpRight className="h-4 w-4" />
         </span>

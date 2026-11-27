@@ -30,6 +30,13 @@ export function formatIdrCompact(amountIdr: number): string {
   return formatIdr(whole);
 }
 
+export interface DiscountBreakdown {
+  originalPriceIdr: number;
+  priceIdr: number;
+  savingsIdr: number;
+  discountPct: number;
+}
+
 /**
  * Menghitung persentase diskon dari harga normal terhadap harga promo aktif.
  */
@@ -42,6 +49,40 @@ export function computeDiscountPct(
   }
   const pct = Math.round(((originalPriceIdr - priceIdr) / originalPriceIdr) * 100);
   return pct > 0 ? pct : null;
+}
+
+/**
+ * Menghitung nominal penghematan (IDR) antara harga normal dengan harga promo aktif.
+ */
+export function computeSavingsIdr(
+  priceIdr: number,
+  originalPriceIdr?: number | null
+): number | null {
+  if (!originalPriceIdr || originalPriceIdr <= priceIdr || originalPriceIdr <= 0) {
+    return null;
+  }
+  const savings = Math.round(originalPriceIdr - priceIdr);
+  return savings > 0 ? savings : null;
+}
+
+/**
+ * Mengembalikan rincian lengkap diskon & penghematan jika produk sedang promo.
+ */
+export function getDiscountBreakdown(
+  priceIdr: number,
+  originalPriceIdr?: number | null
+): DiscountBreakdown | null {
+  const discountPct = computeDiscountPct(priceIdr, originalPriceIdr);
+  const savingsIdr = computeSavingsIdr(priceIdr, originalPriceIdr);
+  if (!discountPct || !savingsIdr || !originalPriceIdr) {
+    return null;
+  }
+  return {
+    originalPriceIdr: Math.round(originalPriceIdr),
+    priceIdr: Math.round(priceIdr),
+    savingsIdr,
+    discountPct,
+  };
 }
 
 /**

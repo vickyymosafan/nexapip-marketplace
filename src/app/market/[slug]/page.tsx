@@ -10,14 +10,16 @@ import {
   Infinity as InfinityIcon,
   ShieldCheck,
   Star,
+  Tag,
 } from "lucide-react";
 import {
   getProductDetailBySlug,
   hasUserPurchasedProduct,
 } from "@/application/catalog";
 import { getCurrentUser } from "@/infrastructure/auth/session";
-import { computeDiscountPct, formatIdr } from "@/domain/pricing";
+import { formatIdr, getDiscountBreakdown } from "@/domain/pricing";
 import { CATEGORY_LABELS } from "@/shared/brand";
+import { PromoTopStrip } from "@/components/market/DiscountUi";
 import { EaEmblem } from "@/components/market/EaEmblem";
 import { ProductDetailTabs } from "@/components/market/ProductDetailTabs";
 
@@ -81,7 +83,7 @@ export default async function ProductDetailPage(props: {
   const isOwned = user
     ? user.role === "ADMIN" || (await hasUserPurchasedProduct(user.id, product.id))
     : false;
-  const discountPct = computeDiscountPct(product.priceIdr, product.originalPriceIdr);
+  const promo = getDiscountBreakdown(product.priceIdr, product.originalPriceIdr);
 
   return (
     <div className="bg-[#090A09]">
@@ -130,6 +132,12 @@ export default async function ProductDetailPage(props: {
                     <span className="rounded border border-[#C8F970]/40 bg-[#141D0B] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#C8F970]">
                       {CATEGORY_LABELS[product.category]}
                     </span>
+                    {promo && (
+                      <span className="nx-promo-badge inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[11px] font-extrabold tabular-nums">
+                        <Tag className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        Promo -{promo.discountPct}% • Hemat {formatIdr(promo.savingsIdr)}
+                      </span>
+                    )}
                     {product.reviewCount > 0 && (
                       <Link
                         href={`/market/${product.slug}?tab=reviews#detail-tabs`}
@@ -236,10 +244,20 @@ export default async function ProductDetailPage(props: {
             </section>
           </div>
 
-          {/* Kolom Kanan (4 kol): Kartu Beli Tunggal Lifetime */}
+          {/* Kolom Kanan (4 kol): Kartu Beli Tunggal Lifetime + Panel Promo */}
           <aside className="lg:col-span-4">
             <div className="sticky top-24 space-y-4">
-              <div className="rounded-2xl border border-[#2D332C] bg-[#101210] p-5 sm:p-6">
+              <div
+                className={`overflow-hidden rounded-2xl border bg-[#101210] p-5 sm:p-6 ${
+                  promo ? "border-[#384326]" : "border-[#2D332C]"
+                }`}
+              >
+                <PromoTopStrip
+                  priceIdr={product.priceIdr}
+                  originalPriceIdr={product.originalPriceIdr}
+                  promoLabel="PROMO RESMI"
+                />
+
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C8F970]/40 bg-[#141D0B] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#C8F970]">
                     <InfinityIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -250,24 +268,51 @@ export default async function ProductDetailPage(props: {
                   </span>
                 </div>
 
-                <div className="mt-4">
-                  {discountPct && product.originalPriceIdr && (
-                    <div className="mb-1 flex flex-wrap items-center gap-2 font-mono text-sm">
-                      <s className="tabular-nums text-[#8E958E]">
-                        {formatIdr(product.originalPriceIdr)}
-                      </s>
-                      <span className="rounded border border-[#C8F970]/45 bg-[#141D0B] px-2 py-0.5 text-xs font-bold text-[#C8F970]">
-                        Diskon {discountPct}%
+                {promo ? (
+                  <div className="mt-4 rounded-xl border border-[#2C3725] bg-[#0B0E0A] p-4">
+                    <div className="space-y-1.5 border-b border-[#1E241C] pb-3 font-mono text-xs">
+                      <div className="flex items-center justify-between gap-2 text-[#9BA39B]">
+                        <span>Harga Normal</span>
+                        <del className="tabular-nums decoration-[#9BA39B]/85 decoration-[1.5px]">
+                          {formatIdr(promo.originalPriceIdr)}
+                        </del>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-[#FCD34D]">
+                        <span>Potongan Diskon ({promo.discountPct}%)</span>
+                        <span className="font-bold tabular-nums">
+                          -{formatIdr(promo.savingsIdr)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+                      <div>
+                        <span className="block font-mono text-[11px] uppercase tracking-wider text-[#C3C8C2]">
+                          Harga Promo
+                        </span>
+                        <div className="font-mono text-3xl font-extrabold tracking-tight tabular-nums text-[#C8F970]">
+                          {formatIdr(promo.priceIdr)}
+                        </div>
+                      </div>
+                      <span className="nx-promo-badge inline-flex items-center rounded-lg px-2.5 py-1 font-mono text-xs font-extrabold tabular-nums">
+                        Diskon {promo.discountPct}%
                       </span>
                     </div>
-                  )}
-                  <div className="font-mono text-3xl font-extrabold tracking-tight tabular-nums text-[#F4F6F4]">
-                    {formatIdr(product.priceIdr)}
+
+                    <p className="mt-2 font-mono text-[11px] font-semibold tabular-nums text-[#FCD34D]">
+                      Anda hemat {formatIdr(promo.savingsIdr)} — bayar sekali untuk seumur hidup.
+                    </p>
                   </div>
-                  <p className="mt-1 text-xs text-[#8E958E]">
-                    Bayar sekali dalam Rupiah — tanpa biaya sewa atau perpanjangan.
-                  </p>
-                </div>
+                ) : (
+                  <div className="mt-4">
+                    <div className="font-mono text-3xl font-extrabold tracking-tight tabular-nums text-[#F4F6F4]">
+                      {formatIdr(product.priceIdr)}
+                    </div>
+                    <p className="mt-1 text-xs text-[#8E958E]">
+                      Bayar sekali dalam Rupiah — tanpa biaya sewa atau perpanjangan.
+                    </p>
+                  </div>
+                )}
 
                 <ul className="mt-5 space-y-2.5 border-y border-[#1F231F] py-4 text-xs text-[#C3C8C2]">
                   {[
