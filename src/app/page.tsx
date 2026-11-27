@@ -11,8 +11,8 @@ import { BRAND_CONFIG } from "@/shared/brand";
 
 export const dynamic = "force-dynamic";
 
-const staggerDelay = (ms: number): CSSProperties =>
-  ({ "--delay": `${ms}ms` }) as CSSProperties;
+const staggerDelay = (ms: number, nxMs: number = ms): CSSProperties =>
+  ({ "--delay": `${ms}ms`, "--nx-delay": `${nxMs}ms` }) as CSSProperties;
 
 export default async function HomePage() {
   const [allProducts, integrityTargets] = await Promise.all([
@@ -50,19 +50,22 @@ export default async function HomePage() {
           <div className="mb-8 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-2xl">
               <p
-                style={staggerDelay(0)}
+                data-nx-reveal="text"
+                style={staggerDelay(0, 0)}
                 className="nx-sec-text font-mono text-xs font-semibold uppercase tracking-wider text-[#C8F970]"
               >
                 02 // Alur Belanja Tanpa Hambatan
               </p>
               <h2
-                style={staggerDelay(90)}
+                data-nx-reveal="heading"
+                style={staggerDelay(90, 80)}
                 className="nx-sec-text mt-1.5 text-2xl font-bold tracking-tight text-[#F4F6F4] sm:text-3xl"
               >
                 Pilih Strategi, Bayar Sekali, Unduh Permanen
               </h2>
               <p
-                style={staggerDelay(180)}
+                data-nx-reveal="text"
+                style={staggerDelay(180, 150)}
                 className="nx-sec-text mt-2 text-sm text-[#8E958E]"
               >
                 Telusuri bagaimana setiap Expert Advisor{" "}
@@ -70,11 +73,17 @@ export default async function HomePage() {
                 tersimpan selamanya di Koleksi Saya.
               </p>
             </div>
-            <SectionMascotDock
-              id="flow"
-              label="02 // Alur"
-              className="h-28 w-24 self-end sm:h-36 sm:w-28 md:h-40 md:w-32 md:self-auto"
-            />
+            <div
+              data-nx-reveal="media"
+              style={{ "--nx-delay": "120ms" } as CSSProperties}
+              className="self-end md:self-auto"
+            >
+              <SectionMascotDock
+                id="flow"
+                label="02 // Alur"
+                className="h-28 w-24 sm:h-36 sm:w-28 md:h-40 md:w-32"
+              />
+            </div>
           </div>
           <NexaPipMarketplaceFlow />
         </div>

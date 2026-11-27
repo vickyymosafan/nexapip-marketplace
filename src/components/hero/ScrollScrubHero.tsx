@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowRight, FolderDown } from "lucide-react";
+import { ArrowRight, ChevronDown, FolderDown } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
 import "./hero.css";
 import { MASCOT_VIDEO_SPEC } from "./scroll-scrub";
@@ -38,7 +38,7 @@ export function ScrollScrubHero({
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_32%,#090A09_90%)]"
       />
 
-      <div className="relative mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-7xl flex-col justify-between gap-2 px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6">
+      <div className="nx-hero-scroll-bridge relative mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-7xl flex-col justify-between gap-2 px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6">
         {/* Baris Atas: Tipografi Display & Telemetri Katalog Riil */}
         <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-start gap-3 sm:gap-4">
@@ -159,7 +159,7 @@ export function ScrollScrubHero({
         </div>
 
         {/* Baris Bawah: Narasi Marketplace, CTA Utama & Tipografi Penyeimbang */}
-        <div className="relative z-30 flex flex-col-reverse gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="relative z-30 flex flex-col-reverse gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-4">
           <div className="max-w-md">
             <div style={delayStyle(5950)} className="nx-hero-fade-rise">
               <p className="text-sm font-medium leading-relaxed text-[#F4F6F4] sm:text-base">
@@ -180,7 +180,7 @@ export function ScrollScrubHero({
             >
               <Link
                 href="/market"
-                className="nx-spring-btn group inline-flex items-center gap-3 rounded-xl bg-[#C8F970] py-2 pr-2 pl-4 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
+                className="nx-spring-btn nx-btn-shine group inline-flex items-center gap-3 rounded-xl bg-[#C8F970] py-2 pr-2 pl-4 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
               >
                 <span>Jelajahi Katalog EA</span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#090A09] text-[#C8F970]">
@@ -196,6 +196,20 @@ export function ScrollScrubHero({
                 <span>Koleksi Saya</span>
               </Link>
             </div>
+          </div>
+
+          <div
+            style={delayStyle(6950)}
+            className="nx-hero-fade-rise hidden shrink-0 self-end lg:block"
+          >
+            <a
+              href="#alur-belanja"
+              aria-label="Gulir ke Alur Belanja Marketplace"
+              className="nx-scroll-cue nx-spring-btn inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#242C22] bg-[#0D100D]/90 px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C3C8C2] transition-colors hover:border-[#C8F970]/60 hover:text-[#C8F970]"
+            >
+              <span>Alur Belanja</span>
+              <ChevronDown className="nx-scroll-cue-icon h-3.5 w-3.5 text-[#C8F970]" aria-hidden="true" />
+            </a>
           </div>
 
           <div className="z-10 self-end text-right select-none">

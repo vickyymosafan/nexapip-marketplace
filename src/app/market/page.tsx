@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { Infinity as InfinityIcon, ShieldCheck, Tag } from "lucide-react";
 import { listCatalogProducts } from "@/application/catalog";
@@ -52,14 +53,26 @@ export default async function MarketPage(props: {
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#C8F970]">
+              <p
+                data-nx-reveal="text"
+                style={{ "--nx-delay": "0ms" } as CSSProperties}
+                className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#C8F970]"
+              >
                 <BrandMark size={16} variant="mark" className="text-[#F4F6F4]" />
                 NexaPip Marketplace // Khusus MetaTrader 5 (.ex5)
               </p>
-              <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#F4F6F4] sm:text-4xl">
+              <h1
+                data-nx-reveal="heading"
+                style={{ "--nx-delay": "70ms" } as CSSProperties}
+                className="mt-2 text-3xl font-extrabold tracking-tight text-[#F4F6F4] sm:text-4xl"
+              >
                 Katalog Expert Advisor MT5
               </h1>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#8E958E]">
+              <p
+                data-nx-reveal="text"
+                style={{ "--nx-delay": "130ms" } as CSSProperties}
+                className="mt-2.5 text-sm leading-relaxed text-[#8E958E]"
+              >
                 Bandingkan kurva ekuitas historis, batas drawdown, simbol, dan parameter
                 input tiap strategi. Semua produk tersedia dengan skema sekali beli untuk
                 kepemilikan permanen.
@@ -68,7 +81,11 @@ export default async function MarketPage(props: {
 
             <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
               {maxDiscountPct && (
-                <div className="rounded-xl border border-amber-400/40 bg-[#191508] px-4 py-3">
+                <div
+                  data-nx-reveal="card"
+                  style={{ "--nx-delay": "80ms" } as CSSProperties}
+                  className="nx-spring-card nx-card-sheen rounded-xl border border-amber-400/40 bg-[#191508] px-4 py-3"
+                >
                   <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#FCD34D]">
                     <Tag className="h-3.5 w-3.5" aria-hidden="true" />
                     Promo Aktif ({promos.length} EA)
@@ -78,7 +95,11 @@ export default async function MarketPage(props: {
                   </div>
                 </div>
               )}
-              <div className="rounded-xl border border-[#1F231F] bg-[#101210] px-4 py-3">
+              <div
+                data-nx-reveal="card"
+                style={{ "--nx-delay": maxDiscountPct ? "150ms" : "80ms" } as CSSProperties}
+                className="nx-spring-card nx-card-sheen rounded-xl border border-[#1F231F] bg-[#101210] px-4 py-3"
+              >
                 <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#C8F970]">
                   <InfinityIcon className="h-3.5 w-3.5" aria-hidden="true" />
                   Kepemilikan
@@ -87,7 +108,11 @@ export default async function MarketPage(props: {
                   100% Lifetime
                 </div>
               </div>
-              <div className="rounded-xl border border-[#1F231F] bg-[#101210] px-4 py-3">
+              <div
+                data-nx-reveal="card"
+                style={{ "--nx-delay": maxDiscountPct ? "220ms" : "150ms" } as CSSProperties}
+                className="nx-spring-card nx-card-sheen rounded-xl border border-[#1F231F] bg-[#101210] px-4 py-3"
+              >
                 <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#C8F970]">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   {avgPf ? "Rata-Rata PF" : "Katalog Aktif"}

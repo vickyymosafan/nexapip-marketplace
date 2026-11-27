@@ -35,6 +35,10 @@
   --scrollbar-thumb: #2d332c;
   --nx-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --nx-spring-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --nx-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --nx-dur-fast: 220ms;
+  --nx-dur-base: 560ms;
+  --nx-dur-slow: 760ms;
   --in-oklab: ;
 
   accent-color: var(--accent-lime);
@@ -107,16 +111,50 @@ h3 {
   outline-offset: 2px;
 }
 
-/* Native <dialog> modal scroll containment */
+/* Native <dialog> modal scroll containment & top-layer entry/exit transitions */
 dialog:modal {
   overscroll-behavior: contain;
 }
 
+dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 240ms;
+  transition-timing-function: var(--nx-ease-expo);
+  transition-behavior: allow-discrete;
+}
+
+dialog[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+  }
+}
+
 dialog::backdrop {
-  background-color: rgb(4 5 4 / 0.84);
-  backdrop-filter: blur(5px);
+  background-color: rgb(4 5 4 / 0);
+  backdrop-filter: blur(0px);
   overflow: hidden;
   overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 240ms;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog[open]::backdrop {
+  background-color: rgb(4 5 4 / 0.84);
+  backdrop-filter: blur(5px);
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    background-color: rgb(4 5 4 / 0);
+    backdrop-filter: blur(0px);
+  }
 }
 
 /* Validasi form progresif (:user-invalid) dengan indikator non-warna */
@@ -303,12 +341,66 @@ dialog::backdrop {
 
 @keyframes nx-route-swap {
   from {
-    opacity: 0.4;
-    transform: translate3d(0, 5px, 0);
+    opacity: 1;
+    transform: translate3d(0, 7px, 0);
+    clip-path: inset(0 0 14% 0);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+@keyframes nx-vt-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes nx-vt-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nx-page-enter {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 14px, 0) scale(0.996);
+  }
+  99.9% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nx-route-beam-sweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.95;
+  }
+  68% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
   }
 }
 
@@ -332,6 +424,23 @@ dialog::backdrop {
     color 180ms ease;
 }
 
+.nx-btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.nx-btn-arrow-up {
+  transition: transform 280ms var(--nx-spring-snap);
+}
+
+.nx-nav-link {
+  position: relative;
+}
+
+.nx-card-sheen {
+  position: relative;
+}
+
 .nx-signal-path {
   opacity: 0.78;
 }
@@ -345,6 +454,110 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: nx-vt-out 240ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: nx-vt-in 300ms var(--nx-ease-expo) both;
+  }
+
+  /* Native <dialog> spatial scale/slide motion (hanya no-preference) */
+  dialog {
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+
+  dialog[open] {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  @starting-style {
+    dialog[open] {
+      transform: translate3d(0, 14px, 0) scale(0.96);
+    }
+  }
+
+  /* App Router route transition shell */
+  .nx-page-stage {
+    animation: nx-page-enter 420ms var(--nx-ease-expo) both;
+  }
+
+  .nx-route-beam {
+    animation: nx-route-beam-sweep 640ms var(--nx-ease-expo) forwards;
+  }
+
+  /* Scroll reveal system (hanya aktif setelah html[data-nx-motion="ready"], tanpa opacity: 0) */
+  html[data-nx-motion="ready"] [data-nx-reveal] {
+    transition:
+      transform var(--nx-dur, 660ms) var(--nx-spring-snap) var(--nx-delay, 0ms),
+      clip-path var(--nx-dur, 660ms) var(--nx-ease-expo) var(--nx-delay, 0ms),
+      filter 560ms ease var(--nx-delay, 0ms),
+      border-color 220ms ease,
+      background-color 220ms ease,
+      box-shadow 300ms ease;
+  }
+
+  html[data-nx-motion="ready"] [data-nx-reveal="heading"]:not([data-nx-in="true"]) {
+    transform: translate3d(0, 22px, 0) scale(0.985);
+    filter: brightness(0.86);
+  }
+
+  html[data-nx-motion="ready"] [data-nx-reveal="text"]:not([data-nx-in="true"]) {
+    transform: translate3d(0, 18px, 0);
+  }
+
+  html[data-nx-motion="ready"] [data-nx-reveal="up"]:not([data-nx-in="true"]),
+  html[data-nx-motion="ready"] [data-nx-reveal=""]:not([data-nx-in="true"]) {
+    transform: translate3d(0, 28px, 0) scale(0.982);
+  }
+
+  html[data-nx-motion="ready"] [data-nx-reveal="card"]:not([data-nx-in="true"]) {
+    transform: translate3d(0, 30px, 0) scale(0.965);
+    filter: brightness(0.84);
+  }
+
+  html[data-nx-motion="ready"] [data-nx-reveal="media"]:not([data-nx-in="true"]) {
+    transform: translate3d(0, 22px, 0) scale(0.94);
+    filter: brightness(0.8) saturate(0.88);
+  }
+
+  /* Pada seluler/tablet (< 1024px) gerak vertikal agar bebas overflow horizontal & out-of-bounds */
+  html[data-nx-motion="ready"] [data-nx-reveal="left"]:not([data-nx-in="true"]) {
+    transform: translate3d(0, 20px, 0) scale(0.98);
+  }
+
+  html[data-nx-motion="ready"] [data-nx-reveal="right"]:not([data-nx-in="true"]) {
+    transform: translate3d(0, 20px, 0) scale(0.98);
+  }
+
+  @media (min-width: 1024px) {
+    html[data-nx-motion="ready"] [data-nx-reveal="left"]:not([data-nx-in="true"]) {
+      transform: translate3d(-20px, 6px, 0) scale(0.975);
+    }
+
+    html[data-nx-motion="ready"] [data-nx-reveal="right"]:not([data-nx-in="true"]) {
+      transform: translate3d(20px, 6px, 0) scale(0.975);
+    }
+  }
+
+  html[data-nx-motion="ready"] [data-nx-reveal="btn"]:not([data-nx-in="true"]) {
+    transform: translate3d(0, 16px, 0) scale(0.96);
+  }
+
+  :where(html[data-nx-motion="ready"] [data-nx-reveal][data-nx-in="true"]) {
+    transform: translate3d(0, 0, 0) scale(1);
+    clip-path: inset(0 0 0% 0);
+    filter: none;
+  }
+
   @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
     @keyframes nx-scroll-progress {
       from {
@@ -364,12 +577,115 @@ dialog::backdrop {
     }
   }
 
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes nx-parallax-drift {
+      from {
+        transform: translate3d(0, -14px, 0);
+      }
+      to {
+        transform: translate3d(0, 14px, 0);
+      }
+    }
+
+    .nx-parallax-depth {
+      animation: nx-parallax-drift auto linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+
+  /* Kinetic micro-interactions */
+  .nx-btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      rgb(255 255 255 / 0.34) 50%,
+      transparent 80%
+    );
+    transform: translate3d(-120%, 0, 0);
+    transition: transform 620ms var(--nx-ease-expo);
+  }
+
+  .nx-btn-shine:hover::after,
+  .nx-btn-shine:focus-visible::after {
+    transform: translate3d(120%, 0, 0);
+  }
+
+  .nx-spring-btn:hover .nx-btn-arrow-up,
+  .group:hover .nx-btn-arrow-up {
+    transform: translate3d(2.5px, -2.5px, 0);
+  }
+
+  .nx-nav-link::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: 1.5px;
+    border-radius: 9999px;
+    background-color: var(--accent-lime);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 280ms var(--nx-ease-expo);
+    pointer-events: none;
+  }
+
+  .nx-nav-link:hover::after,
+  .nx-nav-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .nx-media-zoom {
+    transition: transform 560ms var(--nx-spring-snap);
+  }
+
+  .group:hover .nx-media-zoom,
+  .nx-spring-card:hover .nx-media-zoom {
+    transform: scale(1.055);
+  }
+
+  .nx-card-sheen::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 10%;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(200 249 112 / 0.78) 50%,
+      transparent 100%
+    );
+    opacity: 0;
+    transform: scaleX(0.35);
+    transition:
+      opacity 280ms ease,
+      transform 420ms var(--nx-ease-expo);
+  }
+
+  .nx-card-sheen:hover::before,
+  .nx-card-sheen:focus-within::before {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
   .nx-spring-card {
     transition:
       transform 480ms var(--nx-spring),
       border-color 220ms ease,
       background-color 220ms ease,
       box-shadow 300ms ease;
+  }
+
+  .nx-spring-card:hover,
+  html[data-nx-motion="ready"] .nx-spring-card[data-nx-in="true"]:hover {
+    transform: translate3d(0, -4px, 0);
+    transition-delay: 0ms;
   }
 
   .nx-spring-btn {
@@ -380,8 +696,16 @@ dialog::backdrop {
       color 180ms ease;
   }
 
-  .nx-spring-btn:active {
-    transform: scale(0.975);
+  .nx-spring-btn:hover,
+  html[data-nx-motion="ready"] .nx-spring-btn[data-nx-in="true"]:hover {
+    transform: translate3d(0, -2px, 0);
+    transition-delay: 0ms;
+  }
+
+  .nx-spring-btn:active,
+  html[data-nx-motion="ready"] .nx-spring-btn[data-nx-in="true"]:active {
+    transform: scale(0.965);
+    transition-delay: 0ms;
   }
 
   .nx-route-swap {
@@ -489,6 +813,38 @@ dialog::backdrop {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  dialog,
+  dialog::backdrop {
+    transition-duration: 100ms;
+  }
+
+  .nx-page-stage,
+  .nx-parallax-depth,
+  [data-nx-reveal],
+  .nx-media-zoom,
+  .nx-btn-arrow-up {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    filter: none !important;
+  }
+
+  .nx-route-beam,
+  .nx-btn-shine::after {
+    display: none !important;
+    animation: none !important;
+  }
+}
+
 /* Permukaan promo & diskon terstruktur (aman untuk Dark Mode & Forced Colors) */
 .nx-promo-surface {
   border-color: rgb(251 191 36 / 0.36);
@@ -517,6 +873,11 @@ dialog::backdrop {
 }
 
 @media (forced-colors: active) {
+  .nx-route-beam,
+  .nx-btn-shine::after {
+    display: none;
+  }
+
   .nx-promo-surface,
   .nx-promo-ribbon,
   .nx-promo-badge {

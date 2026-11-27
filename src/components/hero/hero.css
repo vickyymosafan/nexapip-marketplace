@@ -499,11 +499,22 @@
     rgba(200, 249, 112, 0.45) 65%,
     transparent 100%
   );
+  box-shadow: 0 0 14px rgba(200, 249, 112, 0.35);
   transform: scaleX(0.32);
   opacity: 0.45;
   transition:
     transform 880ms var(--nx-spring-snap, cubic-bezier(0.16, 1, 0.3, 1)),
     opacity 620ms ease;
+}
+
+@keyframes nx-cue-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0);
+  }
 }
 
 [data-mascot-section][data-section-visible="true"].nx-section-seam::before {
@@ -548,6 +559,11 @@
     will-change: transform, opacity;
   }
 
+  .nx-scroll-cue .nx-scroll-cue-icon {
+    animation: nx-cue-float 2.4s ease-in-out infinite;
+    will-change: transform;
+  }
+
   .nx-sec04-aurora,
   .nx-sec05-aurora {
     animation: nx-sec03-ambient 9.5s ease-in-out infinite;
@@ -555,15 +571,15 @@
   }
 
   .nx-spring-card:hover {
-    transform: translate3d(0, -3px, 0);
+    transform: translate3d(0, -4px, 0);
   }
 
   .nx-spring-btn:hover {
-    transform: translate3d(0, -1.5px, 0);
+    transform: translate3d(0, -2px, 0);
   }
 
   .nx-spring-btn:active {
-    transform: scale(0.97);
+    transform: scale(0.965);
   }
 
   .group:hover .nx-photo-hover,
@@ -577,9 +593,24 @@
   }
 
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes nx-hero-exit-glide {
+      from {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      to {
+        transform: translate3d(0, -28px, 0) scale(0.975);
+      }
+    }
+
+    .nx-hero-scroll-bridge {
+      animation: nx-hero-exit-glide auto linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 70%;
+    }
+
     @keyframes nx-scroll-section-rise {
       from {
-        transform: translate3d(0, 22px, 0) scale(0.985);
+        transform: translate3d(0, 34px, 0) scale(0.978);
       }
       to {
         transform: translate3d(0, 0, 0) scale(1);
@@ -589,7 +620,24 @@
     .nx-scroll-section-body {
       animation: nx-scroll-section-rise auto linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 28%;
+      animation-range: entry 0% entry 34%;
+    }
+
+    @keyframes nx-seam-expand {
+      from {
+        transform: scaleX(0.14);
+        opacity: 0.35;
+      }
+      to {
+        transform: scaleX(1);
+        opacity: 0.95;
+      }
+    }
+
+    .nx-section-seam::before {
+      animation: nx-seam-expand auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 36%;
     }
   }
 }
@@ -604,12 +652,16 @@
   .nx-hero-ticker-reveal,
   .nx-hero-bg-grid,
   .nx-hero-bg-aurora,
+  .nx-hero-scroll-bridge,
+  .nx-scroll-cue,
+  .nx-scroll-cue .nx-scroll-cue-icon,
   .nx-sec-text,
   .nx-visual-stage,
   .nx-visual-float,
   .nx-photo-swap,
   .nx-photo-hover,
   .nx-scroll-section-body,
+  .nx-section-seam::before,
   .nx-sec03-aurora,
   .nx-sec04-aurora,
   .nx-sec05-aurora {

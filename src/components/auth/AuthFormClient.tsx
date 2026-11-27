@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { BrandMark } from "@/components/layout/BrandMark";
 
@@ -51,14 +51,24 @@ export function AuthFormClient({ mode, nextPath }: AuthFormClientProps) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md rounded-2xl border border-[#242923] bg-[#101210] p-6 shadow-2xl sm:p-8">
+    <div
+      data-nx-reveal="card"
+      className="nx-spring-card nx-card-sheen mx-auto w-full max-w-md rounded-2xl border border-[#242923] bg-[#101210] p-6 shadow-2xl sm:p-8"
+    >
       <div className="flex items-start gap-3">
         <BrandMark size={44} variant="badge" className="text-[#F4F6F4]" />
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-[#F4F6F4]">
+          <h1
+            data-nx-reveal="heading"
+            className="text-xl font-bold tracking-tight text-[#F4F6F4]"
+          >
             {mode === "login" ? "Masuk ke NexaPip" : "Buat Akun NexaPip"}
           </h1>
-          <p className="text-xs text-[#8E958E]">
+          <p
+            data-nx-reveal="text"
+            style={{ "--nx-delay": "70ms" } as CSSProperties}
+            className="mt-0.5 text-xs text-[#8E958E]"
+          >
             {mode === "login"
               ? "Akses Koleksi Saya (.ex5), riwayat pembelian, atau Studio NexaPip."
               : "Mulai belanja Expert Advisor MetaTrader 5 sekali beli (lifetime)."}
@@ -156,14 +166,14 @@ export function AuthFormClient({ mode, nextPath }: AuthFormClientProps) {
         <button
           type="submit"
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C8F970] px-4 py-2.5 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94] disabled:opacity-50"
+          className="nx-spring-btn nx-btn-shine group flex w-full items-center justify-center gap-2 rounded-xl bg-[#C8F970] px-4 py-2.5 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94] disabled:opacity-50"
         >
           {loading
             ? "Memverifikasi..."
             : mode === "login"
             ? "Masuk Sekarang"
             : "Buat Akun NexaPip"}
-          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <ArrowRight className="nx-btn-arrow h-4 w-4 shrink-0" aria-hidden="true" />
         </button>
       </form>
 

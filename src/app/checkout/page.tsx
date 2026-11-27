@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -45,18 +46,26 @@ export default async function CheckoutPage(props: {
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
           href={`/market/${product.slug}`}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8E958E] transition-colors hover:text-[#C8F970]"
+          className="nx-spring-btn inline-flex items-center gap-1.5 text-xs font-medium text-[#8E958E] transition-colors hover:text-[#C8F970]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Kembali ke {product.name}
         </Link>
 
         <div className="mt-4 mb-6">
-          <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#C8F970]">
+          <p
+            data-nx-reveal="text"
+            style={{ "--nx-delay": "0ms" } as CSSProperties}
+            className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[#C8F970]"
+          >
             <BrandMark size={16} variant="mark" className="text-[#F4F6F4]" />
             NexaPip Checkout // Sekali Beli Lifetime
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#F4F6F4] sm:text-3xl">
+          <h1
+            data-nx-reveal="heading"
+            style={{ "--nx-delay": "70ms" } as CSSProperties}
+            className="mt-1 text-2xl font-extrabold tracking-tight text-[#F4F6F4] sm:text-3xl"
+          >
             Selesaikan Pembelian Expert Advisor
           </h1>
         </div>

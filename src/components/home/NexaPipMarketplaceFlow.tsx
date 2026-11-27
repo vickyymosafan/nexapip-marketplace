@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import {
   Activity,
   ArrowUpRight,
@@ -293,9 +293,11 @@ export function NexaPipMarketplaceFlow() {
               <Link
                 key={node.title}
                 href={node.href}
+                data-nx-reveal="left"
+                style={{ "--nx-delay": `${idx * 70}ms` } as CSSProperties}
                 onMouseEnter={() => selectLeftNode(idx)}
                 onFocus={() => selectLeftNode(idx)}
-                className={`nx-spring-card group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
+                className={`nx-spring-card nx-card-sheen group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
                   active
                     ? "translate-x-1.5 border-[#C8F970]/70 bg-[#151B12] shadow-[0_8px_28px_rgba(200,249,112,0.16)]"
                     : "border-[#1F231F] bg-[#101210] hover:translate-x-0.5 hover:border-[#343B33]"
@@ -341,7 +343,11 @@ export function NexaPipMarketplaceFlow() {
           })}
         </div>
 
-        <div className="relative z-10 col-span-6 flex items-center justify-center py-8">
+        <div
+          data-nx-reveal="media"
+          style={{ "--nx-delay": "100ms" } as CSSProperties}
+          className="relative z-10 col-span-6 flex items-center justify-center py-8"
+        >
           <HexCoreBadge isAnimating={showAnimatedPackets} stepIndex={routeIdx} />
         </div>
 
@@ -353,9 +359,11 @@ export function NexaPipMarketplaceFlow() {
               <Link
                 key={node.title}
                 href={node.href}
+                data-nx-reveal="right"
+                style={{ "--nx-delay": `${idx * 70}ms` } as CSSProperties}
                 onMouseEnter={() => selectRightNode(idx)}
                 onFocus={() => selectRightNode(idx)}
-                className={`nx-spring-card group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
+                className={`nx-spring-card nx-card-sheen group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
                   active
                     ? "-translate-x-1.5 border-[#C8F970]/70 bg-[#151B12] shadow-[0_8px_28px_rgba(200,249,112,0.16)]"
                     : "border-[#1F231F] bg-[#101210] hover:-translate-x-0.5 hover:border-[#343B33]"
@@ -402,7 +410,9 @@ export function NexaPipMarketplaceFlow() {
               <Link
                 key={node.title}
                 href={node.href}
-                className={`nx-spring-card flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
+                data-nx-reveal="card"
+                style={{ "--nx-delay": `${idx * 60}ms` } as CSSProperties}
+                className={`nx-spring-card nx-card-sheen flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
                   active
                     ? "border-[#C8F970]/65 bg-[#151B12]"
                     : "border-[#1F231F] bg-[#101210]"
@@ -432,7 +442,11 @@ export function NexaPipMarketplaceFlow() {
           })}
         </div>
 
-        <div className="flex flex-col items-center py-1">
+        <div
+          data-nx-reveal="media"
+          style={{ "--nx-delay": "100ms" } as CSSProperties}
+          className="flex flex-col items-center py-1"
+        >
           <div aria-hidden="true" className="h-4 w-px bg-gradient-to-b from-[#242923] to-[#C8F970]" />
           <HexCoreBadge isAnimating={showAnimatedPackets} stepIndex={routeIdx} />
           <div aria-hidden="true" className="h-4 w-px bg-gradient-to-b from-[#C8F970] to-[#242923]" />
@@ -446,7 +460,9 @@ export function NexaPipMarketplaceFlow() {
               <Link
                 key={node.title}
                 href={node.href}
-                className={`nx-spring-card flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
+                data-nx-reveal="card"
+                style={{ "--nx-delay": `${idx * 60}ms` } as CSSProperties}
+                className={`nx-spring-card nx-card-sheen flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
                   active
                     ? "border-[#C8F970]/65 bg-[#151B12]"
                     : "border-[#1F231F] bg-[#101210]"
@@ -478,7 +494,11 @@ export function NexaPipMarketplaceFlow() {
       </div>
 
       {/* Bilah Status Lengkap (Tanpa Terpotong) + Progres & Kontrol Jeda/Putar */}
-      <div className="relative mx-auto mt-6 max-w-4xl overflow-hidden rounded-xl border border-[#242A23] bg-[#101210]/95 shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
+      <div
+        data-nx-reveal="up"
+        style={{ "--nx-delay": "160ms" } as CSSProperties}
+        className="relative mx-auto mt-6 max-w-4xl overflow-hidden rounded-xl border border-[#242A23] bg-[#101210]/95 shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+      >
         <div
           aria-hidden="true"
           className="h-[2px] w-full bg-[#171B16]"
@@ -563,10 +583,10 @@ export function NexaPipMarketplaceFlow() {
 
             <Link
               href={activeRoute.actionHref}
-              className="nx-spring-btn inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[#C8F970]/45 bg-[#141D0B] px-2.5 font-mono text-[11px] font-semibold text-[#C8F970] hover:bg-[#C8F970] hover:text-[#090A09]"
+              className="nx-spring-btn nx-btn-shine group inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[#C8F970]/45 bg-[#141D0B] px-2.5 font-mono text-[11px] font-semibold text-[#C8F970] hover:bg-[#C8F970] hover:text-[#090A09]"
             >
               <span>{activeRoute.actionLabel}</span>
-              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              <ArrowUpRight className="nx-btn-arrow-up h-3 w-3" aria-hidden="true" />
             </Link>
           </div>
         </div>

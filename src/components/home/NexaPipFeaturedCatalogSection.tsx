@@ -212,7 +212,7 @@ export function NexaPipFeaturedCatalogSection({
           focusable="false"
           viewBox="0 0 1440 860"
           preserveAspectRatio="xMidYMid slice"
-          className="h-full w-full"
+          className="nx-parallax-depth h-full w-full"
         >
           <defs>
             <linearGradient id={`${uid}-candle-fade`} x1="0%" y1="0%" x2="0%" y2="100%">
@@ -330,14 +330,16 @@ export function NexaPipFeaturedCatalogSection({
           {/* Kolom Kiri (5 kol): Judul, Subjudul NexaPip, CTA Katalog & Preview EA */}
           <div className="lg:col-span-5">
             <div
-              style={{ "--delay": "0ms" } as React.CSSProperties}
+              data-nx-reveal="text"
+              style={{ "--delay": "0ms", "--nx-delay": "0ms" } as React.CSSProperties}
               className="nx-sec-text inline-flex items-center gap-2 rounded-full border border-[#2B3527] bg-[#10150E]/90 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C8F970]"
             >
               04 // Pilihan Editor NexaPip
             </div>
 
             <h2
-              style={{ "--delay": "90ms" } as React.CSSProperties}
+              data-nx-reveal="heading"
+              style={{ "--delay": "90ms", "--nx-delay": "80ms" } as React.CSSProperties}
               className="nx-sec-text mt-4 text-3xl font-bold tracking-tight text-[#F4F6F4] sm:text-4xl lg:leading-[1.08]"
             >
               <span className="text-[#C8F970]">Expert Advisor</span>
@@ -346,7 +348,8 @@ export function NexaPipFeaturedCatalogSection({
             </h2>
 
             <p
-              style={{ "--delay": "160ms" } as React.CSSProperties}
+              data-nx-reveal="text"
+              style={{ "--delay": "160ms", "--nx-delay": "150ms" } as React.CSSProperties}
               className="nx-sec-text mt-3.5 max-w-lg text-sm leading-relaxed text-[#C3C8C2]"
             >
               Kurasi robot XAUUSD, multi-pair tren, Prop-Firm, hingga scalper ECN
@@ -356,12 +359,13 @@ export function NexaPipFeaturedCatalogSection({
             </p>
 
             <div
-              style={{ "--delay": "220ms" } as React.CSSProperties}
+              data-nx-reveal="btn"
+              style={{ "--delay": "220ms", "--nx-delay": "210ms" } as React.CSSProperties}
               className="nx-sec-text mt-6 flex flex-wrap items-center gap-3.5"
             >
               <Link
                 href="/market"
-                className="nx-spring-btn group inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-[#C8F970] px-5 py-2 text-xs font-bold text-[#090A09] shadow-[0_0_26px_rgba(200,249,112,0.28)] hover:bg-[#D7FB94]"
+                className="nx-spring-btn nx-btn-shine group inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-[#C8F970] px-5 py-2 text-xs font-bold text-[#090A09] shadow-[0_0_26px_rgba(200,249,112,0.28)] hover:bg-[#D7FB94]"
               >
                 <span>Lihat Semua Katalog ({totalCount} EA)</span>
                 <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#090A09] text-[#C8F970]">
@@ -383,7 +387,11 @@ export function NexaPipFeaturedCatalogSection({
           </div>
 
           {/* Kolom Tengah (3 kol): Pedestal Orbital 3D Khusus Maskot Roaming NexaPip */}
-          <div className="flex justify-center lg:col-span-3">
+          <div
+            data-nx-reveal="media"
+            style={{ "--nx-delay": "100ms" } as React.CSSProperties}
+            className="flex justify-center lg:col-span-3"
+          >
             <SectionMascotDock
               id="catalog"
               label="04 // Katalog"
@@ -393,7 +401,11 @@ export function NexaPipFeaturedCatalogSection({
           </div>
 
           {/* Kolom Kanan (4 kol): Showcase Monitor Utama (02) + Thumbnail Switcher (05 & 06) */}
-          <div className="nx-visual-stage nx-sec04-stage-shell relative lg:col-span-4">
+          <div
+            data-nx-reveal="media"
+            style={{ "--nx-delay": "120ms" } as React.CSSProperties}
+            className="nx-visual-stage nx-sec04-stage-shell relative lg:col-span-4"
+          >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -inset-4 rounded-full bg-[radial-gradient(ellipse_68%_60%_at_52%_44%,rgba(200,249,112,0.22),transparent_72%)] blur-2xl"
@@ -411,7 +423,7 @@ export function NexaPipFeaturedCatalogSection({
                   height={activeMonitor.height}
                   loading="eager"
                   decoding="sync"
-                  className="nx-sec04-monitor-feather nx-photo-swap nx-photo-hover h-auto w-full object-contain"
+                  className="nx-sec04-monitor-feather nx-photo-swap nx-photo-hover nx-media-zoom h-auto w-full object-contain"
                 />
               </div>
 
@@ -479,7 +491,9 @@ export function NexaPipFeaturedCatalogSection({
             return (
               <article
                 key={product.id}
-                className={`nx-stagger-item nx-spring-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-[#0B0E0B]/88 p-5 shadow-[0_18px_40px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-[#C8F970]/70 hover:bg-[#0F140E]/92 sm:p-6 ${
+                data-nx-reveal="card"
+                style={{ "--nx-delay": `${idx * 95}ms` } as React.CSSProperties}
+                className={`nx-stagger-item nx-spring-card nx-card-sheen group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-[#0B0E0B]/88 p-5 shadow-[0_18px_40px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors hover:border-[#C8F970]/70 hover:bg-[#0F140E]/92 sm:p-6 ${
                   promo ? "border-[#384326]" : "border-[#262F24]"
                 }`}
               >
@@ -570,7 +584,7 @@ export function NexaPipFeaturedCatalogSection({
                         height={art.height}
                         loading="eager"
                         decoding="sync"
-                        className="nx-sec04-card-art h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
+                        className="nx-sec04-card-art nx-media-zoom h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                     </div>
                   </div>
@@ -633,7 +647,7 @@ export function NexaPipFeaturedCatalogSection({
                       aria-hidden="true"
                       className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#2B3429] bg-[#141A12] text-[#C8F970] transition-colors duration-300 group-hover:border-[#C8F970] group-hover:bg-[#C8F970] group-hover:text-[#090A09]"
                     >
-                      <ArrowUpRight className="h-4 w-4" />
+                      <ArrowUpRight className="nx-btn-arrow-up h-4 w-4" />
                     </span>
                   </div>
                 </div>
@@ -826,7 +840,7 @@ export function NexaPipFeaturedCatalogSection({
                 )}
                 <Link
                   href={`/market/${selectedProduct.slug}`}
-                  className="nx-spring-btn inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#C8F970] px-4 py-2 text-xs font-bold text-[#090A09] hover:bg-[#D7FB94]"
+                  className="nx-spring-btn nx-btn-shine group inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#C8F970] px-4 py-2 text-xs font-bold text-[#090A09] hover:bg-[#D7FB94]"
                 >
                   <span>Buka Detail Lengkap</span>
                   <ArrowRight className="nx-btn-arrow h-3.5 w-3.5" aria-hidden="true" />

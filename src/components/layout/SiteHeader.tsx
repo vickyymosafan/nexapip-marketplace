@@ -94,7 +94,7 @@ export function SiteHeader({ user }: SiteHeaderProps) {
           <Link
             href="/"
             aria-current={isActive("/") ? "page" : undefined}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+            className={`nx-nav-link rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
               isActive("/")
                 ? "text-[#F4F6F4] underline decoration-[#C8F970] decoration-2 underline-offset-8"
                 : "text-[#8E958E] hover:text-[#F4F6F4]"
@@ -106,7 +106,7 @@ export function SiteHeader({ user }: SiteHeaderProps) {
           <Link
             href="/market"
             aria-current={isActive("/market") ? "page" : undefined}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+            className={`nx-nav-link rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
               isActive("/market")
                 ? "text-[#F4F6F4] underline decoration-[#C8F970] decoration-2 underline-offset-8"
                 : "text-[#8E958E] hover:text-[#F4F6F4]"
@@ -121,7 +121,7 @@ export function SiteHeader({ user }: SiteHeaderProps) {
               aria-expanded={catOpen}
               aria-controls="header-category-menu"
               onClick={() => setCatOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium text-[#8E958E] transition-colors hover:text-[#F4F6F4]"
+              className="nx-spring-btn inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium text-[#8E958E] transition-colors hover:text-[#F4F6F4]"
             >
               Kategori
               <ChevronDown
@@ -168,7 +168,7 @@ export function SiteHeader({ user }: SiteHeaderProps) {
           <Link
             href="/library"
             aria-current={isActive("/library") ? "page" : undefined}
-            className={`rounded-md px-2.5 py-1.5 whitespace-nowrap text-sm font-medium transition-colors ${
+            className={`nx-nav-link rounded-md px-2.5 py-1.5 whitespace-nowrap text-sm font-medium transition-colors ${
               isActive("/library")
                 ? "text-[#C8F970] underline decoration-[#C8F970] decoration-2 underline-offset-8"
                 : "text-[#8E958E] hover:text-[#F4F6F4]"
@@ -181,7 +181,7 @@ export function SiteHeader({ user }: SiteHeaderProps) {
             <Link
               href="/admin"
               aria-current={isActive("/admin") ? "page" : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 whitespace-nowrap text-sm font-medium transition-colors ${
+              className={`nx-nav-link inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 whitespace-nowrap text-sm font-medium transition-colors ${
                 isActive("/admin")
                   ? "text-[#C8F970]"
                   : "text-[#C8F970]/85 hover:text-[#C8F970]"
@@ -196,7 +196,7 @@ export function SiteHeader({ user }: SiteHeaderProps) {
             <div className="flex items-center gap-2">
               <Link
                 href={user.role === "ADMIN" ? "/admin" : "/library"}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#242923] bg-[#161916] px-3 py-1.5 text-xs font-medium text-[#F4F6F4] transition-colors hover:border-[#C8F970]/45"
+                className="nx-spring-btn inline-flex items-center gap-2 rounded-lg border border-[#242923] bg-[#161916] px-3 py-1.5 text-xs font-medium text-[#F4F6F4] transition-colors hover:border-[#C8F970]/45"
               >
                 <FolderDown className="h-3.5 w-3.5 text-[#C8F970]" aria-hidden="true" />
                 <span className="max-w-[116px] truncate">{user.name}</span>
@@ -205,7 +205,7 @@ export function SiteHeader({ user }: SiteHeaderProps) {
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#2D332C] bg-[#161916] px-3 py-1.5 text-xs font-medium text-[#C3C8C2] transition-colors hover:border-red-400/50 hover:text-red-300 disabled:opacity-50"
+                className="nx-spring-btn inline-flex items-center gap-1.5 rounded-lg border border-[#2D332C] bg-[#161916] px-3 py-1.5 text-xs font-medium text-[#C3C8C2] transition-colors hover:border-red-400/50 hover:text-red-300 disabled:opacity-50"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 Keluar
@@ -215,13 +215,13 @@ export function SiteHeader({ user }: SiteHeaderProps) {
             <div className="flex items-center gap-2">
               <Link
                 href="/login"
-                className="rounded-lg border border-[#2D332C] bg-[#161916] px-3.5 py-1.5 text-sm font-medium text-[#F4F6F4] transition-colors hover:border-[#C8F970]/50 hover:bg-[#1D211D]"
+                className="nx-spring-btn rounded-lg border border-[#2D332C] bg-[#161916] px-3.5 py-1.5 text-sm font-medium text-[#F4F6F4] transition-colors hover:border-[#C8F970]/50 hover:bg-[#1D211D]"
               >
                 Masuk
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg bg-[#C8F970] px-3.5 py-1.5 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
+                className="nx-spring-btn nx-btn-shine rounded-lg bg-[#C8F970] px-3.5 py-1.5 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
               >
                 Daftar
               </Link>
@@ -236,7 +236,7 @@ export function SiteHeader({ user }: SiteHeaderProps) {
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav-panel"
           aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#242923] bg-[#101210] text-[#F4F6F4] lg:hidden"
+          className="nx-spring-btn inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#242923] bg-[#101210] text-[#F4F6F4] lg:hidden"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -293,7 +293,7 @@ export function SiteHeader({ user }: SiteHeaderProps) {
                   type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="shrink-0 rounded-lg border border-red-400/40 bg-[#2B1012] px-3 py-1.5 text-xs font-medium text-red-300"
+                  className="nx-spring-btn shrink-0 rounded-lg border border-red-400/40 bg-[#2B1012] px-3 py-1.5 text-xs font-medium text-red-300"
                 >
                   Keluar
                 </button>
@@ -303,14 +303,14 @@ export function SiteHeader({ user }: SiteHeaderProps) {
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg border border-[#2D332C] bg-[#161916] px-3 py-2 text-center text-sm font-medium text-[#F4F6F4]"
+                  className="nx-spring-btn rounded-lg border border-[#2D332C] bg-[#161916] px-3 py-2 text-center text-sm font-medium text-[#F4F6F4]"
                 >
                   Masuk
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg bg-[#C8F970] px-3 py-2 text-center text-sm font-bold text-[#090A09]"
+                  className="nx-spring-btn nx-btn-shine rounded-lg bg-[#C8F970] px-3 py-2 text-center text-sm font-bold text-[#090A09]"
                 >
                   Daftar
                 </Link>

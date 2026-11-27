@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { type CSSProperties, useId } from "react";
 import Link from "next/link";
 import { ChevronRight, Handshake, ShieldCheck, Zap } from "lucide-react";
 import { BRAND_CONFIG } from "@/shared/brand";
@@ -280,7 +280,7 @@ export function SiteFooter() {
           focusable="false"
           viewBox="0 0 1440 520"
           preserveAspectRatio="xMidYMin slice"
-          className="h-full w-full"
+          className="nx-parallax-depth h-full w-full"
         >
           <defs>
             <linearGradient id={`${uid}-top-rail`} x1="0%" y1="100%" x2="100%" y2="0%">
@@ -600,7 +600,10 @@ export function SiteFooter() {
         {/* ====================================================================
             BINGKAI NEON UTAMA ATAS
             ==================================================================== */}
-        <div className="nx-footer-main-frame px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-10">
+        <div
+          data-nx-reveal="card"
+          className="nx-footer-main-frame px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-10"
+        >
           {/* Hotspot laser spekular tepi bingkai (tajam putih-lime sesuai referensi) */}
           <span
             aria-hidden="true"
@@ -695,7 +698,10 @@ export function SiteFooter() {
                 </span>
               </Link>
 
-              <p className="mt-5 max-w-[330px] text-[13px] leading-[1.62] text-[#C3C8C2]">
+              <p
+                data-nx-reveal="text"
+                className="mt-5 max-w-[330px] text-[13px] leading-[1.62] text-[#C3C8C2]"
+              >
                 Marketplace Expert Advisor (EA) MetaTrader 5 (.ex5) pertama di Indonesia.
                 Solusi sekali beli permanen untuk trader dan developer EA profesional.
               </p>
@@ -735,9 +741,11 @@ export function SiteFooter() {
               aria-label="Tautan footer"
               className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 lg:col-span-8 lg:gap-x-0"
             >
-              {FOOTER_COLUMNS.map((column) => (
+              {FOOTER_COLUMNS.map((column, colIdx) => (
                 <div
                   key={column.title}
+                  data-nx-reveal="up"
+                  style={{ "--nx-delay": `${colIdx * 65}ms` } as CSSProperties}
                   className="min-w-0 lg:border-l lg:border-white/[0.08] lg:pl-5 lg:pr-2"
                 >
                   <div className="flex items-center gap-2.5">
@@ -786,7 +794,11 @@ export function SiteFooter() {
         {/* ====================================================================
             BILAH KEPERCAYAAN NEON BAWAH (4 KOLOM)
             ==================================================================== */}
-        <div className="nx-footer-trust-bar mt-5">
+        <div
+          data-nx-reveal="card"
+          style={{ "--nx-delay": "120ms" } as CSSProperties}
+          className="nx-footer-trust-bar mt-5"
+        >
           {/* Rel laser neon di sisi bawah & sudut bawah yang memantul ke lantai 3D */}
           <span
             aria-hidden="true"
@@ -862,7 +874,11 @@ export function SiteFooter() {
         </div>
 
         {/* Baris Legal Ringkas Bawah — memberi ruang lantai grid perspektif 3D bernapas di bawah trust bar */}
-        <div className="mt-12 flex flex-col items-start justify-between gap-2 text-xs text-[#AEB6AD] drop-shadow-[0_1px_6px_rgba(3,5,3,0.95)] sm:mt-20 sm:flex-row sm:items-center lg:mt-28">
+        <div
+          data-nx-reveal="text"
+          style={{ "--nx-delay": "180ms" } as CSSProperties}
+          className="mt-12 flex flex-col items-start justify-between gap-2 text-xs text-[#AEB6AD] drop-shadow-[0_1px_6px_rgba(3,5,3,0.95)] sm:mt-20 sm:flex-row sm:items-center lg:mt-28"
+        >
           <p>
             © {year} {BRAND_CONFIG.name}. Marketplace Expert Advisor MT5 • MAYAR IDR •{" "}
             <a

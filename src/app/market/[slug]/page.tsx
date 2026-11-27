@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -86,7 +87,7 @@ export default async function ProductDetailPage(props: {
   const promo = getDiscountBreakdown(product.priceIdr, product.originalPriceIdr);
 
   return (
-    <div className="bg-[#090A09]">
+    <div className="overflow-x-clip bg-[#090A09]">
       {/* Breadcrumb & Bilah Konteks */}
       <div className="border-b border-[#1F231F] bg-[#0B0C0B]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs sm:px-6 lg:px-8">
@@ -120,7 +121,10 @@ export default async function ProductDetailPage(props: {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Kolom Kiri (8 kol): Header Produk + Tab Detail */}
           <div className="space-y-8 lg:col-span-8">
-            <header className="rounded-2xl border border-[#1F231F] bg-[#101210] p-5 sm:p-6">
+            <header
+              data-nx-reveal="card"
+              className="nx-card-sheen rounded-2xl border border-[#1F231F] bg-[#101210] p-5 sm:p-6"
+            >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                 <EaEmblem
                   code={product.emblemCode}
@@ -141,7 +145,7 @@ export default async function ProductDetailPage(props: {
                     {product.reviewCount > 0 && (
                       <Link
                         href={`/market/${product.slug}?tab=reviews#detail-tabs`}
-                        className="inline-flex min-h-[26px] items-center gap-1 rounded border border-amber-400/35 bg-[#1B170A] px-2.5 py-1 font-mono text-xs text-amber-300 transition-colors hover:border-amber-300 hover:text-amber-200"
+                        className="nx-spring-btn inline-flex min-h-[26px] items-center gap-1 rounded border border-amber-400/35 bg-[#1B170A] px-2.5 py-1 font-mono text-xs text-amber-300 transition-colors hover:border-amber-300 hover:text-amber-200"
                       >
                         <Star className="h-3.5 w-3.5 fill-amber-300" aria-hidden="true" />
                         {product.avgRating.toFixed(1)} ({product.reviewCount} ulasan)
@@ -149,10 +153,18 @@ export default async function ProductDetailPage(props: {
                     )}
                   </div>
 
-                  <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#F4F6F4] sm:text-3xl">
+                  <h1
+                    data-nx-reveal="heading"
+                    style={{ "--nx-delay": "60ms" } as CSSProperties}
+                    className="mt-2 text-2xl font-extrabold tracking-tight text-[#F4F6F4] sm:text-3xl"
+                  >
                     {product.name}
                   </h1>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#C3C8C2]">
+                  <p
+                    data-nx-reveal="text"
+                    style={{ "--nx-delay": "120ms" } as CSSProperties}
+                    className="mt-1.5 text-sm leading-relaxed text-[#C3C8C2]"
+                  >
                     {product.tagline}
                   </p>
 
@@ -180,25 +192,41 @@ export default async function ProductDetailPage(props: {
               {/* Strip 4 KPI Inti */}
               {product.totalTrades > 0 ? (
                 <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-[#1F231F] pt-5 font-mono sm:grid-cols-4">
-                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                  <div
+                    data-nx-reveal="up"
+                    style={{ "--nx-delay": "0ms" } as CSSProperties}
+                    className="nx-spring-card rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3"
+                  >
                     <dt className="text-[11px] uppercase text-[#8E958E]">Profit Bersih</dt>
                     <dd className="mt-1 text-lg font-bold tabular-nums text-[#C8F970]">
                       +{product.netProfitPct.toFixed(1)}%
                     </dd>
                   </div>
-                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                  <div
+                    data-nx-reveal="up"
+                    style={{ "--nx-delay": "60ms" } as CSSProperties}
+                    className="nx-spring-card rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3"
+                  >
                     <dt className="text-[11px] uppercase text-[#8E958E]">Max Drawdown</dt>
                     <dd className="mt-1 text-lg font-bold tabular-nums text-amber-300">
                       {product.maxDrawdownPct.toFixed(1)}%
                     </dd>
                   </div>
-                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                  <div
+                    data-nx-reveal="up"
+                    style={{ "--nx-delay": "120ms" } as CSSProperties}
+                    className="nx-spring-card rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3"
+                  >
                     <dt className="text-[11px] uppercase text-[#8E958E]">Profit Factor</dt>
                     <dd className="mt-1 text-lg font-bold tabular-nums text-[#F4F6F4]">
                       {product.profitFactor.toFixed(2)}
                     </dd>
                   </div>
-                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                  <div
+                    data-nx-reveal="up"
+                    style={{ "--nx-delay": "180ms" } as CSSProperties}
+                    className="nx-spring-card rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3"
+                  >
                     <dt className="text-[11px] uppercase text-[#8E958E]">Win Rate</dt>
                     <dd className="mt-1 text-lg font-bold tabular-nums text-[#C8F970]">
                       {product.winRatePct.toFixed(1)}%
@@ -207,11 +235,19 @@ export default async function ProductDetailPage(props: {
                 </dl>
               ) : (
                 <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-[#1F231F] pt-5 font-mono sm:grid-cols-4">
-                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                  <div
+                    data-nx-reveal="up"
+                    style={{ "--nx-delay": "0ms" } as CSSProperties}
+                    className="nx-spring-card rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3"
+                  >
                     <dt className="text-[11px] uppercase text-[#8E958E]">Format Biner</dt>
                     <dd className="mt-1 text-base font-bold text-[#C8F970]">MT5 .EX5</dd>
                   </div>
-                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                  <div
+                    data-nx-reveal="up"
+                    style={{ "--nx-delay": "60ms" } as CSSProperties}
+                    className="nx-spring-card rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3"
+                  >
                     <dt className="text-[11px] uppercase text-[#8E958E]">Ukuran Berkas</dt>
                     <dd className="mt-1 text-base font-bold tabular-nums text-[#F4F6F4]">
                       {product.latestRelease
@@ -219,13 +255,21 @@ export default async function ProductDetailPage(props: {
                         : "—"}
                     </dd>
                   </div>
-                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                  <div
+                    data-nx-reveal="up"
+                    style={{ "--nx-delay": "120ms" } as CSSProperties}
+                    className="nx-spring-card rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3"
+                  >
                     <dt className="text-[11px] uppercase text-[#8E958E]">Versi Rilis</dt>
                     <dd className="mt-1 text-base font-bold tabular-nums text-[#F4F6F4]">
                       v{product.latestVersion}
                     </dd>
                   </div>
-                  <div className="rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3">
+                  <div
+                    data-nx-reveal="up"
+                    style={{ "--nx-delay": "180ms" } as CSSProperties}
+                    className="nx-spring-card rounded-xl border border-[#1A1E1A] bg-[#0B0C0B] p-3"
+                  >
                     <dt className="text-[11px] uppercase text-[#8E958E]">Kepemilikan</dt>
                     <dd className="mt-1 text-base font-bold text-[#C8F970]">Lifetime</dd>
                   </div>
@@ -248,7 +292,9 @@ export default async function ProductDetailPage(props: {
           <aside className="lg:col-span-4">
             <div className="sticky top-24 space-y-4">
               <div
-                className={`overflow-hidden rounded-2xl border bg-[#101210] p-5 sm:p-6 ${
+                data-nx-reveal="right"
+                style={{ "--nx-delay": "90ms" } as CSSProperties}
+                className={`nx-spring-card overflow-hidden rounded-2xl border bg-[#101210] p-5 sm:p-6 ${
                   promo ? "border-[#384326]" : "border-[#2D332C]"
                 }`}
               >
@@ -340,7 +386,7 @@ export default async function ProductDetailPage(props: {
                     {product.latestRelease && (
                       <a
                         href={`/api/downloads/${product.latestRelease.id}`}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C8F970] px-4 py-3 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
+                        className="nx-spring-btn nx-btn-shine flex w-full items-center justify-center gap-2 rounded-xl bg-[#C8F970] px-4 py-3 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
                       >
                         <Download className="h-4 w-4" aria-hidden="true" />
                         Unduh .ex5 (v{product.latestRelease.version})
@@ -348,7 +394,7 @@ export default async function ProductDetailPage(props: {
                     )}
                     <Link
                       href="/library"
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#2D332C] bg-[#161916] px-4 py-2.5 text-sm font-semibold text-[#F4F6F4] transition-colors hover:border-[#C8F970]/45"
+                      className="nx-spring-btn flex w-full items-center justify-center gap-2 rounded-xl border border-[#2D332C] bg-[#161916] px-4 py-2.5 text-sm font-semibold text-[#F4F6F4] transition-colors hover:border-[#C8F970]/45"
                     >
                       <FolderDown className="h-4 w-4 text-[#C8F970]" aria-hidden="true" />
                       Buka Koleksi Saya
@@ -361,7 +407,7 @@ export default async function ProductDetailPage(props: {
                         href={product.checkoutUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="nx-spring-btn group flex w-full items-center justify-center gap-2 rounded-xl bg-[#C8F970] px-4 py-3 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
+                        className="nx-spring-btn nx-btn-shine group flex w-full items-center justify-center gap-2 rounded-xl bg-[#C8F970] px-4 py-3 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
                       >
                         Beli via Mayar — Sekali Bayar
                         <ArrowRight className="nx-btn-arrow h-4 w-4" aria-hidden="true" />
@@ -369,7 +415,7 @@ export default async function ProductDetailPage(props: {
                     ) : (
                       <Link
                         href={`/checkout?slug=${product.slug}`}
-                        className="nx-spring-btn group flex w-full items-center justify-center gap-2 rounded-xl bg-[#C8F970] px-4 py-3 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
+                        className="nx-spring-btn nx-btn-shine group flex w-full items-center justify-center gap-2 rounded-xl bg-[#C8F970] px-4 py-3 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
                       >
                         Beli Sekarang — Sekali Bayar
                         <ArrowRight className="nx-btn-arrow h-4 w-4" aria-hidden="true" />
@@ -378,7 +424,7 @@ export default async function ProductDetailPage(props: {
 
                     <Link
                       href={`/checkout?slug=${product.slug}`}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#2D332C] bg-[#161916] px-4 py-2 text-xs font-semibold text-[#C3C8C2] transition-colors hover:border-[#C8F970]/45 hover:text-[#F4F6F4]"
+                      className="nx-spring-btn flex w-full items-center justify-center gap-2 rounded-xl border border-[#2D332C] bg-[#161916] px-4 py-2 text-xs font-semibold text-[#C3C8C2] transition-colors hover:border-[#C8F970]/45 hover:text-[#F4F6F4]"
                     >
                       Catat Pesanan / Status Pembayaran
                     </Link>
@@ -391,7 +437,11 @@ export default async function ProductDetailPage(props: {
               </div>
 
               {/* Spesifikasi Teknis Ringkas */}
-              <div className="rounded-2xl border border-[#1F231F] bg-[#101210] p-5">
+              <div
+                data-nx-reveal="right"
+                style={{ "--nx-delay": "170ms" } as CSSProperties}
+                className="nx-spring-card rounded-2xl border border-[#1F231F] bg-[#101210] p-5"
+              >
                 <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#F4F6F4]">
                   Spesifikasi Teknis
                 </h2>

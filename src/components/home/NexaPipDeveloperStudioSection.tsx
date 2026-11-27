@@ -177,7 +177,7 @@ export function NexaPipDeveloperStudioSection() {
         focusable="false"
         viewBox="0 0 1440 760"
         preserveAspectRatio="xMidYMid slice"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-35"
+        className="nx-parallax-depth pointer-events-none absolute inset-0 h-full w-full opacity-35"
       >
         <defs>
           <linearGradient id={`${uid}-candle`} x1="0" y1="0" x2="0" y2="1">
@@ -206,7 +206,8 @@ export function NexaPipDeveloperStudioSection() {
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-5">
             <div
-              style={{ "--delay": "0ms" } as React.CSSProperties}
+              data-nx-reveal="text"
+              style={{ "--delay": "0ms", "--nx-delay": "0ms" } as React.CSSProperties}
               className="nx-sec-text inline-flex items-center gap-2 rounded-full border border-[#C8F970]/35 bg-[#121611] px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C8F970]"
             >
               <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -215,7 +216,8 @@ export function NexaPipDeveloperStudioSection() {
 
             <h2
               id={`${uid}-heading`}
-              style={{ "--delay": "80ms" } as React.CSSProperties}
+              data-nx-reveal="heading"
+              style={{ "--delay": "80ms", "--nx-delay": "80ms" } as React.CSSProperties}
               className="nx-sec-text mt-4 text-3xl font-extrabold tracking-tight text-[#F4F6F4] sm:text-4xl lg:leading-[1.12]"
             >
               Terbitkan &amp; Kelola Rilis{" "}
@@ -223,7 +225,8 @@ export function NexaPipDeveloperStudioSection() {
             </h2>
 
             <p
-              style={{ "--delay": "150ms" } as React.CSSProperties}
+              data-nx-reveal="text"
+              style={{ "--delay": "150ms", "--nx-delay": "150ms" } as React.CSSProperties}
               className="nx-sec-text mt-4 text-sm leading-relaxed text-[#C3C8C2] sm:text-base"
             >
               Gunakan MetaEditor 5 dan unggah file{" "}
@@ -236,19 +239,31 @@ export function NexaPipDeveloperStudioSection() {
               style={{ "--delay": "210ms" } as React.CSSProperties}
               className="nx-sec-text mt-5 space-y-2.5 text-sm text-[#D6DBD5]"
             >
-              <li className="flex items-center gap-2.5">
+              <li
+                data-nx-reveal="left"
+                style={{ "--nx-delay": "180ms" } as React.CSSProperties}
+                className="flex items-center gap-2.5"
+              >
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#C8F970]/35 bg-[#151B12] text-[#C8F970]">
                   <Zap className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
                 Upload Cepat &amp; Harga Tunggal Lifetime IDR
               </li>
-              <li className="flex items-center gap-2.5">
+              <li
+                data-nx-reveal="left"
+                style={{ "--nx-delay": "240ms" } as React.CSSProperties}
+                className="flex items-center gap-2.5"
+              >
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#C8F970]/35 bg-[#151B12] text-[#C8F970]">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
                 Validasi Binary .ex5 Otomatis (Tolak .ex4)
               </li>
-              <li className="flex items-center gap-2.5">
+              <li
+                data-nx-reveal="left"
+                style={{ "--nx-delay": "300ms" } as React.CSSProperties}
+                className="flex items-center gap-2.5"
+              >
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#C8F970]/35 bg-[#151B12] text-[#C8F970]">
                   <UploadCloud className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
@@ -257,12 +272,13 @@ export function NexaPipDeveloperStudioSection() {
             </ul>
 
             <div
-              style={{ "--delay": "270ms" } as React.CSSProperties}
+              data-nx-reveal="btn"
+              style={{ "--delay": "270ms", "--nx-delay": "260ms" } as React.CSSProperties}
               className="nx-sec-text mt-7 flex flex-wrap items-center gap-3"
             >
               <Link
                 href="/admin"
-                className="nx-spring-btn group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#C8F970] px-6 py-3 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
+                className="nx-spring-btn nx-btn-shine group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#C8F970] px-6 py-3 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
               >
                 Buka Studio NexaPip
                 <ArrowRight className="nx-btn-arrow h-4 w-4" aria-hidden="true" />
@@ -279,8 +295,12 @@ export function NexaPipDeveloperStudioSection() {
           </div>
 
           {/* Kanan: Workstation Monitor + .ex5 Object + File Validated + Pedestal Maskot 3D */}
-          <div className="nx-visual-stage relative lg:col-span-7">
-            <div className="nx-sec05-stage nx-spring-card relative rounded-3xl border border-[#263022] bg-[#0B0E0A]/90 p-4 sm:p-6">
+          <div
+            data-nx-reveal="media"
+            style={{ "--nx-delay": "120ms" } as React.CSSProperties}
+            className="nx-visual-stage relative lg:col-span-7"
+          >
+            <div className="nx-sec05-stage nx-spring-card nx-card-sheen relative rounded-3xl border border-[#263022] bg-[#0B0E0A]/90 p-4 sm:p-6">
               <div
                 aria-hidden="true"
                 className="nx-sec05-aurora pointer-events-none absolute -inset-4 rounded-3xl bg-[radial-gradient(ellipse_at_60%_40%,rgba(200,249,112,0.16),transparent_65%)]"
@@ -304,7 +324,7 @@ export function NexaPipDeveloperStudioSection() {
                       tabIndex={selected ? 0 : -1}
                       onClick={() => setActiveTabIdx(idx)}
                       onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                      className={`nx-mon-tab min-h-[38px] truncate rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-colors ${
+                      className={`nx-mon-tab nx-spring-btn min-h-[38px] truncate rounded-lg px-2 py-1.5 text-[11px] font-semibold transition-colors ${
                         selected
                           ? "bg-[#192115] text-[#C8F970]"
                           : "text-[#A7AEA7] hover:text-[#F4F6F4]"
@@ -327,7 +347,7 @@ export function NexaPipDeveloperStudioSection() {
                       alt={activeTab.alt}
                       width={520}
                       height={320}
-                      className="nx-sec04-monitor-feather nx-photo-swap nx-photo-hover mx-auto h-52 w-full object-contain sm:h-64"
+                      className="nx-sec04-monitor-feather nx-photo-swap nx-photo-hover nx-media-zoom mx-auto h-52 w-full object-contain sm:h-64"
                     />
                     <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#1D231B] pt-2.5">
                       <div>
@@ -343,14 +363,14 @@ export function NexaPipDeveloperStudioSection() {
 
                 {/* Kolom Kanan Stage: Kartu File Validated + .ex5 Object + Pedestal Maskot 3D */}
                 <div className="flex flex-col items-center justify-between gap-3 sm:col-span-4">
-                  <div className="nx-visual-float flex w-full items-center justify-center gap-2">
+                  <div className="nx-visual-float group flex w-full items-center justify-center gap-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src="/media/section05/v2-04-ex5-file-object.webp"
                       alt="Objek biner .ex5 terverifikasi"
                       width={110}
                       height={90}
-                      className="nx-sec04-card-art nx-photo-hover h-16 w-20 object-contain"
+                      className="nx-sec04-card-art nx-photo-hover nx-media-zoom h-16 w-20 object-contain"
                     />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -358,7 +378,7 @@ export function NexaPipDeveloperStudioSection() {
                       alt="Kartu status File Validated SHA-256 Verified"
                       width={160}
                       height={100}
-                      className="nx-sec04-card-art nx-photo-hover h-16 w-28 object-contain"
+                      className="nx-sec04-card-art nx-photo-hover nx-media-zoom h-16 w-28 object-contain"
                     />
                   </div>
 
@@ -376,7 +396,10 @@ export function NexaPipDeveloperStudioSection() {
 
         {/* Baris 2: Alur Kerja yang Sederhana (01 Compile -> 02 Validate -> 03 Publish) */}
         <div className="mt-10">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#2B3526] bg-[#10140F] px-3.5 py-1 font-mono text-[11px] font-semibold text-[#C8F970]">
+          <div
+            data-nx-reveal="text"
+            className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#2B3526] bg-[#10140F] px-3.5 py-1 font-mono text-[11px] font-semibold text-[#C8F970]"
+          >
             Alur Kerja yang Sederhana
           </div>
 
@@ -384,7 +407,11 @@ export function NexaPipDeveloperStudioSection() {
             <div className="nx-stagger-grid grid grid-cols-1 items-center gap-4 lg:grid-cols-11">
               {WORKFLOW_STEPS.map((item, idx) => (
                 <div key={item.step} className="contents">
-                  <div className="nx-stagger-item nx-spring-card group flex items-center gap-4 rounded-2xl border border-[#1E251B] bg-[#0E120C] p-3.5 hover:border-[#C8F970]/45 lg:col-span-3">
+                  <div
+                    data-nx-reveal="card"
+                    style={{ "--nx-delay": `${idx * 90}ms` } as React.CSSProperties}
+                    className="nx-stagger-item nx-spring-card nx-card-sheen group flex items-center gap-4 rounded-2xl border border-[#1E251B] bg-[#0E120C] p-3.5 hover:border-[#C8F970]/45 lg:col-span-3"
+                  >
                     <div className="nx-photo-frame relative h-20 w-24 shrink-0 overflow-hidden rounded-xl border border-[#252E21] bg-[#070907] p-1">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -392,7 +419,7 @@ export function NexaPipDeveloperStudioSection() {
                         alt={item.primaryAlt}
                         width={96}
                         height={80}
-                        className="nx-sec04-card-art nx-photo-hover h-full w-full object-contain"
+                        className="nx-sec04-card-art nx-photo-hover nx-media-zoom h-full w-full object-contain"
                       />
                       {item.badgeImg ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -502,10 +529,10 @@ export function NexaPipDeveloperStudioSection() {
             </form>
             <Link
               href="/admin"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#C8F970] px-5 py-2.5 text-sm font-bold text-[#090A09] hover:bg-[#D7FB94]"
+              className="nx-spring-btn nx-btn-shine group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#C8F970] px-5 py-2.5 text-sm font-bold text-[#090A09] hover:bg-[#D7FB94]"
             >
               Masuk ke Studio
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="nx-btn-arrow h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>

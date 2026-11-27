@@ -15,7 +15,8 @@ export function EaProductCard({ product }: EaProductCardProps) {
   const promo = getDiscountBreakdown(product.priceIdr, product.originalPriceIdr);
   return (
     <article
-      className={`nx-stagger-item nx-spring-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-[#101210] p-4 hover:-translate-y-1 hover:border-[#C8F970]/50 hover:bg-[#131713] hover:shadow-[0_14px_34px_rgba(0,0,0,0.48)] ${
+      data-nx-reveal="card"
+      className={`nx-stagger-item nx-spring-card nx-card-sheen group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-[#101210] p-4 hover:-translate-y-1 hover:border-[#C8F970]/50 hover:bg-[#131713] hover:shadow-[0_14px_34px_rgba(0,0,0,0.48)] ${
         promo ? "border-[#364026]" : "border-[#1F231F]"
       }`}
     >
@@ -35,7 +36,7 @@ export function EaProductCard({ product }: EaProductCardProps) {
       <div>
         {/* Baris Identitas */}
         <div className="flex items-start gap-3">
-          <div className="transition-transform duration-300 group-hover:scale-105">
+          <div className="nx-media-zoom transition-transform duration-300 group-hover:scale-105">
             <EaEmblem
               code={product.emblemCode}
               accent={product.emblemAccent}
@@ -157,7 +158,7 @@ export function EaProductCard({ product }: EaProductCardProps) {
           aria-hidden="true"
           className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#242923] bg-[#161916] text-[#C3C8C2] transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-[#C8F970]/60 group-hover:bg-[#C8F970] group-hover:text-[#090A09]"
         >
-          <ArrowUpRight className="h-4 w-4" />
+          <ArrowUpRight className="nx-btn-arrow-up h-4 w-4" />
         </span>
       </div>
     </article>

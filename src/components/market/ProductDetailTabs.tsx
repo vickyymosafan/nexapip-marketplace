@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -309,7 +309,7 @@ export function ProductDetailTabs({
                 tabIndex={selected ? 0 : -1}
                 onClick={() => selectTab(t.id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`nx-tab inline-flex min-h-[40px] w-full items-center justify-center px-2 py-2.5 text-xs font-medium whitespace-nowrap transition-colors sm:w-auto sm:justify-start sm:px-2.5 sm:py-3 md:text-[13px] xl:px-3.5 xl:text-sm ${
+                className={`nx-tab nx-spring-btn inline-flex min-h-[40px] w-full items-center justify-center px-2 py-2.5 text-xs font-medium whitespace-nowrap transition-colors sm:w-auto sm:justify-start sm:px-2.5 sm:py-3 md:text-[13px] xl:px-3.5 xl:text-sm ${
                   selected ? "text-[#C8F970]" : "text-[#8E958E] hover:text-[#F4F6F4]"
                 }`}
               >
@@ -423,18 +423,20 @@ export function ProductDetailTabs({
                 <button
                   type="button"
                   onClick={() => selectTab("reviews", true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#C8F970]/45 bg-[#141D0B] px-3.5 py-2 text-xs font-semibold text-[#C8F970] transition-colors hover:bg-[#C8F970] hover:text-[#090A09]"
+                  className="nx-spring-btn group inline-flex items-center gap-1.5 rounded-lg border border-[#C8F970]/45 bg-[#141D0B] px-3.5 py-2 text-xs font-semibold text-[#C8F970] transition-colors hover:bg-[#C8F970] hover:text-[#090A09]"
                 >
                   Baca {product.reviews.length} Ulasan &amp; Balasan
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowRight className="nx-btn-arrow h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {product.reviews.slice(0, 3).map((rev) => (
+                {product.reviews.slice(0, 3).map((rev, idx) => (
                   <div
                     key={rev.id}
-                    className="rounded-lg border border-[#1F231F] bg-[#0B0C0B] p-3.5"
+                    data-nx-reveal="card"
+                    style={{ "--nx-delay": `${idx * 60}ms` } as CSSProperties}
+                    className="nx-spring-card nx-card-sheen rounded-lg border border-[#1F231F] bg-[#0B0C0B] p-3.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-xs font-semibold text-[#F4F6F4]">
@@ -578,7 +580,7 @@ export function ProductDetailTabs({
             {isOwned && product.latestRelease?.presetContent && (
               <a
                 href={`/api/downloads/preset/${product.latestRelease.id}`}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#C8F970]/45 bg-[#141D0B] px-3.5 py-2 text-xs font-semibold text-[#C8F970] transition-colors hover:bg-[#C8F970] hover:text-[#090A09]"
+                className="nx-spring-btn inline-flex items-center gap-2 rounded-lg border border-[#C8F970]/45 bg-[#141D0B] px-3.5 py-2 text-xs font-semibold text-[#C8F970] transition-colors hover:bg-[#C8F970] hover:text-[#090A09]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Unduh Preset .SET
@@ -673,10 +675,12 @@ export function ProductDetailTabs({
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 pt-6 md:grid-cols-2">
-          {product.screenshots.map((shot) => (
+          {product.screenshots.map((shot, idx) => (
             <div
               key={shot.id}
-              className="overflow-hidden rounded-xl border border-[#1F231F] bg-[#101210]"
+              data-nx-reveal="card"
+              style={{ "--nx-delay": `${idx * 70}ms` } as CSSProperties}
+              className="nx-spring-card nx-card-sheen overflow-hidden rounded-xl border border-[#1F231F] bg-[#101210]"
             >
               <div className="nx-grid-bg relative border-b border-[#1F231F] bg-[#090A09] p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#8E958E]">
@@ -687,7 +691,7 @@ export function ProductDetailTabs({
                     type="button"
                     onClick={() => setSelectedShot(shot)}
                     aria-label={`Perbesar tampilan ${shot.title}`}
-                    className="inline-flex items-center gap-1 rounded border border-[#2D332C] bg-[#161916] px-2 py-1 text-[11px] text-[#C3C8C2] transition-colors hover:border-[#C8F970]/45 hover:text-[#C8F970]"
+                    className="nx-spring-btn inline-flex items-center gap-1 rounded border border-[#2D332C] bg-[#161916] px-2 py-1 text-[11px] text-[#C3C8C2] transition-colors hover:border-[#C8F970]/45 hover:text-[#C8F970]"
                   >
                     <Expand className="h-3 w-3" aria-hidden="true" />
                     Perbesar
@@ -739,7 +743,7 @@ export function ProductDetailTabs({
                     type="submit"
                     value="close"
                     aria-label="Tutup dialog pratinjau"
-                    className="rounded-md border border-[#2D332C] bg-[#161916] p-1.5 text-[#C3C8C2] transition-colors hover:border-[#C8F970]/45 hover:text-[#F4F6F4]"
+                    className="nx-spring-btn rounded-md border border-[#2D332C] bg-[#161916] p-1.5 text-[#C3C8C2] transition-colors hover:border-[#C8F970]/45 hover:text-[#F4F6F4]"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -888,12 +892,14 @@ export function ProductDetailTabs({
                 Belum ada ulasan pembeli. Jadilah yang pertama mengulas Expert Advisor ini.
               </p>
             ) : (
-              product.reviews.map((rev) => {
+              product.reviews.map((rev, idx) => {
                 const isReplying = replyOpenId === rev.id;
                 return (
                   <article
                     key={rev.id}
-                    className="nx-spring-card rounded-xl border border-[#1F231F] bg-[#101210] p-5 hover:border-[#2D332C]"
+                    data-nx-reveal="card"
+                    style={{ "--nx-delay": `${Math.min(idx, 5) * 60}ms` } as CSSProperties}
+                    className="nx-spring-card nx-card-sheen rounded-xl border border-[#1F231F] bg-[#101210] p-5 hover:border-[#2D332C]"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
@@ -992,7 +998,7 @@ export function ProductDetailTabs({
                                 [rev.id]: prev[rev.id] ?? rev.developerReply ?? "",
                               }));
                             }}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#2D332C] bg-[#161916] px-2.5 py-1 text-xs font-medium text-[#C3C8C2] transition-colors hover:border-[#C8F970]/45 hover:text-[#C8F970]"
+                            className="nx-spring-btn inline-flex items-center gap-1.5 rounded-lg border border-[#2D332C] bg-[#161916] px-2.5 py-1 text-xs font-medium text-[#C3C8C2] transition-colors hover:border-[#C8F970]/45 hover:text-[#C8F970]"
                           >
                             <CornerDownRight className="h-3 w-3" aria-hidden="true" />
                             {rev.developerReply ? "Ubah Balasan Developer" : "Balas sebagai Developer"}
@@ -1037,14 +1043,14 @@ export function ProductDetailTabs({
                               <button
                                 type="submit"
                                 disabled={replySavingId === rev.id}
-                                className="rounded-lg bg-[#C8F970] px-3 py-1.5 text-xs font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94] disabled:opacity-50"
+                                className="nx-spring-btn nx-btn-shine rounded-lg bg-[#C8F970] px-3 py-1.5 text-xs font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94] disabled:opacity-50"
                               >
                                 {replySavingId === rev.id ? "Menyimpan..." : "Simpan Balasan"}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setReplyOpenId(null)}
-                                className="rounded-lg border border-[#2D332C] bg-[#161916] px-3 py-1.5 text-xs text-[#C3C8C2] hover:text-[#F4F6F4]"
+                                className="nx-spring-btn rounded-lg border border-[#2D332C] bg-[#161916] px-3 py-1.5 text-xs text-[#C3C8C2] hover:text-[#F4F6F4]"
                               >
                                 Batal
                               </button>
@@ -1181,7 +1187,7 @@ export function ProductDetailTabs({
                 <button
                   type="submit"
                   disabled={submittingReview}
-                  className="rounded-lg bg-[#C8F970] px-4 py-2 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94] disabled:opacity-50"
+                  className="nx-spring-btn nx-btn-shine rounded-lg bg-[#C8F970] px-4 py-2 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94] disabled:opacity-50"
                 >
                   {submittingReview ? "Menerbitkan..." : "Terbitkan Ulasan"}
                 </button>

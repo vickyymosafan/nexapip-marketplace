@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { type CSSProperties, useMemo, useState } from "react";
 import { Filter, RotateCcw, Search, SlidersHorizontal, Tag } from "lucide-react";
 import type { CatalogProductSummary } from "@/application/catalog";
 import { getDiscountBreakdown } from "@/domain/pricing";
@@ -138,7 +138,7 @@ export function MarketCatalogClient({
               type="button"
               aria-pressed={promoOnly}
               onClick={() => setPromoOnly((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-bold transition-colors ${
+              className={`nx-spring-btn inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-bold transition-colors ${
                 promoOnly
                   ? "border-amber-300 bg-[#FCD34D] text-[#090A09]"
                   : "border-amber-400/45 bg-[#211A08] text-[#FCD34D] hover:border-amber-300"
@@ -169,7 +169,7 @@ export function MarketCatalogClient({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setCategory(cat.id)}
-                className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+                className={`nx-spring-btn inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                   active
                     ? "border-[#C8F970]/50 bg-[#141D0B] text-[#C8F970]"
                     : "border-[#1F231F] bg-[#101210] text-[#C3C8C2] hover:border-[#2D332C] hover:bg-[#161916] hover:text-[#F4F6F4]"
@@ -194,6 +194,8 @@ export function MarketCatalogClient({
       {/* Bilah Pencarian & Filter */}
       <search
         aria-label="Pencarian dan filter Expert Advisor MT5"
+        data-nx-reveal="up"
+        style={{ "--nx-delay": "90ms" } as CSSProperties}
         className="grid grid-cols-1 gap-3 rounded-xl border border-[#1F231F] bg-[#101210] p-4 md:grid-cols-12"
       >
         <div className="relative md:col-span-4">
@@ -292,7 +294,7 @@ export function MarketCatalogClient({
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center gap-1.5 rounded border border-[#2D332C] bg-[#161916] px-2.5 py-1 text-xs text-[#C3C8C2] transition-colors hover:border-[#C8F970]/45 hover:text-[#C8F970]"
+            className="nx-spring-btn inline-flex items-center gap-1.5 rounded border border-[#2D332C] bg-[#161916] px-2.5 py-1 text-xs text-[#C3C8C2] transition-colors hover:border-[#C8F970]/45 hover:text-[#C8F970]"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
             Reset Filter
@@ -312,7 +314,7 @@ export function MarketCatalogClient({
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#C8F970] px-4 py-2 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
+            className="nx-spring-btn nx-btn-shine mt-4 inline-flex items-center gap-2 rounded-lg bg-[#C8F970] px-4 py-2 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Tampilkan Semua EA MT5

@@ -104,7 +104,7 @@ export function NexaPipCuratedStandardsSection({
           focusable="false"
           viewBox="0 0 1440 700"
           preserveAspectRatio="xMidYMid slice"
-          className="h-full w-full"
+          className="nx-parallax-depth h-full w-full"
         >
           <defs>
             <linearGradient id={`${uid}-sky-arc`} x1="0%" y1="0%" x2="100%" y2="25%">
@@ -255,7 +255,10 @@ export function NexaPipCuratedStandardsSection({
         {/* Baris 1: Panggung Perisai 3D + Bingkai Portal Maskot + Tajuk Editorial & CTA */}
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-7">
           {/* Kolom Kiri (5 kol): Visual Perisai & Server Stage */}
-          <div className="nx-visual-stage nx-shield-stage-shell relative min-w-0 lg:col-span-5">
+          <div
+            data-nx-reveal="media"
+            className="nx-visual-stage nx-shield-stage-shell relative min-w-0 lg:col-span-5"
+          >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -inset-4 rounded-full bg-[radial-gradient(ellipse_68%_60%_at_50%_46%,rgba(200,249,112,0.22),transparent_72%)] blur-2xl"
@@ -270,11 +273,15 @@ export function NexaPipCuratedStandardsSection({
                   height={465}
                   loading="eager"
                   decoding="sync"
-                  className="nx-stage-shield-feather nx-photo-hover h-auto w-full object-contain"
+                  className="nx-stage-shield-feather nx-photo-hover nx-media-zoom h-auto w-full object-contain"
                 />
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#242D22] bg-[#0B0E0A]/86 px-3.5 py-2 font-mono text-[11px] shadow-[0_10px_28px_rgba(0,0,0,0.62)]">
+              <div
+                data-nx-reveal="up"
+                style={{ "--nx-delay": "140ms" } as React.CSSProperties}
+                className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#242D22] bg-[#0B0E0A]/86 px-3.5 py-2 font-mono text-[11px] shadow-[0_10px_28px_rgba(0,0,0,0.62)]"
+              >
                 <span className="inline-flex items-center gap-1.5 text-[#C8F970]">
                   <Fingerprint className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{shortShaPrefix}</span>
@@ -289,7 +296,11 @@ export function NexaPipCuratedStandardsSection({
 
           {/* Kolom Tengah (3 kol): Bingkai Portal Neon Maskot 3D Roaming NexaPip */}
           <div className="flex justify-center min-w-0 lg:col-span-3">
-            <div className="nx-portal-shell relative w-full max-w-[264px] rounded-2xl border border-[#C8F970]/70 bg-[radial-gradient(ellipse_at_50%_38%,rgba(200,249,112,0.16),rgba(10,13,10,0.72)_76%)] p-2.5 shadow-[0_0_34px_rgba(200,249,112,0.16),inset_0_1px_0_rgba(255,255,255,0.08)]">
+            <div
+              data-nx-reveal="card"
+              style={{ "--nx-delay": "100ms" } as React.CSSProperties}
+              className="nx-portal-shell nx-card-sheen relative w-full max-w-[264px] rounded-2xl border border-[#C8F970]/70 bg-[radial-gradient(ellipse_at_50%_38%,rgba(200,249,112,0.16),rgba(10,13,10,0.72)_76%)] p-2.5 shadow-[0_0_34px_rgba(200,249,112,0.16),inset_0_1px_0_rgba(255,255,255,0.08)]"
+            >
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-6 -top-px h-[2px] bg-gradient-to-r from-transparent via-[#C8F970] to-transparent"
@@ -303,13 +314,13 @@ export function NexaPipCuratedStandardsSection({
 
               <Link
                 href={`/market/${primarySlug}`}
-                className="nx-spring-btn mt-2 flex min-h-[40px] items-center justify-between gap-2 rounded-xl border border-[#2D362B] bg-[#0B0E0A]/92 px-3 py-1.5 text-xs font-bold text-[#F4F6F4] hover:border-[#C8F970]/75 hover:text-[#C8F970]"
+                className="nx-spring-btn group mt-2 flex min-h-[40px] items-center justify-between gap-2 rounded-xl border border-[#2D362B] bg-[#0B0E0A]/92 px-3 py-1.5 text-xs font-bold text-[#F4F6F4] hover:border-[#C8F970]/75 hover:text-[#C8F970]"
               >
                 <span className="truncate font-mono">
                   NexaPip {primaryEmblem}
                 </span>
                 <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#C8F970]/50 bg-[#141D0B] text-[#C8F970]">
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowRight className="nx-btn-arrow h-3.5 w-3.5" aria-hidden="true" />
                 </span>
               </Link>
             </div>
@@ -318,7 +329,8 @@ export function NexaPipCuratedStandardsSection({
           {/* Kolom Kanan (4 kol): Tajuk Editorial, Ringkasan NexaPip, CTA Pill & Trust Badge */}
           <div className="min-w-0 lg:col-span-4">
             <div
-              style={{ "--delay": "0ms" } as React.CSSProperties}
+              data-nx-reveal="text"
+              style={{ "--delay": "0ms", "--nx-delay": "0ms" } as React.CSSProperties}
               className="nx-sec-text flex items-center gap-3"
             >
               <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#C8F970]">
@@ -331,7 +343,8 @@ export function NexaPipCuratedStandardsSection({
             </div>
 
             <h2
-              style={{ "--delay": "90ms" } as React.CSSProperties}
+              data-nx-reveal="heading"
+              style={{ "--delay": "90ms", "--nx-delay": "80ms" } as React.CSSProperties}
               className="nx-sec-text mt-2 text-2xl font-bold tracking-tight text-[#F4F6F4] sm:text-3xl"
             >
               Integritas Biner .EX5 &amp;{" "}
@@ -339,7 +352,8 @@ export function NexaPipCuratedStandardsSection({
             </h2>
 
             <p
-              style={{ "--delay": "160ms" } as React.CSSProperties}
+              data-nx-reveal="text"
+              style={{ "--delay": "160ms", "--nx-delay": "150ms" } as React.CSSProperties}
               className="nx-sec-text mt-3 text-sm leading-relaxed text-[#C3C8C2]"
             >
               Setiap berkas di NexaPip melalui validasi signature{" "}
@@ -351,16 +365,17 @@ export function NexaPipCuratedStandardsSection({
             </p>
 
             <div
-              style={{ "--delay": "220ms" } as React.CSSProperties}
+              data-nx-reveal="btn"
+              style={{ "--delay": "220ms", "--nx-delay": "210ms" } as React.CSSProperties}
               className="nx-sec-text mt-6 flex flex-wrap items-center gap-4"
             >
               <Link
                 href="/market"
-                className="nx-spring-btn inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-[#C8F970]/80 bg-[#12190D] px-5 py-2 text-xs font-bold text-[#F4F6F4] shadow-[0_0_22px_rgba(200,249,112,0.14)] hover:bg-[#C8F970] hover:text-[#090A09]"
+                className="nx-spring-btn nx-btn-shine group inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-[#C8F970]/80 bg-[#12190D] px-5 py-2 text-xs font-bold text-[#F4F6F4] shadow-[0_0_22px_rgba(200,249,112,0.14)] hover:bg-[#C8F970] hover:text-[#090A09]"
               >
                 <span>Pelajari Lebih Lanjut</span>
                 <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#C8F970]/50 bg-[#090A09]/40">
-                  <ArrowRight className="h-3 w-3 text-[#C8F970]" aria-hidden="true" />
+                  <ArrowRight className="nx-btn-arrow h-3 w-3 text-[#C8F970]" aria-hidden="true" />
                 </span>
               </Link>
 
@@ -391,7 +406,9 @@ export function NexaPipCuratedStandardsSection({
             return (
               <article
                 key={item.id}
-                className={`nx-stagger-item nx-spring-card relative flex min-w-0 flex-col justify-between rounded-2xl border p-5 ${
+                data-nx-reveal="card"
+                style={{ "--nx-delay": `${idx * 75}ms` } as React.CSSProperties}
+                className={`nx-stagger-item nx-spring-card nx-card-sheen relative flex min-w-0 flex-col justify-between rounded-2xl border p-5 ${
                   isActive
                     ? "border-[#C8F970]/85 bg-[radial-gradient(ellipse_at_top,rgba(200,249,112,0.16),rgba(13,18,12,0.88)_68%)] shadow-[0_0_34px_rgba(200,249,112,0.18),inset_0_1px_0_rgba(255,255,255,0.08)]"
                     : "border-[#242A23] bg-[#0B0E0B]/82 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:border-[#394238] hover:bg-[#111511]/88"
@@ -434,13 +451,13 @@ export function NexaPipCuratedStandardsSection({
                   <Link
                     href={item.href}
                     aria-label={`Buka halaman ${item.title}`}
-                    className={`nx-spring-btn relative z-10 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                    className={`nx-spring-btn group relative z-10 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
                       isActive
                         ? "border-[#C8F970]/65 bg-[#1A2413] text-[#C8F970] hover:bg-[#C8F970] hover:text-[#090A09]"
                         : "border-[#2A3029] bg-[#161916] text-[#C3C8C2] hover:border-[#C8F970]/55 hover:text-[#C8F970]"
                     }`}
                   >
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowRight className="nx-btn-arrow h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </div>
 
