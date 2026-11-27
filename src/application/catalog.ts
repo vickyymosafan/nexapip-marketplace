@@ -15,6 +15,7 @@ export interface CatalogProductSummary {
   emblemCode: string;
   emblemAccent: string;
   priceIdr: number;
+  originalPriceIdr: number | null;
   minDepositIdr: number;
   mt5MinBuild: number;
   recommendedBrokerType: string;
@@ -89,6 +90,7 @@ export interface Section3IntegrityTarget {
   emblemCode: string;
   emblemAccent: string;
   priceIdr: number;
+  originalPriceIdr: number | null;
   mt5MinBuild: number;
   recommendedBrokerType: string;
   symbols: string[];
@@ -167,6 +169,7 @@ export async function listSection3IntegrityTargets(): Promise<Section3IntegrityT
       emblemCode: p.emblemCode,
       emblemAccent: p.emblemAccent,
       priceIdr: p.priceIdr,
+      originalPriceIdr: p.originalPriceIdr ?? null,
       mt5MinBuild: rel?.mt5MinBuild ?? p.mt5MinBuild,
       recommendedBrokerType: p.recommendedBrokerType,
       symbols: p.symbols,
@@ -254,6 +257,7 @@ export async function listCatalogProducts(
       emblemCode: p.emblemCode,
       emblemAccent: p.emblemAccent,
       priceIdr: p.priceIdr,
+      originalPriceIdr: p.originalPriceIdr ?? null,
       minDepositIdr: p.minDepositIdr,
       mt5MinBuild: p.mt5MinBuild,
       recommendedBrokerType: p.recommendedBrokerType,
@@ -380,6 +384,7 @@ export async function getProductDetailBySlug(
     emblemCode: p.emblemCode,
     emblemAccent: p.emblemAccent,
     priceIdr: p.priceIdr,
+    originalPriceIdr: p.originalPriceIdr ?? null,
     minDepositIdr: p.minDepositIdr,
     mt5MinBuild: p.mt5MinBuild,
     recommendedBrokerType: p.recommendedBrokerType,

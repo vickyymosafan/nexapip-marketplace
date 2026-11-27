@@ -16,7 +16,7 @@ import {
   hasUserPurchasedProduct,
 } from "@/application/catalog";
 import { getCurrentUser } from "@/infrastructure/auth/session";
-import { formatIdr } from "@/domain/pricing";
+import { computeDiscountPct, formatIdr } from "@/domain/pricing";
 import { CATEGORY_LABELS } from "@/shared/brand";
 import { EaEmblem } from "@/components/market/EaEmblem";
 import { ProductDetailTabs } from "@/components/market/ProductDetailTabs";
@@ -81,6 +81,7 @@ export default async function ProductDetailPage(props: {
   const isOwned = user
     ? user.role === "ADMIN" || (await hasUserPurchasedProduct(user.id, product.id))
     : false;
+  const discountPct = computeDiscountPct(product.priceIdr, product.originalPriceIdr);
 
   return (
     <div className="bg-[#090A09]">
@@ -250,6 +251,16 @@ export default async function ProductDetailPage(props: {
                 </div>
 
                 <div className="mt-4">
+                  {discountPct && product.originalPriceIdr && (
+                    <div className="mb-1 flex flex-wrap items-center gap-2 font-mono text-sm">
+                      <s className="tabular-nums text-[#8E958E]">
+                        {formatIdr(product.originalPriceIdr)}
+                      </s>
+                      <span className="rounded border border-[#C8F970]/45 bg-[#141D0B] px-2 py-0.5 text-xs font-bold text-[#C8F970]">
+                        Diskon {discountPct}%
+                      </span>
+                    </div>
+                  )}
                   <div className="font-mono text-3xl font-extrabold tracking-tight tabular-nums text-[#F4F6F4]">
                     {formatIdr(product.priceIdr)}
                   </div>

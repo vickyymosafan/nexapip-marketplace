@@ -31,6 +31,20 @@ export function formatIdrCompact(amountIdr: number): string {
 }
 
 /**
+ * Menghitung persentase diskon dari harga normal terhadap harga promo aktif.
+ */
+export function computeDiscountPct(
+  priceIdr: number,
+  originalPriceIdr?: number | null
+): number | null {
+  if (!originalPriceIdr || originalPriceIdr <= priceIdr || originalPriceIdr <= 0) {
+    return null;
+  }
+  const pct = Math.round(((originalPriceIdr - priceIdr) / originalPriceIdr) * 100);
+  return pct > 0 ? pct : null;
+}
+
+/**
  * Menghitung ringkasan harga sekali beli (lifetime) tanpa biaya platform tambahan.
  */
 export function calculateLifetimeOrderTotal(unitPriceIdr: number): OrderPricingBreakdown {

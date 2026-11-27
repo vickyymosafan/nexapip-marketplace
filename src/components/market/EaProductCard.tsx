@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Star } from "lucide-react";
 import type { CatalogProductSummary } from "@/application/catalog";
-import { formatIdr } from "@/domain/pricing";
+import { computeDiscountPct, formatIdr } from "@/domain/pricing";
 import { CATEGORY_LABELS } from "@/shared/brand";
 import { EaEmblem } from "./EaEmblem";
 import { EquitySparkline } from "./EquityCurveChart";
@@ -11,6 +11,7 @@ interface EaProductCardProps {
 }
 
 export function EaProductCard({ product }: EaProductCardProps) {
+  const discountPct = computeDiscountPct(product.priceIdr, product.originalPriceIdr);
   return (
     <article className="nx-stagger-item nx-spring-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#1F231F] bg-[#101210] p-4 hover:-translate-y-1 hover:border-[#C8F970]/50 hover:bg-[#131713] hover:shadow-[0_14px_34px_rgba(0,0,0,0.48)]">
       <div
@@ -135,6 +136,16 @@ export function EaProductCard({ product }: EaProductCardProps) {
           <span className="block font-mono text-[11px] uppercase tracking-wider text-[#8E958E]">
             Sekali Beli • Lifetime
           </span>
+          {discountPct && product.originalPriceIdr && (
+            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-xs">
+              <s className="tabular-nums text-[#8E958E]">
+                {formatIdr(product.originalPriceIdr)}
+              </s>
+              <span className="rounded border border-[#C8F970]/40 bg-[#141D0B] px-1.5 py-0.5 text-[11px] font-bold text-[#C8F970]">
+                -{discountPct}%
+              </span>
+            </div>
+          )}
           <span className="font-mono text-base font-extrabold tabular-nums text-[#F4F6F4]">
             {formatIdr(product.priceIdr)}
           </span>

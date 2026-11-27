@@ -70,6 +70,7 @@ export default async function CheckoutPage(props: {
             emblemCode: product.emblemCode,
             emblemAccent: product.emblemAccent,
             priceIdr: product.priceIdr,
+            originalPriceIdr: product.originalPriceIdr,
             checkoutUrl: product.checkoutUrl,
             latestVersion: product.latestVersion,
             latestReleaseId: product.latestRelease?.id ?? null,

@@ -64,6 +64,7 @@ model Product {
   emblemCode            String           @default("NP5")
   emblemAccent          String           @default("emerald")
   priceIdr              Int
+  originalPriceIdr      Int?
   minDepositIdr         Int              @default(5000000)
   mt5MinBuild           Int              @default(4260)
   recommendedBrokerType String           @default("Raw ECN / Spread Rendah")

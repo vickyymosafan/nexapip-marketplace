@@ -12,7 +12,7 @@ import {
   Infinity as InfinityIcon,
   Lock,
 } from "lucide-react";
-import { formatIdr } from "@/domain/pricing";
+import { computeDiscountPct, formatIdr } from "@/domain/pricing";
 import { EaEmblem } from "@/components/market/EaEmblem";
 import { BrandMark } from "@/components/layout/BrandMark";
 
@@ -25,6 +25,7 @@ interface CheckoutClientProps {
     emblemCode: string;
     emblemAccent: string;
     priceIdr: number;
+    originalPriceIdr: number | null;
     checkoutUrl: string | null;
     latestVersion: string;
     latestReleaseId: string | null;
@@ -237,8 +238,21 @@ export function CheckoutClient({
                 Koleksi Saya begitu pembayaran Mayar lunas diverifikasi.
               </p>
             </div>
-            <div className="shrink-0 font-mono text-lg font-extrabold tabular-nums text-[#C8F970]">
-              {formatIdr(product.priceIdr)}
+            <div className="shrink-0 text-right font-mono">
+              {computeDiscountPct(product.priceIdr, product.originalPriceIdr) &&
+                product.originalPriceIdr && (
+                  <div className="mb-0.5 flex items-center justify-end gap-1.5 text-xs">
+                    <s className="tabular-nums text-[#8E958E]">
+                      {formatIdr(product.originalPriceIdr)}
+                    </s>
+                    <span className="rounded border border-[#C8F970]/45 bg-[#141D0B] px-1.5 py-0.5 text-[11px] font-bold text-[#C8F970]">
+                      -{computeDiscountPct(product.priceIdr, product.originalPriceIdr)}%
+                    </span>
+                  </div>
+                )}
+              <div className="text-lg font-extrabold tabular-nums text-[#C8F970]">
+                {formatIdr(product.priceIdr)}
+              </div>
             </div>
           </div>
         </section>
@@ -330,8 +344,16 @@ export function CheckoutClient({
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1F231F] pt-3 text-base font-bold text-[#F4F6F4]">
               <dt>Total Pembayaran</dt>
-              <dd className="font-mono text-xl tabular-nums text-[#C8F970]">
-                {formatIdr(product.priceIdr)}
+              <dd className="text-right font-mono tabular-nums">
+                {product.originalPriceIdr &&
+                  computeDiscountPct(product.priceIdr, product.originalPriceIdr) && (
+                    <s className="mr-2 text-xs font-normal text-[#8E958E]">
+                      {formatIdr(product.originalPriceIdr)}
+                    </s>
+                  )}
+                <span className="text-xl text-[#C8F970]">
+                  {formatIdr(product.priceIdr)}
+                </span>
               </dd>
             </div>
           </dl>

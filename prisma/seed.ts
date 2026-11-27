@@ -17,6 +17,7 @@ interface RealProductSpec {
   emblemCode: string;
   emblemAccent: string;
   priceIdr: number;
+  originalPriceIdr: number | null;
   minDepositIdr: number;
   mt5MinBuild: number;
   recommendedBrokerType: string;
@@ -47,7 +48,8 @@ const REAL_PRODUCTS: RealProductSpec[] = [
     category: "GRID_HEDGING",
     emblemCode: "QGP6",
     emblemAccent: "emerald",
-    priceIdr: 2_500_000,
+    priceIdr: 890_000,
+    originalPriceIdr: 1_200_000,
     minDepositIdr: 5_000_000,
     mt5MinBuild: 4260,
     recommendedBrokerType: "Akun MT5 Hedging (Cent / Standard / Raw ECN) dengan dukungan CloseBy",
@@ -196,7 +198,8 @@ InpShowHUD=true
     category: "SCALPER",
     emblemCode: "SZ5",
     emblemAccent: "gold",
-    priceIdr: 1_500_000,
+    priceIdr: 800_000,
+    originalPriceIdr: 1_000_000,
     minDepositIdr: 2_000_000,
     mt5MinBuild: 4260,
     recommendedBrokerType: "Raw ECN / Spread Tipis (< 3.5 pips) dengan Eksekusi Pending Stop Cepat",
@@ -492,6 +495,7 @@ async function main() {
         emblemCode: spec.emblemCode,
         emblemAccent: spec.emblemAccent,
         priceIdr: spec.priceIdr,
+        originalPriceIdr: spec.originalPriceIdr,
         minDepositIdr: spec.minDepositIdr,
         mt5MinBuild: spec.mt5MinBuild,
         recommendedBrokerType: spec.recommendedBrokerType,
@@ -523,6 +527,7 @@ async function main() {
         emblemCode: spec.emblemCode,
         emblemAccent: spec.emblemAccent,
         priceIdr: spec.priceIdr,
+        originalPriceIdr: spec.originalPriceIdr,
         minDepositIdr: spec.minDepositIdr,
         mt5MinBuild: spec.mt5MinBuild,
         recommendedBrokerType: spec.recommendedBrokerType,

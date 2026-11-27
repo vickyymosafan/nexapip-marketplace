@@ -21,7 +21,7 @@ import type {
 import { SectionMascotDock } from "@/components/hero/SectionMascotDock";
 import { EaEmblem } from "@/components/market/EaEmblem";
 import { EquitySparkline } from "@/components/market/EquityCurveChart";
-import { formatIdr } from "@/domain/pricing";
+import { computeDiscountPct, formatIdr } from "@/domain/pricing";
 import { BRAND_CONFIG, CATEGORY_LABELS } from "@/shared/brand";
 
 interface NexaPipFeaturedCatalogSectionProps {
@@ -464,6 +464,10 @@ export function NexaPipFeaturedCatalogSection({
         >
           {flagshipProducts.map((product, idx) => {
             const art = resolveCardArtwork(product.slug, idx);
+            const discountPct = computeDiscountPct(
+              product.priceIdr,
+              product.originalPriceIdr
+            );
             return (
               <article
                 key={product.id}
@@ -597,6 +601,16 @@ export function NexaPipFeaturedCatalogSection({
                     <span className="block font-mono text-[11px] uppercase tracking-[0.08em] text-[#8E958E]">
                       Sekali Beli • Lifetime
                     </span>
+                    {discountPct && product.originalPriceIdr && (
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-xs">
+                        <s className="tabular-nums text-[#8E958E]">
+                          {formatIdr(product.originalPriceIdr)}
+                        </s>
+                        <span className="rounded border border-[#C8F970]/40 bg-[#141D0B] px-1.5 py-0.5 text-[11px] font-bold text-[#C8F970]">
+                          -{discountPct}%
+                        </span>
+                      </div>
+                    )}
                     <span className="whitespace-nowrap font-mono text-lg font-extrabold tabular-nums text-[#F4F6F4] sm:text-2xl">
                       {formatIdr(product.priceIdr)}
                     </span>
@@ -782,6 +796,20 @@ export function NexaPipFeaturedCatalogSection({
                 <span className="block font-mono text-[11px] uppercase text-[#8E958E]">
                   Harga Tunggal • Kepemilikan Selamanya
                 </span>
+                {computeDiscountPct(
+                  selectedProduct.priceIdr,
+                  selectedProduct.originalPriceIdr
+                ) &&
+                  selectedProduct.originalPriceIdr && (
+                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-xs">
+                      <s className="tabular-nums text-[#8E958E]">
+                        {formatIdr(selectedProduct.originalPriceIdr)}
+                      </s>
+                      <span className="rounded border border-[#C8F970]/40 bg-[#141D0B] px-1.5 py-0.5 text-[11px] font-bold text-[#C8F970]">
+                        -{computeDiscountPct(selectedProduct.priceIdr, selectedProduct.originalPriceIdr)}%
+                      </span>
+                    </div>
+                  )}
                 <span className="font-mono text-lg font-extrabold tabular-nums text-[#F4F6F4]">
                   {formatIdr(selectedProduct.priceIdr)}
                 </span>
