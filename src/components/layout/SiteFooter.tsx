@@ -707,7 +707,7 @@ export function SiteFooter() {
               </p>
 
               {/* Baris Utilitas: 5 Ikon Sosial Neon + Pemisah Vertikal + Lencana 100% Aman */}
-              <div className="mt-5 flex flex-wrap items-center gap-2">
+              <div className="mt-5 flex flex-wrap items-center gap-1.5">
                 {SOCIAL_LINKS.map((social) => (
                   <a
                     key={social.id}
@@ -723,7 +723,7 @@ export function SiteFooter() {
 
                 <span
                   aria-hidden="true"
-                  className="mx-1 hidden h-6 w-px bg-white/30 sm:block"
+                  className="mx-0.5 hidden h-6 w-px bg-white/30 xl:block"
                 />
 
                 <span className="nx-footer-safe-badge inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-[#F4F6F4]">

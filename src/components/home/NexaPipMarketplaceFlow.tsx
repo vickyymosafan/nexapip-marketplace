@@ -294,7 +294,7 @@ export function NexaPipMarketplaceFlow() {
                 key={node.title}
                 href={node.href}
                 data-nx-reveal="left"
-                style={{ "--nx-delay": `${idx * 70}ms` } as CSSProperties}
+                style={{ "--nx-delay": `${idx * 85}ms` } as CSSProperties}
                 onMouseEnter={() => selectLeftNode(idx)}
                 onFocus={() => selectLeftNode(idx)}
                 className={`nx-spring-card nx-card-sheen group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
@@ -360,7 +360,7 @@ export function NexaPipMarketplaceFlow() {
                 key={node.title}
                 href={node.href}
                 data-nx-reveal="right"
-                style={{ "--nx-delay": `${idx * 70}ms` } as CSSProperties}
+                style={{ "--nx-delay": `${idx * 85}ms` } as CSSProperties}
                 onMouseEnter={() => selectRightNode(idx)}
                 onFocus={() => selectRightNode(idx)}
                 className={`nx-spring-card nx-card-sheen group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${

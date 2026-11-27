@@ -40,6 +40,8 @@ describe("Sitewide Motion System", () => {
     assert.match(shellSrc, /dataset\.nxIn\s*=\s*"true"/);
     assert.match(shellSrc, /nx-page-stage/);
     assert.match(shellSrc, /nx-route-beam/);
+    assert.match(shellSrc, /nx-route-wash/);
+    assert.match(shellSrc, /delete\s+target\.dataset\.nxIn/);
     assert.match(shellSrc, /removeEventListener\("change"/);
     assert.match(shellSrc, /900/);
   });
@@ -83,11 +85,13 @@ describe("Sitewide Motion System", () => {
     assert.match(globalsCss, /dialog\[open\]/);
     assert.match(globalsCss, /dialog\[open\]::backdrop/);
 
-    // Page stage & route beam
+    // Page stage, route beam & atmospheric top wash
     assert.match(globalsCss, /\.nx-page-stage/);
     assert.match(globalsCss, /\.nx-route-beam/);
+    assert.match(globalsCss, /\.nx-route-wash/);
+    assert.match(globalsCss, /filter:\s*blur\(6px\)/);
 
-    // Scroll reveal variants gated by html[data-nx-motion="ready"]
+    // Scroll reveal variants gated by html[data-nx-motion="ready"] + contrast-safe keyframe bursts
     assert.match(globalsCss, /html\[data-nx-motion="ready"\]\s+\[data-nx-reveal\]/);
     for (const variant of [
       "heading",
@@ -105,7 +109,31 @@ describe("Sitewide Motion System", () => {
         ),
         `Missing scroll reveal variant: ${variant}`,
       );
+      assert.ok(
+        globalsCss.includes(
+          `html[data-nx-motion="ready"] [data-nx-reveal="${variant}"][data-nx-in="true"]`,
+        ),
+        `Missing cinematic entry burst for variant: ${variant}`,
+      );
     }
+
+    for (const keyframe of [
+      "@keyframes nx-enter-heading",
+      "@keyframes nx-enter-text",
+      "@keyframes nx-enter-up",
+      "@keyframes nx-enter-card",
+      "@keyframes nx-enter-media",
+      "@keyframes nx-enter-side",
+      "@keyframes nx-enter-btn",
+    ]) {
+      assert.ok(globalsCss.includes(keyframe), `Missing keyframe burst: ${keyframe}`);
+    }
+
+    assert.match(
+      globalsCss,
+      /\.nx-stagger-grid\s*>\s*\.nx-stagger-item:not\(\[data-nx-reveal\]\)/,
+      "Legacy .nx-stagger-item must not conflict with [data-nx-reveal] cards",
+    );
 
     // Scroll-driven parallax & kinetic micro-interactions
     for (const selector of [
@@ -134,18 +162,20 @@ describe("Sitewide Motion System", () => {
 
     assert.match(heroCss, /\.nx-hero-scroll-bridge/);
     assert.match(heroCss, /@keyframes\s+nx-hero-exit-glide/);
-    assert.match(heroCss, /animation-range:\s*exit 0% exit 70%;/);
+    assert.match(heroCss, /animation-range:\s*exit 0% exit 75%;/);
 
     assert.match(heroCss, /\.nx-scroll-cue\s+\.nx-scroll-cue-icon/);
     assert.match(heroCss, /@keyframes\s+nx-cue-float/);
     assert.match(heroCss, /translate3d\(0,\s*5px,\s*0\)/);
 
-    assert.match(heroCss, /translate3d\(0,\s*34px,\s*0\)\s*scale\(0\.978\)/);
-    assert.match(heroCss, /animation-range:\s*entry 0% entry 34%;/);
+    assert.match(heroCss, /translate3d\(0,\s*52px,\s*0\)\s*scale\(0\.958\)/);
+    assert.match(heroCss, /animation-range:\s*entry 0% entry 38%;/);
 
     assert.match(heroCss, /@keyframes\s+nx-seam-expand/);
-    assert.match(heroCss, /scaleX\(0\.14\)/);
-    assert.match(heroCss, /animation-range:\s*entry 0% entry 36%;/);
+    assert.match(heroCss, /scaleX\(0\.08\)/);
+    assert.match(heroCss, /animation-range:\s*entry 0% entry 40%;/);
+    assert.match(heroCss, /\.nx-section-seam::after/);
+    assert.match(heroCss, /@keyframes\s+nx-seam-aura-bloom/);
 
     // Reduced-motion reset covers new hero motion classes
     const reducedBlockMatch = heroCss.match(

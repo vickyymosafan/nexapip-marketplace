@@ -13,9 +13,10 @@ export function PageTransitionShell({ children }: { children: ReactNode }) {
     let observer: IntersectionObserver | null = null;
     let mutationObserver: MutationObserver | null = null;
     let raf1: number | null = null;
-    let raf2: number | null = null;
     let mutationRaf: number | null = null;
+    let scrollRaf: number | null = null;
     let failsafeTimer: number | null = null;
+    let scrollListenerBound = false;
     let cancelled = false;
 
     const revealAllStatic = () => {
@@ -26,22 +27,49 @@ export function PageTransitionShell({ children }: { children: ReactNode }) {
       });
     };
 
+    const syncScrollSafety = () => {
+      scrollRaf = null;
+      if (cancelled || reducedMq.matches) return;
+      const cutoff = window.innerHeight * 0.99;
+      const resetBelow = window.innerHeight * 1.06;
+      const nodes = document.querySelectorAll<HTMLElement>("[data-nx-reveal]");
+      nodes.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < cutoff) {
+          if (el.dataset.nxIn !== "true") {
+            el.dataset.nxIn = "true";
+          }
+        } else if (rect.top > resetBelow && el.dataset.nxIn === "true") {
+          delete el.dataset.nxIn;
+        }
+      });
+    };
+
+    const onPassiveScroll = () => {
+      if (cancelled || scrollRaf !== null) return;
+      scrollRaf = window.requestAnimationFrame(syncScrollSafety);
+    };
+
     const teardownObservers = () => {
       if (raf1 !== null) {
         window.cancelAnimationFrame(raf1);
         raf1 = null;
       }
-      if (raf2 !== null) {
-        window.cancelAnimationFrame(raf2);
-        raf2 = null;
-      }
       if (mutationRaf !== null) {
         window.cancelAnimationFrame(mutationRaf);
         mutationRaf = null;
       }
+      if (scrollRaf !== null) {
+        window.cancelAnimationFrame(scrollRaf);
+        scrollRaf = null;
+      }
       if (failsafeTimer !== null) {
         window.clearTimeout(failsafeTimer);
         failsafeTimer = null;
+      }
+      if (scrollListenerBound) {
+        window.removeEventListener("scroll", onPassiveScroll);
+        scrollListenerBound = false;
       }
       if (observer) {
         observer.disconnect();
@@ -69,53 +97,52 @@ export function PageTransitionShell({ children }: { children: ReactNode }) {
       observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
+            const target = entry.target as HTMLElement;
             if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
-              const target = entry.target as HTMLElement;
               target.dataset.nxIn = "true";
-              observer?.unobserve(target);
+            } else if (entry.boundingClientRect.top > window.innerHeight * 1.04) {
+              // Reset halus hanya jika elemen keluar penuh di bawah viewport agar replay saat gulir ulang Section 1 -> 2
+              delete target.dataset.nxIn;
             }
           }
         },
         {
-          threshold: 0.08,
-          rootMargin: "0px 0px -28px 0px",
+          threshold: 0.01,
+          rootMargin: "0px 0px 0px 0px",
         },
       );
 
       const scanRevealTargets = () => {
         if (cancelled || reducedMq.matches) return;
-        const viewportCutoff = window.innerHeight * 0.96;
+        const viewportCutoff = window.innerHeight * 0.98;
         const initialBatch: HTMLElement[] = [];
         const nodes = document.querySelectorAll<HTMLElement>("[data-nx-reveal]");
 
         nodes.forEach((el) => {
+          observer?.observe(el);
           if (el.dataset.nxIn === "true") return;
           const rect = el.getBoundingClientRect();
           if (rect.top < viewportCutoff) {
             initialBatch.push(el);
-          } else {
-            observer?.observe(el);
           }
         });
 
         if (initialBatch.length > 0) {
           if (raf1 !== null) window.cancelAnimationFrame(raf1);
-          if (raf2 !== null) window.cancelAnimationFrame(raf2);
           raf1 = window.requestAnimationFrame(() => {
             raf1 = null;
-            raf2 = window.requestAnimationFrame(() => {
-              raf2 = null;
-              if (cancelled) return;
-              initialBatch.forEach((el) => {
-                el.dataset.nxIn = "true";
-                observer?.unobserve(el);
-              });
+            if (cancelled) return;
+            initialBatch.forEach((el) => {
+              el.dataset.nxIn = "true";
             });
           });
         }
       };
 
       scanRevealTargets();
+
+      window.addEventListener("scroll", onPassiveScroll, { passive: true });
+      scrollListenerBound = true;
 
       const mainContent = document.getElementById("main-content");
       if (mainContent && typeof MutationObserver !== "undefined") {
@@ -143,7 +170,6 @@ export function PageTransitionShell({ children }: { children: ReactNode }) {
           const rect = el.getBoundingClientRect();
           if (rect.top < viewportCutoff) {
             el.dataset.nxIn = "true";
-            observer?.unobserve(el);
           }
         });
       }, 900);
@@ -178,7 +204,11 @@ export function PageTransitionShell({ children }: { children: ReactNode }) {
     <>
       <div
         aria-hidden="true"
-        className="nx-route-beam pointer-events-none fixed inset-x-0 top-16 z-50 h-[2px] origin-left bg-gradient-to-r from-[#C8F970]/40 via-[#E4FFB8] to-[#C8F970] shadow-[0_0_12px_rgba(200,249,112,0.75)]"
+        className="nx-route-beam pointer-events-none fixed inset-x-0 top-16 z-50 h-[3px] origin-left bg-gradient-to-r from-[#C8F970]/45 via-[#EEFFD1] to-[#C8F970] shadow-[0_0_18px_3px_rgba(200,249,112,0.85)]"
+      />
+      <div
+        aria-hidden="true"
+        className="nx-route-wash pointer-events-none fixed inset-x-0 top-16 z-40 h-36 origin-top bg-[radial-gradient(64%_100%_at_50%_0%,rgba(200,249,112,0.2),transparent_76%)]"
       />
       <div className="nx-page-stage">{children}</div>
     </>

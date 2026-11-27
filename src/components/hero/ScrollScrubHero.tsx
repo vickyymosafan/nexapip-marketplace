@@ -200,12 +200,12 @@ export function ScrollScrubHero({
 
           <div
             style={delayStyle(6950)}
-            className="nx-hero-fade-rise hidden shrink-0 self-end lg:block"
+            className="nx-hero-fade-rise hidden shrink-0 self-end sm:block"
           >
             <a
               href="#alur-belanja"
               aria-label="Gulir ke Alur Belanja Marketplace"
-              className="nx-scroll-cue nx-spring-btn inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#242C22] bg-[#0D100D]/90 px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C3C8C2] transition-colors hover:border-[#C8F970]/60 hover:text-[#C8F970]"
+              className="nx-scroll-cue nx-spring-btn inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#2C3629] bg-[#0D110D]/92 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#D0D6CF] shadow-[0_0_20px_rgba(200,249,112,0.12)] transition-colors hover:border-[#C8F970]/75 hover:text-[#C8F970]"
             >
               <span>Alur Belanja</span>
               <ChevronDown className="nx-scroll-cue-icon h-3.5 w-3.5 text-[#C8F970]" aria-hidden="true" />

@@ -355,52 +355,76 @@ dialog[open]::backdrop {
 @keyframes nx-vt-out {
   from {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
   }
   to {
     opacity: 0;
-    transform: translate3d(0, -10px, 0);
+    transform: translate3d(0, -24px, 0) scale(0.985);
+    filter: blur(4px);
   }
 }
 
 @keyframes nx-vt-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 32px, 0) scale(0.985);
+    filter: blur(6px);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
   }
 }
 
 @keyframes nx-page-enter {
   0% {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.985);
+    filter: blur(6px);
+  }
+  50% {
     opacity: 1;
-    transform: translate3d(0, 14px, 0) scale(0.996);
   }
   99.9% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
   }
   100% {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 }
 
 @keyframes nx-route-beam-sweep {
   0% {
     transform: scaleX(0);
-    opacity: 0.95;
+    opacity: 1;
   }
-  68% {
+  62% {
     transform: scaleX(1);
     opacity: 1;
   }
   100% {
     transform: scaleX(1);
     opacity: 0;
+  }
+}
+
+@keyframes nx-route-wash-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scaleY(0.75);
+  }
+  28% {
+    opacity: 0.48;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scaleY(1.1);
   }
 }
 
@@ -463,16 +487,16 @@ dialog[open]::backdrop {
   }
 
   ::view-transition-old(root) {
-    animation: nx-vt-out 240ms cubic-bezier(0.4, 0, 1, 1) both;
+    animation: nx-vt-out 260ms cubic-bezier(0.4, 0, 1, 1) both;
   }
 
   ::view-transition-new(root) {
-    animation: nx-vt-in 300ms var(--nx-ease-expo) both;
+    animation: nx-vt-in 380ms var(--nx-ease-expo) both;
   }
 
   /* Native <dialog> spatial scale/slide motion (hanya no-preference) */
   dialog {
-    transform: translate3d(0, 14px, 0) scale(0.96);
+    transform: translate3d(0, 18px, 0) scale(0.94);
   }
 
   dialog[open] {
@@ -481,81 +505,320 @@ dialog[open]::backdrop {
 
   @starting-style {
     dialog[open] {
-      transform: translate3d(0, 14px, 0) scale(0.96);
+      transform: translate3d(0, 18px, 0) scale(0.94);
     }
   }
 
-  /* App Router route transition shell */
+  /* App Router route transition shell — jelas terlihat di setiap perpindahan halaman */
   .nx-page-stage {
-    animation: nx-page-enter 420ms var(--nx-ease-expo) both;
+    animation: nx-page-enter 520ms var(--nx-ease-expo) both;
   }
 
   .nx-route-beam {
-    animation: nx-route-beam-sweep 640ms var(--nx-ease-expo) forwards;
+    animation: nx-route-beam-sweep 740ms var(--nx-ease-expo) forwards;
   }
 
-  /* Scroll reveal system (hanya aktif setelah html[data-nx-motion="ready"], tanpa opacity: 0) */
+  .nx-route-wash {
+    animation: nx-route-wash-in 640ms var(--nx-ease-expo) forwards;
+  }
+
+  /* Sistem scroll-reveal sinematik berbasis keyframe burst (opt-in no-preference + html[data-nx-motion="ready"]):
+     - Keadaan pra-masuk (:not([data-nx-in="true"])) menjaga opacity: 1 & tanpa blur agar kontras WCAG AA
+       (alpha-composited) di seluruh halaman selalu 100% penuh dan bebas ruang kosong sebelum scroll.
+     - Begitu masuk viewport ([data-nx-in="true"]), keyframe burst melepaskan transisi sinematik tegas
+       (opacity 0 -> 1 cepat di 35%, blur -> tajam, spring overshoot transform) dengan fill-mode backwards
+       agar efek hover kartu & tombol tetap responsif setelah animasi selesai. */
+  @keyframes nx-enter-heading {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 46px, 0) scale(0.94);
+      filter: blur(7px) brightness(1.2);
+    }
+    35% {
+      opacity: 1;
+    }
+    72% {
+      transform: translate3d(0, -3px, 0) scale(1.008);
+      filter: blur(0px) brightness(1.03);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: none;
+    }
+  }
+
+  @keyframes nx-enter-text {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 30px, 0);
+      filter: blur(5px);
+    }
+    36% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      filter: none;
+    }
+  }
+
+  @keyframes nx-enter-up {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 44px, 0) scale(0.95);
+      filter: blur(6px);
+    }
+    35% {
+      opacity: 1;
+    }
+    74% {
+      transform: translate3d(0, -2.5px, 0) scale(1.006);
+      filter: blur(0px);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: none;
+    }
+  }
+
+  @keyframes nx-enter-card {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 52px, 0) scale(0.91);
+      filter: blur(7px) brightness(0.84);
+    }
+    34% {
+      opacity: 1;
+    }
+    72% {
+      transform: translate3d(0, -4px, 0) scale(1.012);
+      filter: blur(0px) brightness(1.04);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: none;
+    }
+  }
+
+  @keyframes nx-enter-media {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 42px, 0) scale(0.88);
+      filter: blur(8px) saturate(0.76);
+    }
+    36% {
+      opacity: 1;
+    }
+    74% {
+      transform: translate3d(0, -3px, 0) scale(1.014);
+      filter: blur(0px) saturate(1.06);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: none;
+    }
+  }
+
+  @keyframes nx-enter-side {
+    0% {
+      opacity: 0;
+      transform: translate3d(var(--nx-enter-x, 0px), var(--nx-enter-y, 38px), 0)
+        scale(0.935);
+      filter: blur(6px);
+    }
+    35% {
+      opacity: 1;
+    }
+    74% {
+      transform: translate3d(0, -2px, 0) scale(1.008);
+      filter: blur(0px);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: none;
+    }
+  }
+
+  @keyframes nx-enter-btn {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 28px, 0) scale(0.9);
+      filter: blur(4px);
+    }
+    35% {
+      opacity: 1;
+    }
+    72% {
+      transform: translate3d(0, -2px, 0) scale(1.02);
+      filter: blur(0px);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: none;
+    }
+  }
+
   html[data-nx-motion="ready"] [data-nx-reveal] {
     transition:
-      transform var(--nx-dur, 660ms) var(--nx-spring-snap) var(--nx-delay, 0ms),
-      clip-path var(--nx-dur, 660ms) var(--nx-ease-expo) var(--nx-delay, 0ms),
-      filter 560ms ease var(--nx-delay, 0ms),
+      transform 460ms var(--nx-spring),
       border-color 220ms ease,
       background-color 220ms ease,
       box-shadow 300ms ease;
+    will-change: transform, opacity;
   }
 
   html[data-nx-motion="ready"] [data-nx-reveal="heading"]:not([data-nx-in="true"]) {
-    transform: translate3d(0, 22px, 0) scale(0.985);
-    filter: brightness(0.86);
+    opacity: 1;
+    transform: translate3d(0, 34px, 0) scale(0.96);
+    filter: none;
   }
 
   html[data-nx-motion="ready"] [data-nx-reveal="text"]:not([data-nx-in="true"]) {
-    transform: translate3d(0, 18px, 0);
+    opacity: 1;
+    transform: translate3d(0, 22px, 0);
+    filter: none;
   }
 
   html[data-nx-motion="ready"] [data-nx-reveal="up"]:not([data-nx-in="true"]),
   html[data-nx-motion="ready"] [data-nx-reveal=""]:not([data-nx-in="true"]) {
-    transform: translate3d(0, 28px, 0) scale(0.982);
+    opacity: 1;
+    transform: translate3d(0, 34px, 0) scale(0.965);
+    filter: none;
   }
 
   html[data-nx-motion="ready"] [data-nx-reveal="card"]:not([data-nx-in="true"]) {
-    transform: translate3d(0, 30px, 0) scale(0.965);
-    filter: brightness(0.84);
+    opacity: 1;
+    transform: translate3d(0, 40px, 0) scale(0.945);
+    filter: none;
   }
 
   html[data-nx-motion="ready"] [data-nx-reveal="media"]:not([data-nx-in="true"]) {
-    transform: translate3d(0, 22px, 0) scale(0.94);
-    filter: brightness(0.8) saturate(0.88);
+    opacity: 1;
+    transform: translate3d(0, 34px, 0) scale(0.91);
+    filter: none;
   }
 
   /* Pada seluler/tablet (< 1024px) gerak vertikal agar bebas overflow horizontal & out-of-bounds */
+  html[data-nx-motion="ready"] [data-nx-reveal="left"] {
+    --nx-enter-x: 0px;
+    --nx-enter-y: 36px;
+  }
+
+  html[data-nx-motion="ready"] [data-nx-reveal="right"] {
+    --nx-enter-x: 0px;
+    --nx-enter-y: 36px;
+  }
+
   html[data-nx-motion="ready"] [data-nx-reveal="left"]:not([data-nx-in="true"]) {
-    transform: translate3d(0, 20px, 0) scale(0.98);
+    opacity: 1;
+    transform: translate3d(0, 32px, 0) scale(0.955);
+    filter: none;
   }
 
   html[data-nx-motion="ready"] [data-nx-reveal="right"]:not([data-nx-in="true"]) {
-    transform: translate3d(0, 20px, 0) scale(0.98);
+    opacity: 1;
+    transform: translate3d(0, 32px, 0) scale(0.955);
+    filter: none;
   }
 
   @media (min-width: 1024px) {
+    html[data-nx-motion="ready"] [data-nx-reveal="left"] {
+      --nx-enter-x: -26px;
+      --nx-enter-y: 12px;
+    }
+
+    html[data-nx-motion="ready"] [data-nx-reveal="right"] {
+      --nx-enter-x: 26px;
+      --nx-enter-y: 12px;
+    }
+
     html[data-nx-motion="ready"] [data-nx-reveal="left"]:not([data-nx-in="true"]) {
-      transform: translate3d(-20px, 6px, 0) scale(0.975);
+      opacity: 1;
+      transform: translate3d(-24px, 10px, 0) scale(0.955);
+      filter: none;
     }
 
     html[data-nx-motion="ready"] [data-nx-reveal="right"]:not([data-nx-in="true"]) {
-      transform: translate3d(20px, 6px, 0) scale(0.975);
+      opacity: 1;
+      transform: translate3d(24px, 10px, 0) scale(0.955);
+      filter: none;
+    }
+  }
+
+  @media (min-width: 1360px) {
+    html[data-nx-motion="ready"] [data-nx-reveal="left"] {
+      --nx-enter-x: -46px;
+      --nx-enter-y: 14px;
+    }
+
+    html[data-nx-motion="ready"] [data-nx-reveal="right"] {
+      --nx-enter-x: 46px;
+      --nx-enter-y: 14px;
+    }
+
+    html[data-nx-motion="ready"] [data-nx-reveal="left"]:not([data-nx-in="true"]) {
+      transform: translate3d(-42px, 12px, 0) scale(0.95);
+    }
+
+    html[data-nx-motion="ready"] [data-nx-reveal="right"]:not([data-nx-in="true"]) {
+      transform: translate3d(42px, 12px, 0) scale(0.95);
     }
   }
 
   html[data-nx-motion="ready"] [data-nx-reveal="btn"]:not([data-nx-in="true"]) {
-    transform: translate3d(0, 16px, 0) scale(0.96);
+    opacity: 1;
+    transform: translate3d(0, 22px, 0) scale(0.93);
+    filter: none;
   }
 
   :where(html[data-nx-motion="ready"] [data-nx-reveal][data-nx-in="true"]) {
+    opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
-    clip-path: inset(0 0 0% 0);
     filter: none;
+  }
+
+  html[data-nx-motion="ready"] [data-nx-reveal="heading"][data-nx-in="true"] {
+    animation: nx-enter-heading var(--nx-dur, 760ms) var(--nx-spring-snap)
+      var(--nx-delay, 0ms) backwards;
+  }
+
+  html[data-nx-motion="ready"] [data-nx-reveal="text"][data-nx-in="true"] {
+    animation: nx-enter-text var(--nx-dur, 660ms) var(--nx-ease-expo)
+      var(--nx-delay, 0ms) backwards;
+  }
+
+  html[data-nx-motion="ready"] [data-nx-reveal="up"][data-nx-in="true"],
+  html[data-nx-motion="ready"] [data-nx-reveal=""][data-nx-in="true"] {
+    animation: nx-enter-up var(--nx-dur, 740ms) var(--nx-spring-snap)
+      var(--nx-delay, 0ms) backwards;
+  }
+
+  html[data-nx-motion="ready"] [data-nx-reveal="card"][data-nx-in="true"] {
+    animation: nx-enter-card var(--nx-dur, 800ms) var(--nx-spring-snap)
+      var(--nx-delay, 0ms) backwards;
+  }
+
+  html[data-nx-motion="ready"] [data-nx-reveal="media"][data-nx-in="true"] {
+    animation: nx-enter-media var(--nx-dur, 820ms) var(--nx-spring-snap)
+      var(--nx-delay, 0ms) backwards;
+  }
+
+  html[data-nx-motion="ready"] [data-nx-reveal="left"][data-nx-in="true"],
+  html[data-nx-motion="ready"] [data-nx-reveal="right"][data-nx-in="true"] {
+    animation: nx-enter-side var(--nx-dur, 780ms) var(--nx-spring-snap)
+      var(--nx-delay, 0ms) backwards;
+  }
+
+  html[data-nx-motion="ready"] [data-nx-reveal="btn"][data-nx-in="true"] {
+    animation: nx-enter-btn var(--nx-dur, 680ms) var(--nx-spring-snap)
+      var(--nx-delay, 0ms) backwards;
   }
 
   @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
@@ -594,7 +857,7 @@ dialog[open]::backdrop {
     }
   }
 
-  /* Kinetic micro-interactions */
+  /* Kinetic micro-interactions — tegas, responsif & mulus */
   .nx-btn-shine::after {
     content: "";
     position: absolute;
@@ -602,22 +865,26 @@ dialog[open]::backdrop {
     pointer-events: none;
     background: linear-gradient(
       110deg,
-      transparent 20%,
-      rgb(255 255 255 / 0.34) 50%,
-      transparent 80%
+      transparent 16%,
+      rgb(255 255 255 / 0.45) 50%,
+      transparent 84%
     );
-    transform: translate3d(-120%, 0, 0);
-    transition: transform 620ms var(--nx-ease-expo);
+    transform: translate3d(-125%, 0, 0);
+    transition: transform 580ms var(--nx-ease-expo);
   }
 
   .nx-btn-shine:hover::after,
   .nx-btn-shine:focus-visible::after {
-    transform: translate3d(120%, 0, 0);
+    transform: translate3d(125%, 0, 0);
+  }
+
+  .nx-btn-shine:hover {
+    box-shadow: 0 8px 28px rgb(200 249 112 / 0.3);
   }
 
   .nx-spring-btn:hover .nx-btn-arrow-up,
   .group:hover .nx-btn-arrow-up {
-    transform: translate3d(2.5px, -2.5px, 0);
+    transform: translate3d(3.5px, -3.5px, 0);
   }
 
   .nx-nav-link::after {
@@ -640,32 +907,36 @@ dialog[open]::backdrop {
   }
 
   .nx-media-zoom {
-    transition: transform 560ms var(--nx-spring-snap);
+    transition:
+      transform 560ms var(--nx-spring-snap),
+      filter 400ms ease;
   }
 
   .group:hover .nx-media-zoom,
   .nx-spring-card:hover .nx-media-zoom {
-    transform: scale(1.055);
+    transform: scale(1.07);
+    filter: brightness(1.04);
   }
 
   .nx-card-sheen::before {
     content: "";
     position: absolute;
     inset-block-start: 0;
-    inset-inline: 10%;
-    height: 1px;
+    inset-inline: 8%;
+    height: 2px;
     pointer-events: none;
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgb(200 249 112 / 0.78) 50%,
+      rgb(200 249 112 / 0.92) 50%,
       transparent 100%
     );
+    box-shadow: 0 0 14px rgb(200 249 112 / 0.55);
     opacity: 0;
-    transform: scaleX(0.35);
+    transform: scaleX(0.2);
     transition:
-      opacity 280ms ease,
-      transform 420ms var(--nx-ease-expo);
+      opacity 260ms ease,
+      transform 460ms var(--nx-ease-expo);
   }
 
   .nx-card-sheen:hover::before,
@@ -676,7 +947,7 @@ dialog[open]::backdrop {
 
   .nx-spring-card {
     transition:
-      transform 480ms var(--nx-spring),
+      transform 460ms var(--nx-spring),
       border-color 220ms ease,
       background-color 220ms ease,
       box-shadow 300ms ease;
@@ -684,13 +955,14 @@ dialog[open]::backdrop {
 
   .nx-spring-card:hover,
   html[data-nx-motion="ready"] .nx-spring-card[data-nx-in="true"]:hover {
-    transform: translate3d(0, -4px, 0);
+    transform: translate3d(0, -6px, 0);
     transition-delay: 0ms;
   }
 
   .nx-spring-btn {
     transition:
-      transform 380ms var(--nx-spring-snap),
+      transform 360ms var(--nx-spring-snap),
+      box-shadow 260ms ease,
       background-color 180ms ease,
       border-color 180ms ease,
       color 180ms ease;
@@ -698,13 +970,13 @@ dialog[open]::backdrop {
 
   .nx-spring-btn:hover,
   html[data-nx-motion="ready"] .nx-spring-btn[data-nx-in="true"]:hover {
-    transform: translate3d(0, -2px, 0);
+    transform: translate3d(0, -3px, 0);
     transition-delay: 0ms;
   }
 
   .nx-spring-btn:active,
   html[data-nx-motion="ready"] .nx-spring-btn[data-nx-in="true"]:active {
-    transform: scale(0.965);
+    transform: scale(0.955);
     transition-delay: 0ms;
   }
 
@@ -790,26 +1062,26 @@ dialog[open]::backdrop {
     .nx-eq-grid > .nx-eq-bar:nth-child(9) { animation-delay: 0.9s; }
   }
 
-  .nx-stagger-grid > .nx-stagger-item {
+  .nx-stagger-grid > .nx-stagger-item:not([data-nx-reveal]) {
     --stagger-step: 0.07s;
     animation: nx-card-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   @supports (animation-delay: calc(sibling-index() * 0.1s)) {
-    .nx-stagger-grid > .nx-stagger-item {
+    .nx-stagger-grid > .nx-stagger-item:not([data-nx-reveal]) {
       animation-delay: calc(sibling-index() * var(--stagger-step));
     }
   }
 
   @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
-    .nx-stagger-grid > .nx-stagger-item:nth-child(1) { animation-delay: 0.05s; }
-    .nx-stagger-grid > .nx-stagger-item:nth-child(2) { animation-delay: 0.10s; }
-    .nx-stagger-grid > .nx-stagger-item:nth-child(3) { animation-delay: 0.15s; }
-    .nx-stagger-grid > .nx-stagger-item:nth-child(4) { animation-delay: 0.20s; }
-    .nx-stagger-grid > .nx-stagger-item:nth-child(5) { animation-delay: 0.25s; }
-    .nx-stagger-grid > .nx-stagger-item:nth-child(6) { animation-delay: 0.30s; }
-    .nx-stagger-grid > .nx-stagger-item:nth-child(7) { animation-delay: 0.35s; }
-    .nx-stagger-grid > .nx-stagger-item:nth-child(8) { animation-delay: 0.40s; }
+    .nx-stagger-grid > .nx-stagger-item:not([data-nx-reveal]):nth-child(1) { animation-delay: 0.05s; }
+    .nx-stagger-grid > .nx-stagger-item:not([data-nx-reveal]):nth-child(2) { animation-delay: 0.10s; }
+    .nx-stagger-grid > .nx-stagger-item:not([data-nx-reveal]):nth-child(3) { animation-delay: 0.15s; }
+    .nx-stagger-grid > .nx-stagger-item:not([data-nx-reveal]):nth-child(4) { animation-delay: 0.20s; }
+    .nx-stagger-grid > .nx-stagger-item:not([data-nx-reveal]):nth-child(5) { animation-delay: 0.25s; }
+    .nx-stagger-grid > .nx-stagger-item:not([data-nx-reveal]):nth-child(6) { animation-delay: 0.30s; }
+    .nx-stagger-grid > .nx-stagger-item:not([data-nx-reveal]):nth-child(7) { animation-delay: 0.35s; }
+    .nx-stagger-grid > .nx-stagger-item:not([data-nx-reveal]):nth-child(8) { animation-delay: 0.40s; }
   }
 }
 
@@ -839,6 +1111,7 @@ dialog[open]::backdrop {
   }
 
   .nx-route-beam,
+  .nx-route-wash,
   .nx-btn-shine::after {
     display: none !important;
     animation: none !important;
@@ -874,6 +1147,7 @@ dialog[open]::backdrop {
 
 @media (forced-colors: active) {
   .nx-route-beam,
+  .nx-route-wash,
   .nx-btn-shine::after {
     display: none;
   }

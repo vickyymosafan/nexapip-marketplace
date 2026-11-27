@@ -44,7 +44,7 @@ export default async function HomePage() {
         id="alur-belanja"
         data-mascot-section="flow"
         data-section-visible="false"
-        className="nx-section-seam border-b border-[#1F231F] bg-[#0B0C0B]"
+        className="nx-section-seam overflow-x-clip border-b border-[#1F231F] bg-[#0B0C0B]"
       >
         <div className="nx-scroll-section-body mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
@@ -58,14 +58,14 @@ export default async function HomePage() {
               </p>
               <h2
                 data-nx-reveal="heading"
-                style={staggerDelay(90, 80)}
+                style={staggerDelay(90, 100)}
                 className="nx-sec-text mt-1.5 text-2xl font-bold tracking-tight text-[#F4F6F4] sm:text-3xl"
               >
                 Pilih Strategi, Bayar Sekali, Unduh Permanen
               </h2>
               <p
                 data-nx-reveal="text"
-                style={staggerDelay(180, 150)}
+                style={staggerDelay(180, 190)}
                 className="nx-sec-text mt-2 text-sm text-[#8E958E]"
               >
                 Telusuri bagaimana setiap Expert Advisor{" "}
@@ -75,7 +75,7 @@ export default async function HomePage() {
             </div>
             <div
               data-nx-reveal="media"
-              style={{ "--nx-delay": "120ms" } as CSSProperties}
+              style={{ "--nx-delay": "140ms" } as CSSProperties}
               className="self-end md:self-auto"
             >
               <SectionMascotDock
