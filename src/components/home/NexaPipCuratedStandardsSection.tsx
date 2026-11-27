@@ -37,9 +37,9 @@ const CURATION_PILLARS = [
   {
     id: "payment",
     icon: CreditCard,
-    title: "Pembayaran Lokal Instan",
-    desc: "Dukung QRIS, E-Wallet, dan Virtual Account bank Indonesia via Midtrans dengan konfirmasi otomatis seketika.",
-    href: "/checkout?slug=scalpzone-ea-v5",
+    title: "Pembayaran Mayar Resmi",
+    desc: "Dukung QRIS, E-Wallet, dan Virtual Account bank Indonesia langsung melalui katalog Mayar NexaPip yang aman.",
+    href: "/market/scalpzone-ea-v5",
   },
   {
     id: "native",

@@ -20,6 +20,7 @@ interface RealProductSpec {
   minDepositIdr: number;
   mt5MinBuild: number;
   recommendedBrokerType: string;
+  checkoutUrl: string;
   symbols: string[];
   timeframes: string[];
   features: string[];
@@ -50,6 +51,7 @@ const REAL_PRODUCTS: RealProductSpec[] = [
     minDepositIdr: 5_000_000,
     mt5MinBuild: 4260,
     recommendedBrokerType: "Akun MT5 Hedging (Cent / Standard / Raw ECN) dengan dukungan CloseBy",
+    checkoutUrl: "https://nexapip.myr.id/catalog/quantgridpro",
     symbols: ["XAUUSD", "EURUSD", "GBPUSD", "BTCUSD", "US30"],
     timeframes: ["M1", "M5", "M15"],
     features: [
@@ -198,6 +200,7 @@ InpShowHUD=true
     minDepositIdr: 2_000_000,
     mt5MinBuild: 4260,
     recommendedBrokerType: "Raw ECN / Spread Tipis (< 3.5 pips) dengan Eksekusi Pending Stop Cepat",
+    checkoutUrl: "https://nexapip.myr.id/catalog/scalpzone-ea-v510",
     symbols: ["XAUUSD", "EURUSD", "GBPUSD"],
     timeframes: ["M15", "H1"],
     features: [
@@ -492,6 +495,7 @@ async function main() {
         minDepositIdr: spec.minDepositIdr,
         mt5MinBuild: spec.mt5MinBuild,
         recommendedBrokerType: spec.recommendedBrokerType,
+        checkoutUrl: spec.checkoutUrl,
         symbols: spec.symbols,
         timeframes: spec.timeframes,
         features: spec.features,
@@ -522,6 +526,7 @@ async function main() {
         minDepositIdr: spec.minDepositIdr,
         mt5MinBuild: spec.mt5MinBuild,
         recommendedBrokerType: spec.recommendedBrokerType,
+        checkoutUrl: spec.checkoutUrl,
         symbols: spec.symbols,
         timeframes: spec.timeframes,
         features: spec.features,

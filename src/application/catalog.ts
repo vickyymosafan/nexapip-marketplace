@@ -18,6 +18,7 @@ export interface CatalogProductSummary {
   minDepositIdr: number;
   mt5MinBuild: number;
   recommendedBrokerType: string;
+  checkoutUrl: string | null;
   symbols: string[];
   timeframes: string[];
   isFeatured: boolean;
@@ -256,6 +257,7 @@ export async function listCatalogProducts(
       minDepositIdr: p.minDepositIdr,
       mt5MinBuild: p.mt5MinBuild,
       recommendedBrokerType: p.recommendedBrokerType,
+      checkoutUrl: p.checkoutUrl ?? null,
       symbols: p.symbols,
       timeframes: p.timeframes,
       isFeatured: p.isFeatured,
@@ -381,6 +383,7 @@ export async function getProductDetailBySlug(
     minDepositIdr: p.minDepositIdr,
     mt5MinBuild: p.mt5MinBuild,
     recommendedBrokerType: p.recommendedBrokerType,
+    checkoutUrl: p.checkoutUrl ?? null,
     symbols: p.symbols,
     timeframes: p.timeframes,
     features: p.features,

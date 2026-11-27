@@ -1,5 +1,6 @@
 import prisma from "@/infrastructure/db/prisma";
 import type { Prisma } from "@/generated/prisma/client";
+import { normalizeCheckoutUrl } from "@/domain/checkoutUrl";
 import { inspectEx5Binary } from "@/domain/ex5";
 import { saveEx5Binary } from "@/infrastructure/storage/ex5Storage";
 import type { EquityPoint, OrderStatus, StrategyCategory } from "@/domain/types";
@@ -160,6 +161,7 @@ export interface CreateOwnedProductInput {
   minDepositIdr: number;
   mt5MinBuild: number;
   recommendedBrokerType: string;
+  checkoutUrl?: string;
   symbols: string[];
   timeframes: string[];
   version: string;
@@ -264,6 +266,7 @@ InpMagicNumber=550108
       minDepositIdr: input.minDepositIdr,
       mt5MinBuild: input.mt5MinBuild,
       recommendedBrokerType: input.recommendedBrokerType,
+      checkoutUrl: normalizeCheckoutUrl(input.checkoutUrl),
       symbols: input.symbols,
       timeframes: input.timeframes,
       features: [
@@ -361,4 +364,22 @@ export async function publishNewEx5Release(input: {
   });
 
   return { release, inspection };
+}
+
+export async function updateOrderStatusByAdmin(
+  orderId: string,
+  status: OrderStatus
+) {
+  const existing = await prisma.order.findUnique({ where: { id: orderId } });
+  if (!existing) {
+    throw new Error("ORDER_NOT_FOUND");
+  }
+
+  return prisma.order.update({
+    where: { id: orderId },
+    data: {
+      status,
+      paidAt: status === "PAID" ? existing.paidAt ?? new Date() : null,
+    },
+  });
 }

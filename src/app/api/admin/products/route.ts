@@ -46,6 +46,9 @@ export async function POST(request: Request) {
     recommendedBrokerType: String(
       formData.get("recommendedBrokerType") || "Raw ECN / Spread Rendah"
     ),
+    checkoutUrl: formData.get("checkoutUrl")
+      ? String(formData.get("checkoutUrl"))
+      : undefined,
     symbols: String(formData.get("symbols") || "XAUUSD"),
     timeframes: String(formData.get("timeframes") || "M15, H1"),
     version: String(formData.get("version") || "1.0.0"),
@@ -93,6 +96,7 @@ export async function POST(request: Request) {
       minDepositIdr: parsed.data.minDepositIdr,
       mt5MinBuild: parsed.data.mt5MinBuild,
       recommendedBrokerType: parsed.data.recommendedBrokerType,
+      checkoutUrl: parsed.data.checkoutUrl,
       symbols: parsed.data.symbols
         .split(",")
         .map((s) => s.trim().toUpperCase())

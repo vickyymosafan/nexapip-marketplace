@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   CheckCircle2,
+  Clock3,
   CreditCard,
   Download,
+  ExternalLink,
   FolderDown,
   Infinity as InfinityIcon,
   Lock,
@@ -23,6 +25,7 @@ interface CheckoutClientProps {
     emblemCode: string;
     emblemAccent: string;
     priceIdr: number;
+    checkoutUrl: string | null;
     latestVersion: string;
     latestReleaseId: string | null;
     hasPreset: boolean;
@@ -36,19 +39,19 @@ export function CheckoutClient({
   userEmail,
   alreadyOwned,
 }: CheckoutClientProps) {
-  const [paymentProvider, setPaymentProvider] = useState<
-    "midtrans" | "sandbox" | "stripe"
-  >("midtrans");
+  const [paymentProvider] = useState<"mayar" | "midtrans" | "stripe">("mayar");
   const [paymentMethod, setPaymentMethod] = useState<
-    "ewallet" | "virtual_account" | "card" | "crypto_usdt"
-  >("ewallet");
+    "mayar_checkout" | "ewallet" | "virtual_account" | "card"
+  >("mayar_checkout");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [completed, setCompleted] = useState<{
+  const [pendingOrder, setPendingOrder] = useState<{
     orderNumber: string;
     paymentReference: string;
     amountIdr: number;
+    status: "PENDING" | "PAID";
+    checkoutUrl: string | null;
     latestReleaseId: string | null;
     latestVersion: string;
     hasPreset: boolean;
@@ -71,49 +74,66 @@ export function CheckoutClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Checkout tidak dapat diselesaikan.");
+        setError(data.error || "Pesanan tidak dapat dicatat.");
         return;
       }
-      setCompleted(data);
+      setPendingOrder(data);
+      const targetUrl = data.checkoutUrl || product.checkoutUrl;
+      if (data.status !== "PAID" && targetUrl) {
+        window.open(targetUrl, "_blank", "noopener,noreferrer");
+      }
     } catch {
-      setError("Terjadi gangguan jaringan saat memproses pembayaran.");
+      setError("Terjadi gangguan jaringan saat menyiapkan halaman pembayaran Mayar.");
     } finally {
       setLoading(false);
     }
   }
 
-  if (alreadyOwned && !completed) {
+  if (alreadyOwned || pendingOrder?.status === "PAID") {
+    const releaseId = pendingOrder?.latestReleaseId ?? product.latestReleaseId;
+    const version = pendingOrder?.latestVersion ?? product.latestVersion;
+    const presetReady = pendingOrder ? pendingOrder.hasPreset : product.hasPreset;
+
     return (
       <div className="mx-auto max-w-2xl rounded-2xl border border-[#C8F970]/45 bg-[#101210] p-6 sm:p-8">
         <div className="flex items-start gap-3 text-[#C8F970]">
           <CheckCircle2 className="mt-0.5 h-7 w-7 shrink-0" aria-hidden="true" />
           <div>
             <p className="font-mono text-xs uppercase tracking-wider">
-              Kepemilikan Permanen Aktif
+              Kepemilikan Terverifikasi • Lunas
             </p>
             <h1 className="text-xl font-bold text-[#F4F6F4]">
-              {product.name} Sudah Ada di Koleksi Saya
+              {product.name} Sudah Aktif di Koleksi Saya
             </h1>
           </div>
         </div>
         <p className="mt-3 text-sm text-[#C3C8C2]">
-          Anda sudah membeli Expert Advisor ini sebelumnya dengan skema Lifetime. Tidak
-          perlu membayar ulang—unduh berkas <code className="font-mono text-[#C8F970]">.ex5</code>{" "}
-          terbaru kapan saja.
+          Pembayaran Anda sudah terkonfirmasi lunas. Unduh berkas biner{" "}
+          <code className="font-mono text-[#C8F970]">.ex5</code> serta preset{" "}
+          <code className="font-mono text-[#C8F970]">.set</code> kapan saja.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          {product.latestReleaseId && (
+          {releaseId && (
             <a
-              href={`/api/downloads/${product.latestReleaseId}`}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#C8F970] px-5 py-2.5 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
+              href={`/api/downloads/${releaseId}`}
+              className="nx-spring-btn inline-flex items-center gap-2 rounded-xl bg-[#C8F970] px-5 py-2.5 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              Unduh .ex5 (v{product.latestVersion})
+              Unduh .ex5 (v{version})
+            </a>
+          )}
+          {releaseId && presetReady && (
+            <a
+              href={`/api/downloads/preset/${releaseId}`}
+              className="nx-spring-btn inline-flex items-center gap-2 rounded-xl border border-[#C8F970]/40 bg-[#141D0B] px-4 py-2.5 text-sm font-semibold text-[#C8F970] transition-colors hover:bg-[#1D2A10]"
+            >
+              <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Unduh Preset .SET
             </a>
           )}
           <Link
             href="/library"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#2D332C] bg-[#161916] px-5 py-2.5 text-sm font-semibold text-[#F4F6F4] transition-colors hover:border-[#C8F970]/45"
+            className="nx-spring-btn inline-flex items-center gap-2 rounded-xl border border-[#2D332C] bg-[#161916] px-5 py-2.5 text-sm font-semibold text-[#F4F6F4] transition-colors hover:border-[#C8F970]/45"
           >
             <FolderDown className="h-4 w-4 text-[#C8F970]" aria-hidden="true" />
             Buka Koleksi Saya
@@ -123,69 +143,67 @@ export function CheckoutClient({
     );
   }
 
-  if (completed) {
+  if (pendingOrder && pendingOrder.status === "PENDING") {
+    const mayarUrl = pendingOrder.checkoutUrl || product.checkoutUrl;
     return (
-      <div className="mx-auto max-w-2xl rounded-2xl border border-[#C8F970]/45 bg-[#101210] p-6 shadow-2xl sm:p-8">
-        <div className="flex items-start gap-3 text-[#C8F970]">
-          <CheckCircle2 className="mt-0.5 h-7 w-7 shrink-0" aria-hidden="true" />
+      <div className="mx-auto max-w-2xl rounded-2xl border border-amber-400/45 bg-[#101210] p-6 shadow-2xl sm:p-8">
+        <div className="flex items-start gap-3 text-amber-300">
+          <Clock3 className="mt-0.5 h-7 w-7 shrink-0" aria-hidden="true" />
           <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-[#C8F970]">
-              Pembayaran Lunas • {completed.orderNumber}
+            <p className="font-mono text-xs uppercase tracking-wider text-amber-300">
+              Menunggu Pembayaran • {pendingOrder.orderNumber}
             </p>
             <h1 className="text-xl font-bold text-[#F4F6F4]">
-              {product.name} Kini Milik Anda Selamanya
+              Selesaikan Pembayaran {product.name} di Mayar
             </h1>
           </div>
         </div>
 
-        <p className="mt-3 text-sm text-[#C3C8C2]">{completed.message}</p>
+        <p className="mt-3 text-sm leading-relaxed text-[#C3C8C2]">
+          {pendingOrder.message}
+        </p>
 
         <div className="mt-6 rounded-xl border border-[#1F231F] bg-[#0B0C0B] p-4 font-mono text-xs">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div>
               <span className="block text-[11px] text-[#8E958E]">Nomor Pesanan</span>
-              <span className="font-semibold text-[#F4F6F4]">{completed.orderNumber}</span>
-            </div>
-            <div>
-              <span className="block text-[11px] text-[#8E958E]">Total Dibayar</span>
-              <span className="font-semibold text-[#C8F970]">
-                {formatIdr(completed.amountIdr)}
+              <span className="font-semibold text-[#F4F6F4]">
+                {pendingOrder.orderNumber}
               </span>
             </div>
             <div>
-              <span className="block text-[11px] text-[#8E958E]">Referensi</span>
-              <span className="break-all text-[#C3C8C2]">
-                {completed.paymentReference}
+              <span className="block text-[11px] text-[#8E958E]">Total Tagihan</span>
+              <span className="font-semibold text-[#C8F970]">
+                {formatIdr(pendingOrder.amountIdr)}
+              </span>
+            </div>
+            <div>
+              <span className="block text-[11px] text-[#8E958E]">Status Akses .EX5</span>
+              <span className="font-semibold text-amber-300">
+                Terkunci hingga Lunas
               </span>
             </div>
           </div>
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          {completed.latestReleaseId && (
+          {mayarUrl && (
             <a
-              href={`/api/downloads/${completed.latestReleaseId}`}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#C8F970] px-5 py-2.5 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
+              href={mayarUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="nx-spring-btn inline-flex items-center gap-2 rounded-xl bg-[#C8F970] px-5 py-2.5 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
             >
-              <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-              Unduh .ex5 (v{completed.latestVersion})
-            </a>
-          )}
-          {completed.latestReleaseId && completed.hasPreset && (
-            <a
-              href={`/api/downloads/preset/${completed.latestReleaseId}`}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#C8F970]/40 bg-[#141D0B] px-4 py-2.5 text-sm font-semibold text-[#C8F970] transition-colors hover:bg-[#1D2A10]"
-            >
-              <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-              Unduh Preset .SET
+              <span>Lanjutkan Bayar via Mayar</span>
+              <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
             </a>
           )}
           <Link
             href="/library"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#2D332C] bg-[#161916] px-5 py-2.5 text-sm font-semibold text-[#F4F6F4] transition-colors hover:border-[#C8F970]/45"
+            className="nx-spring-btn inline-flex items-center gap-2 rounded-xl border border-[#2D332C] bg-[#161916] px-5 py-2.5 text-sm font-semibold text-[#F4F6F4] transition-colors hover:border-[#C8F970]/45"
           >
             <FolderDown className="h-4 w-4 shrink-0 text-[#C8F970]" aria-hidden="true" />
-            Buka Koleksi Saya
+            Cek Status di Koleksi Saya
           </Link>
         </div>
       </div>
@@ -194,9 +212,8 @@ export function CheckoutClient({
 
   return (
     <form onSubmit={handleCheckout} className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      {/* Kiri: Detail Kepemilikan & Metode Pembayaran */}
+      {/* Kiri: Detail Kepemilikan & Metode Pembayaran Resmi Mayar */}
       <div className="space-y-6 lg:col-span-7">
-        {/* Langkah 1: Paket Tunggal Lifetime */}
         <section className="rounded-xl border border-[#1F231F] bg-[#101210] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-[#F4F6F4]">
@@ -215,9 +232,9 @@ export function CheckoutClient({
               </div>
               <p className="mt-1 text-xs text-[#C3C8C2]">
                 Termasuk berkas biner <code className="font-mono text-[#C8F970]">.ex5</code>{" "}
-                terbaru (v{product.latestVersion}), preset resmi{" "}
-                <code className="font-mono text-[#C8F970]">.set</code>, serta akses
-                pembaruan versi gratis di Koleksi Saya.
+                terbaru (v{product.latestVersion}) dan preset{" "}
+                <code className="font-mono text-[#C8F970]">.set</code> yang terbuka di
+                Koleksi Saya begitu pembayaran Mayar lunas diverifikasi.
               </p>
             </div>
             <div className="shrink-0 font-mono text-lg font-extrabold tabular-nums text-[#C8F970]">
@@ -226,45 +243,23 @@ export function CheckoutClient({
           </div>
         </section>
 
-        {/* Langkah 2: Gateway & Metode Pembayaran Indonesia */}
         <section className="rounded-xl border border-[#1F231F] bg-[#101210] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-[#F4F6F4]">
-              2. Gateway &amp; Metode Pembayaran Indonesia
+              2. Checkout Resmi Mayar Indonesia (nexapip.myr.id)
             </h2>
             <span className="rounded border border-[#C8F970]/40 bg-[#141D0B] px-2 py-0.5 font-mono text-[11px] text-[#C8F970]">
-              SIAP TRANSAKSI
+              VERIFIKASI REAL
             </span>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="gw-select"
-                className="block text-xs font-medium text-[#C3C8C2]"
-              >
-                Gateway Pembayaran
-              </label>
-              <select
-                id="gw-select"
-                value={paymentProvider}
-                onChange={(e) =>
-                  setPaymentProvider(e.target.value as typeof paymentProvider)
-                }
-                className="mt-1.5 w-full rounded-lg border border-[#2D332C] bg-[#0B0C0B] px-3 py-2 text-sm text-[#F4F6F4] focus:border-[#C8F970] focus:outline-none"
-              >
-                <option value="midtrans">Midtrans Indonesia (QRIS / VA / E-Wallet)</option>
-                <option value="sandbox">Simulator Instan NexaPip (Mode Lokal)</option>
-                <option value="stripe">Kartu Internasional (Adapter Stripe)</option>
-              </select>
-            </div>
-
+          <div className="mt-4 space-y-4">
             <div>
               <label
                 htmlFor="pm-select"
                 className="block text-xs font-medium text-[#C3C8C2]"
               >
-                Metode Pembayaran
+                Pilihan Kanal Pembayaran
               </label>
               <select
                 id="pm-select"
@@ -274,16 +269,31 @@ export function CheckoutClient({
                 }
                 className="mt-1.5 w-full rounded-lg border border-[#2D332C] bg-[#0B0C0B] px-3 py-2 text-sm text-[#F4F6F4] focus:border-[#C8F970] focus:outline-none"
               >
-                <option value="ewallet">
-                  QRIS / E-Wallet (GoPay, OVO, DANA, ShopeePay)
+                <option value="mayar_checkout">
+                  Halaman Checkout Mayar Resmi (QRIS / VA / E-Wallet / Kartu)
                 </option>
-                <option value="virtual_account">
-                  Virtual Account Bank (BCA, Mandiri, BNI, BRI)
-                </option>
-                <option value="card">Kartu Debit / Kredit (Visa, Mastercard, GPN)</option>
-                <option value="crypto_usdt">USDT (TRC-20 / ERC-20)</option>
+                <option value="ewallet">QRIS &amp; E-Wallet via Mayar</option>
+                <option value="virtual_account">Virtual Account Bank via Mayar</option>
+                <option value="card">Kartu Debit / Kredit via Mayar</option>
               </select>
             </div>
+
+            {product.checkoutUrl && (
+              <div className="rounded-xl border border-[#1F231F] bg-[#0B0C0B] p-3.5 text-xs text-[#C3C8C2]">
+                <span className="block font-mono text-[11px] text-[#8E958E]">
+                  Link Pembayaran Produk Terdaftar:
+                </span>
+                <a
+                  href={product.checkoutUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex items-center gap-1.5 break-all font-mono text-[#C8F970] underline decoration-[#C8F970]/40 underline-offset-4 hover:text-[#D7FB94]"
+                >
+                  <span>{product.checkoutUrl}</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
+            )}
           </div>
         </section>
       </div>
@@ -338,22 +348,24 @@ export function CheckoutClient({
           <button
             type="submit"
             disabled={loading}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#C8F970] px-5 py-3 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94] disabled:opacity-50"
+            className="nx-spring-btn mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#C8F970] px-5 py-3 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94] disabled:opacity-50"
           >
             <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               {loading
-                ? "Memproses Pembayaran..."
-                : `Bayar Sekarang — ${formatIdr(product.priceIdr)}`}
+                ? "Menyiapkan Checkout Mayar..."
+                : `Buat Pesanan & Bayar via Mayar`}
             </span>
           </button>
 
           <div className="mt-4 flex items-start gap-2 text-xs text-[#8E958E]">
             <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C8F970]" aria-hidden="true" />
             <span>
-              Begitu pembayaran lunas, berkas <code className="font-mono">.ex5</code> dan
-              preset <code className="font-mono">.set</code> langsung terbuka permanen di
-              halaman Koleksi Saya.
+              Membeli lewat halaman ini mencatat nomor pesanan berstatus{" "}
+              <strong className="text-[#C3C8C2]">Menunggu</strong>. Berkas{" "}
+              <code className="font-mono">.ex5</code> dan preset{" "}
+              <code className="font-mono">.set</code> hanya terbuka setelah pembayaran Mayar
+              Anda dikonfirmasi lunas.
             </span>
           </div>
         </div>

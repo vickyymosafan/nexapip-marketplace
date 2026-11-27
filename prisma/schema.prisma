@@ -67,6 +67,7 @@ model Product {
   minDepositIdr         Int              @default(5000000)
   mt5MinBuild           Int              @default(4260)
   recommendedBrokerType String           @default("Raw ECN / Spread Rendah")
+  checkoutUrl           String?
   symbols               String[]
   timeframes            String[]
   features              String[]
@@ -127,10 +128,10 @@ model Order {
   product          Product       @relation(fields: [productId], references: [id])
   amountIdr        Int
   currency         String        @default("IDR")
-  paymentProvider  String        @default("midtrans")
-  paymentMethod    String        @default("ewallet")
+  paymentProvider  String        @default("mayar")
+  paymentMethod    String        @default("mayar_checkout")
   paymentReference String?
-  status           OrderStatus   @default(PAID)
+  status           OrderStatus   @default(PENDING)
   paidAt           DateTime?
   createdAt        DateTime      @default(now())
   downloads        DownloadLog[]

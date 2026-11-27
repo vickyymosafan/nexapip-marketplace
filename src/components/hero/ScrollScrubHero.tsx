@@ -169,8 +169,8 @@ export function ScrollScrubHero({
                 <code className="font-mono text-xs text-[#C3C8C2]">.set</code>.
               </p>
               <p className="mt-1 text-xs text-[#8E958E] sm:text-sm">
-                Sekali beli untuk kepemilikan permanen dalam Rupiah via Midtrans QRIS &amp;
-                Virtual Account.
+                Sekali beli untuk kepemilikan permanen dalam Rupiah via Mayar (nexapip.myr.id) QRIS
+                &amp; Virtual Account.
               </p>
             </div>
 

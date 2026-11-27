@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeCheckoutUrl } from "@/domain/checkoutUrl";
 
 export const registerSchema = z.object({
   name: z
@@ -20,10 +21,14 @@ export const loginSchema = z.object({
 
 export const checkoutSchema = z.object({
   productSlug: z.string().min(2, "Produk Expert Advisor wajib dipilih."),
-  paymentProvider: z.enum(["midtrans", "sandbox", "stripe"]).default("midtrans"),
+  paymentProvider: z.enum(["mayar", "midtrans", "stripe"]).default("mayar"),
   paymentMethod: z
-    .enum(["ewallet", "virtual_account", "card", "crypto_usdt"])
-    .default("ewallet"),
+    .enum(["mayar_checkout", "ewallet", "virtual_account", "card", "crypto_usdt"])
+    .default("mayar_checkout"),
+});
+
+export const adminOrderStatusSchema = z.object({
+  status: z.enum(["PENDING", "PAID", "FAILED", "REFUNDED"]),
 });
 
 export const reviewSchema = z.object({
@@ -65,6 +70,15 @@ export const adminProductSchema = z.object({
   minDepositIdr: z.coerce.number().int().min(100_000).max(500_000_000).default(5_000_000),
   mt5MinBuild: z.coerce.number().int().min(3000).max(9999).default(4260),
   recommendedBrokerType: z.string().trim().min(2).max(120).default("Raw ECN / Spread Rendah"),
+  checkoutUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .refine(
+      (val) => !val || normalizeCheckoutUrl(val) !== null,
+      "Link checkout harus berupa URL HTTPS yang valid (mis. https://nexapip.myr.id/catalog/...)."
+    ),
   symbols: z.string().trim().min(2),
   timeframes: z.string().trim().min(2),
   version: z.string().trim().min(1).max(24).default("1.0.0"),

@@ -788,18 +788,29 @@ export function NexaPipFeaturedCatalogSection({
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
-                <Link
-                  href={`/checkout?slug=${selectedProduct.slug}`}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#2F3A2D] bg-[#141A13] px-4 py-2 text-xs font-semibold text-[#F4F6F4] hover:border-[#C8F970]/65"
-                >
-                  Checkout Instan
-                </Link>
+                {selectedProduct.checkoutUrl ? (
+                  <a
+                    href={selectedProduct.checkoutUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="nx-spring-btn inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#C8F970]/45 bg-[#141D0B] px-4 py-2 text-xs font-bold text-[#C8F970] hover:bg-[#C8F970] hover:text-[#090A09]"
+                  >
+                    Beli via Mayar
+                  </a>
+                ) : (
+                  <Link
+                    href={`/checkout?slug=${selectedProduct.slug}`}
+                    className="nx-spring-btn inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#2F3A2D] bg-[#141A13] px-4 py-2 text-xs font-semibold text-[#F4F6F4] hover:border-[#C8F970]/65"
+                  >
+                    Buat Pesanan
+                  </Link>
+                )}
                 <Link
                   href={`/market/${selectedProduct.slug}`}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#C8F970] px-4 py-2 text-xs font-bold text-[#090A09] hover:bg-[#D7FB94]"
+                  className="nx-spring-btn inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#C8F970] px-4 py-2 text-xs font-bold text-[#090A09] hover:bg-[#D7FB94]"
                 >
                   <span>Buka Detail Lengkap</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowRight className="nx-btn-arrow h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             </div>

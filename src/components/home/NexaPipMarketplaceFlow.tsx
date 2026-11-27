@@ -59,9 +59,9 @@ const RIGHT_OUTCOMES = [
   },
   {
     icon: CreditCard,
-    title: "Checkout Midtrans IDR",
+    title: "Checkout Mayar IDR",
     subtitle: "QRIS, E-Wallet & Virtual Account",
-    href: "/checkout?slug=scalpzone-ea-v5",
+    href: "https://nexapip.myr.id/catalog/scalpzone-ea-v510",
     path: "M 595 167 C 670 162, 695 128, 825 128",
   },
   {
@@ -101,7 +101,7 @@ const MARKETPLACE_ROUTES = [
     leftIdx: 2,
     rightIdx: 1,
     stageTag: "TAHAP 03 // TRANSPARANSI",
-    summary: "Audit parameter riil & ulasan pembeli → Checkout Rupiah cepat via Midtrans QRIS / VA",
+    summary: "Audit parameter riil & ulasan pembeli → Checkout Rupiah resmi via Mayar QRIS / VA",
     actionHref: "/market/scalpzone-ea-v5?tab=reviews",
     actionLabel: "Ulasan ScalpZone",
   },

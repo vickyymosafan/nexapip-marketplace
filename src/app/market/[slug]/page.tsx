@@ -300,15 +300,35 @@ export default async function ProductDetailPage(props: {
                   </div>
                 ) : (
                   <div className="mt-5 space-y-2.5">
+                    {product.checkoutUrl ? (
+                      <a
+                        href={product.checkoutUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="nx-spring-btn group flex w-full items-center justify-center gap-2 rounded-xl bg-[#C8F970] px-4 py-3 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
+                      >
+                        Beli via Mayar — Sekali Bayar
+                        <ArrowRight className="nx-btn-arrow h-4 w-4" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <Link
+                        href={`/checkout?slug=${product.slug}`}
+                        className="nx-spring-btn group flex w-full items-center justify-center gap-2 rounded-xl bg-[#C8F970] px-4 py-3 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
+                      >
+                        Beli Sekarang — Sekali Bayar
+                        <ArrowRight className="nx-btn-arrow h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    )}
+
                     <Link
                       href={`/checkout?slug=${product.slug}`}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C8F970] px-4 py-3 text-sm font-bold text-[#090A09] transition-colors hover:bg-[#D7FB94]"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#2D332C] bg-[#161916] px-4 py-2 text-xs font-semibold text-[#C3C8C2] transition-colors hover:border-[#C8F970]/45 hover:text-[#F4F6F4]"
                     >
-                      Beli Sekarang — Sekali Bayar
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      Catat Pesanan / Status Pembayaran
                     </Link>
+
                     <p className="text-center font-mono text-[11px] text-[#8E958E]">
-                      Midtrans QRIS • Virtual Account • E-Wallet • Kartu
+                      Pembayaran Resmi Mayar (nexapip.myr.id) • Akses .EX5 Terbuka Setelah Verifikasi Lunas
                     </p>
                   </div>
                 )}

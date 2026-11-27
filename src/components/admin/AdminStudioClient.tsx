@@ -127,6 +127,18 @@ export function AdminStudioClient({ data }: AdminStudioClientProps) {
     router.refresh();
   }
 
+  async function updateOrderStatus(
+    orderId: string,
+    status: "PAID" | "FAILED" | "REFUNDED"
+  ) {
+    await fetch(`/api/admin/orders/${orderId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    router.refresh();
+  }
+
   return (
     <div className="space-y-6">
       {/* KPI Studio */}
@@ -526,6 +538,19 @@ export function AdminStudioClient({ data }: AdminStudioClientProps) {
             </div>
 
             <div>
+              <label htmlFor="ea-checkout-url" className="block text-xs font-medium text-[#C3C8C2]">
+                Link Pembayaran Mayar (Opsional • https://nexapip.myr.id/catalog/...)
+              </label>
+              <input
+                id="ea-checkout-url"
+                name="checkoutUrl"
+                type="url"
+                placeholder="https://nexapip.myr.id/catalog/produk-anda"
+                className="mt-1 w-full rounded-lg border border-[#2D332C] bg-[#0B0C0B] px-3 py-2 font-mono text-sm text-[#F4F6F4] placeholder:text-[#7E857E]"
+              />
+            </div>
+
+            <div>
               <label htmlFor="ea-desc" className="block text-xs font-medium text-[#C3C8C2]">
                 Deskripsi Strategi Lengkap *
               </label>
@@ -763,12 +788,32 @@ export function AdminStudioClient({ data }: AdminStudioClientProps) {
                         {formatIdr(o.amountIdr)}
                       </td>
                       <td data-label="Status" className="px-3 py-3 sm:text-right">
-                        <span
-                          className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[11px] ${st.className}`}
-                        >
-                          <span aria-hidden="true">{st.symbol}</span>
-                          {st.label}
-                        </span>
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[11px] ${st.className}`}
+                          >
+                            <span aria-hidden="true">{st.symbol}</span>
+                            {st.label}
+                          </span>
+                          {o.status === "PENDING" && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => updateOrderStatus(o.id, "PAID")}
+                                className="rounded border border-[#C8F970]/50 bg-[#141D0B] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#C8F970] transition-colors hover:bg-[#C8F970] hover:text-[#090A09]"
+                              >
+                                Konfirmasi Lunas
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => updateOrderStatus(o.id, "FAILED")}
+                                className="rounded border border-red-400/40 bg-[#2B1012] px-2 py-0.5 font-mono text-[11px] text-red-300 transition-colors hover:border-red-300"
+                              >
+                                Tolak
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );

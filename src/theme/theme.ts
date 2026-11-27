@@ -35,6 +35,7 @@ export const ORDER_STATUS_VISUALS: Record<OrderStatus, StatusVisual> = {
 };
 
 export const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  mayar_checkout: "Mayar Checkout (nexapip.myr.id)",
   ewallet: "QRIS / E-Wallet",
   virtual_account: "Virtual Account Bank",
   card: "Kartu Debit / Kredit",
