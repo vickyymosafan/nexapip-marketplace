@@ -90,12 +90,12 @@ export function NexaPipCuratedStandardsSection({
       id="standar-ex5"
       data-mascot-section="pillars"
       data-section-visible="false"
-      className="nx-sec03-studio nx-section-seam relative overflow-hidden border-b border-[#1F231F]"
+      className="nx-sec03-studio nx-section-seam relative overflow-clip border-b border-[#1F231F]"
     >
       {/* Lapisan atmosfer cahaya studio + busur orbital chartreuse & horizon 3D obsidian */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 overflow-clip"
       >
         <div className="nx-sec03-aurora absolute inset-0 bg-[radial-gradient(ellipse_44%_36%_at_25%_26%,rgba(192,246,84,0.12),transparent_70%)]" />
 

@@ -269,7 +269,7 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="nx-footer-neon-shell nx-section-seam relative overflow-hidden border-t border-[#161E14] text-sm text-[#C3C8C2]">
+    <footer className="nx-footer-neon-shell nx-section-seam relative overflow-clip border-t border-[#161E14] text-sm text-[#C3C8C2]">
       {/* Lapisan 1: Jejak sirkuit neon atas & samping (garis 45° kanan-atas & tepi kiri) */}
       <div
         aria-hidden="true"

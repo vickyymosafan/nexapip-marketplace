@@ -982,7 +982,12 @@ dialog[open]::backdrop {
       animation-range: exit 12% exit 86%;
     }
 
-    /* Garis laser horison 2px + aura chartreuse 92px menyala saat masuk & meredup halus saat keluar */
+    /* Garis laser horison 2px + aura chartreuse 92px melacak named view-timeline seluruh section
+       agar mekar halus sepanjang ~280px scroll (bukan hanya 2px tinggi pseudo-element) */
+    .nx-section-seam {
+      view-timeline: --nx-seam-tl block;
+    }
+
     @keyframes nx-seam-expand {
       from {
         transform: scaleX(0.08);
@@ -1009,7 +1014,7 @@ dialog[open]::backdrop {
       animation:
         nx-seam-expand auto linear backwards,
         nx-seam-dim auto linear forwards;
-      animation-timeline: view(), view();
+      animation-timeline: --nx-seam-tl, --nx-seam-tl;
       animation-range: entry 0% entry 38%, exit 22% exit 88%;
     }
 
@@ -1039,7 +1044,7 @@ dialog[open]::backdrop {
       animation:
         nx-seam-aura-bloom auto linear backwards,
         nx-seam-aura-dim auto linear forwards;
-      animation-timeline: view(), view();
+      animation-timeline: --nx-seam-tl, --nx-seam-tl;
       animation-range: entry 0% entry 42%, exit 22% exit 88%;
     }
   }
@@ -1368,8 +1373,7 @@ dialog[open]::backdrop {
 .nx-footer-neon-shell {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  overflow-x: clip;
+  overflow: clip;
   background-color: #030503;
   background-image:
     radial-gradient(

@@ -198,12 +198,12 @@ export function NexaPipFeaturedCatalogSection({
       id="katalog-unggulan"
       data-mascot-section="catalog"
       data-section-visible="false"
-      className="nx-sec04-studio nx-section-seam relative overflow-hidden border-b border-[#1F231F]"
+      className="nx-sec04-studio nx-section-seam relative overflow-clip border-b border-[#1F231F]"
     >
       {/* Lapisan Studio Candlestick Gelap, Busur Orbital, & Lantai Cakrawala 3D */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0 overflow-clip"
       >
         <div className="nx-sec04-aurora absolute inset-0 bg-[radial-gradient(ellipse_38%_34%_at_50%_30%,rgba(200,249,112,0.12),transparent_72%)]" />
 

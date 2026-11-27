@@ -169,7 +169,7 @@ export function NexaPipDeveloperStudioSection() {
       data-mascot-section="studio"
       data-section-visible="false"
       aria-labelledby={`${uid}-heading`}
-      className="nx-sec05-studio nx-section-seam relative overflow-hidden border-t border-[#1F231F]"
+      className="nx-sec05-studio nx-section-seam relative overflow-clip border-t border-[#1F231F]"
     >
       {/* Latar belakang candlestick cyber-tech halus */}
       <svg

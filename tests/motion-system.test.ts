@@ -168,6 +168,27 @@ describe("Sitewide Motion System", () => {
       "Universal .nx-scroll-section-body must animate both entry and exit ranges",
     );
 
+    assert.match(
+      globalsCss,
+      /view-timeline:\s*--nx-seam-tl block;/,
+      ".nx-section-seam must declare a named view-timeline so ::before/::after track the whole section",
+    );
+
+    const footerShellBlock = globalsCss.match(
+      /\.nx-footer-neon-shell\s*\{[^}]*\}/,
+    )?.[0];
+    assert.ok(footerShellBlock, "Expected .nx-footer-neon-shell block in globals.css");
+    assert.match(
+      footerShellBlock,
+      /overflow:\s*clip;/,
+      ".nx-footer-neon-shell must use overflow: clip so view() is not trapped",
+    );
+    assert.doesNotMatch(
+      footerShellBlock,
+      /overflow:\s*hidden;/,
+      ".nx-footer-neon-shell must NOT use overflow: hidden (traps view() scroll timelines)",
+    );
+
     // Accessibility media queries
     assert.match(globalsCss, /@media\s*\(prefers-reduced-motion:\s*no-preference\)/);
     assert.match(globalsCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
@@ -258,6 +279,16 @@ describe("Sitewide Motion System", () => {
         assert.ok(
           src.includes(token),
           `${target.file} must wire universal section class "${token}"`,
+        );
+      }
+      // Anti-regression guard: any <section> or <footer> carrying nx-section-seam must NOT use overflow-hidden
+      // because CSS overflow: hidden establishes a 0px scroll container that traps animation-timeline: view().
+      const seamTagMatches = src.match(/<(?:section|footer)\b[^>]*nx-section-seam[^>]*>/g) ?? [];
+      for (const tag of seamTagMatches) {
+        assert.doesNotMatch(
+          tag,
+          /\boverflow-hidden\b/,
+          `${target.file} seam container must use overflow-clip / overflow-x-clip instead of overflow-hidden: ${tag}`,
         );
       }
     }
