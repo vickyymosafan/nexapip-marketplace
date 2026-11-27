@@ -21,7 +21,7 @@ export const loginSchema = z.object({
 
 export const checkoutSchema = z.object({
   productSlug: z.string().min(2, "Produk Expert Advisor wajib dipilih."),
-  paymentProvider: z.enum(["mayar", "midtrans", "stripe"]).default("mayar"),
+  paymentProvider: z.literal("mayar").default("mayar"),
   paymentMethod: z
     .enum(["mayar_checkout", "ewallet", "virtual_account", "card", "crypto_usdt"])
     .default("mayar_checkout"),

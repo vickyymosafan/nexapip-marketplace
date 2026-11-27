@@ -42,7 +42,7 @@ export function CheckoutClient({
   alreadyOwned,
 }: CheckoutClientProps) {
   const promo = getDiscountBreakdown(product.priceIdr, product.originalPriceIdr);
-  const [paymentProvider] = useState<"mayar" | "midtrans" | "stripe">("mayar");
+  const paymentProvider = "mayar" as const;
   const [paymentMethod, setPaymentMethod] = useState<
     "mayar_checkout" | "ewallet" | "virtual_account" | "card"
   >("mayar_checkout");

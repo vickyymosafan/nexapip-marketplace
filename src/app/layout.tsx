@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: `%s | ${BRAND_CONFIG.name}`,
   },
   description:
-    "NexaPip adalah marketplace khusus jual-beli Expert Advisor MetaTrader 5 (.ex5) di Indonesia. Sekali beli untuk kepemilikan selamanya dengan pembayaran Rupiah instan via Midtrans.",
+    "NexaPip adalah marketplace khusus jual-beli Expert Advisor MetaTrader 5 (.ex5) di Indonesia. Sekali beli untuk kepemilikan selamanya dengan pembayaran Rupiah instan via Mayar.",
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },

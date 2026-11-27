@@ -4,7 +4,7 @@ Platform *marketplace* khusus jual-beli **Expert Advisor MetaTrader 5 (`.ex5`)**
 
 ## Fitur Utama
 
-- **Model Sekali Beli Permanen (Lifetime IDR)**: Tanpa skema sewa bulanan, tanpa pengikatan akun rumit — beli sekali dalam Rupiah (Midtrans QRIS, E-Wallet, Virtual Account, atau simulator lokal) dan simpan selamanya di **Koleksi Saya (`/library`)**.
+- **Model Sekali Beli Permanen (Lifetime IDR)**: Tanpa skema sewa bulanan, tanpa pengikatan akun rumit — beli sekali dalam Rupiah melalui Mayar (`nexapip.myr.id`: QRIS, E-Wallet, Virtual Account, atau kartu) dan simpan selamanya di **Koleksi Saya (`/library`)** setelah pembayaran diverifikasi.
 - **Brankas Biner `.ex5` Khusus MT5**: Berkas tersimpan di luar `public/` pada `./storage/ex5/`, tervalidasi ekstensi, header biner `.ex5`, batas ukuran, serta checksum **SHA-256** (otomatis menolak `.ex4` dan `.mq5`), dilengkapi preset resmi `.set`.
 - **Pengalaman Visual Gelap Anti-Slop**: Palette Orvyn Charcoal (`#090A09` / `#101210`) + aksen Chartreuse-Lime (`#C8F970`), logo geometris resmi *Precision Nexus N*, maskot 3D interaktif lintas section, serta kurva ekuitas historis interaktif.
 - **Studio Penjual (`/admin`)**: Kelola katalog EA, unggah biner `.ex5` baru atau pembaruan versi (otomatis tersedia di koleksi pembeli), atur produk unggulan, dan pantau transaksi.
@@ -45,5 +45,5 @@ pnpm build
 
 - `src/domain/`: Logika domain murni (validasi biner `.ex5`, pemformatan & perhitungan harga tunggal Lifetime IDR).
 - `src/application/`: Orkestrasi *use-case* (`catalog`, `checkout`, `library`, `admin`).
-- `src/infrastructure/`: Klien PostgreSQL Prisma 7 (`@prisma/adapter-pg`), brankas `.ex5` aman (`storage/ex5/`), sesi HTTP-only + hash kata sandi `scrypt`, serta adapter pembayaran (`midtrans`, `sandbox`, `stripe`).
+- `src/infrastructure/`: Klien PostgreSQL Prisma 7 (`@prisma/adapter-pg`), brankas `.ex5` aman (`storage/ex5/`), sesi HTTP-only + hash kata sandi `scrypt`, serta adapter pembayaran Mayar (`nexapip.myr.id`).
 - `src/app/`: Halaman Next.js 16 App Router (`lang="id"`), pelindung rute `src/proxy.ts`, favicon `icon.svg`, `manifest.ts`, dan Route Handlers REST.

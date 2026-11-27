@@ -8,7 +8,7 @@ export interface ExecuteCheckoutInput {
   userId: string;
   userEmail: string;
   productSlug: string;
-  paymentProvider: "mayar" | "midtrans" | "stripe";
+  paymentProvider: "mayar";
   paymentMethod: "mayar_checkout" | "ewallet" | "virtual_account" | "card" | "crypto_usdt";
 }
 

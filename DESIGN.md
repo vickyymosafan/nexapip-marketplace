@@ -27,7 +27,7 @@ Dokumen ini adalah sumber kebenaran (*single source of truth*) desain visual, ar
 ## 2. Prinsip Produk Murni Marketplace (Anti-Bloat & Zero Dead Code)
 
 - **Nama Brand**: `NexaPip` (`NexaPip.`, kontak `halo@nexapip.id`, sesi `nexapip_session`).
-- **Model Bisnis Tunggal**: Sekali beli untuk kepemilikan permanen (**Lifetime**) dalam Rupiah (`IDR`) via Midtrans (QRIS, Virtual Account, E-Wallet, Kartu).
+- **Model Bisnis Tunggal**: Sekali beli untuk kepemilikan permanen (**Lifetime**) dalam Rupiah (`IDR`) via Mayar (QRIS, Virtual Account, E-Wallet, Kartu).
 - **Fitur yang Dihapus Total (Dilarang Ada di UI, API, DB, atau Kode Mati)**:
   - Tidak ada API Lisensi (`/docs/license-api`, `/api/v1/license/verify`, `MT5ForgeLicense.mqh`).
   - Tidak ada "Lisensi Saya" / "Portal Lisensi" (`/dashboard`, tabel `License` & `LicenseActivation`).
@@ -38,7 +38,7 @@ Dokumen ini adalah sumber kebenaran (*single source of truth*) desain visual, ar
   1. `/` — Beranda (Hero Maskot 3D + Alur Belanja NexaPip + Standar Kurasi `.ex5` + Katalog Pilihan + Studio Penjual)
   2. `/market` — Katalog Expert Advisor MT5 (Filter kategori, simbol, Max DD, pencarian, urutan, harga tunggal Lifetime)
   3. `/market/[slug]` — Detail EA (Metrik backtest, kurva ekuitas, parameter & `.set`, pratinjau chart `<dialog>`, riwayat rilis `.ex5`, ulasan pembeli terverifikasi, kartu beli Lifetime)
-  4. `/checkout` — Checkout Sekali Beli IDR (Midtrans QRIS/VA/E-Wallet -> akses unduh `.ex5` & `.set` instan)
+  4. `/checkout` — Checkout Sekali Beli IDR (Mayar QRIS/VA/E-Wallet -> verifikasi pembayaran sebelum akses unduh `.ex5` & `.set` di Koleksi Saya)
   5. `/library` — **Koleksi Saya** (Brankas permanen EA milik pembeli untuk unduh `.ex5` terbaru, preset `.set`, SHA-256, dan riwayat transaksi)
   6. `/admin` — **Studio NexaPip** (3 tab: Katalog & Rilis `.ex5`, Terbitkan EA Baru, Riwayat Transaksi)
   7. `/login` & `/register` — Autentikasi Pembeli & Admin Studio

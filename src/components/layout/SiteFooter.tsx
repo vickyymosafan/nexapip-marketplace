@@ -30,7 +30,7 @@ export function SiteFooter() {
                 SEKALI BELI LIFETIME
               </span>
               <span className="rounded border border-[#1F231F] bg-[#101210] px-2.5 py-1 text-[#C3C8C2]">
-                MIDTRANS IDR
+                MAYAR IDR
               </span>
             </div>
           </div>

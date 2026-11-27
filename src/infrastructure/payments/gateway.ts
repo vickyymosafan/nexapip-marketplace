@@ -5,7 +5,7 @@ export interface PaymentIntentInput {
   orderNumber: string;
   amountIdr: number;
   currency: string;
-  provider: "mayar" | "midtrans" | "stripe";
+  provider: "mayar";
   method: "mayar_checkout" | "ewallet" | "virtual_account" | "card" | "crypto_usdt";
   buyerEmail: string;
   productName: string;
@@ -15,7 +15,7 @@ export interface PaymentIntentInput {
 export interface PaymentIntentResult {
   approved: false;
   requiresExternalCheckout: true;
-  providerUsed: string;
+  providerUsed: "mayar";
   paymentReference: string;
   redirectUrl: string | null;
   message: string;
@@ -34,7 +34,7 @@ export async function processMarketplacePayment(
   return {
     approved: false,
     requiresExternalCheckout: true,
-    providerUsed: safeUrl ? "mayar" : input.provider,
+    providerUsed: "mayar",
     paymentReference: `MYR-${suffix}`,
     redirectUrl: safeUrl,
     message: safeUrl
