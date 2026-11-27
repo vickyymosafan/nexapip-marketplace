@@ -21,9 +21,16 @@ export function PageTransitionShell({ children }: { children: ReactNode }) {
 
     const revealAllStatic = () => {
       delete root.dataset.nxMotion;
-      const nodes = document.querySelectorAll<HTMLElement>("[data-nx-reveal]");
+      const nodes = document.querySelectorAll<HTMLElement>(
+        "[data-nx-reveal], .nx-section-seam",
+      );
       nodes.forEach((el) => {
-        el.dataset.nxIn = "true";
+        if (el.hasAttribute("data-nx-reveal")) {
+          el.dataset.nxIn = "true";
+        }
+        if (el.classList.contains("nx-section-seam")) {
+          el.dataset.nxSeamIn = "true";
+        }
       });
     };
 
@@ -32,15 +39,27 @@ export function PageTransitionShell({ children }: { children: ReactNode }) {
       if (cancelled || reducedMq.matches) return;
       const cutoff = window.innerHeight * 0.99;
       const resetBelow = window.innerHeight * 1.06;
-      const nodes = document.querySelectorAll<HTMLElement>("[data-nx-reveal]");
+      const nodes = document.querySelectorAll<HTMLElement>(
+        "[data-nx-reveal], .nx-section-seam",
+      );
       nodes.forEach((el) => {
         const rect = el.getBoundingClientRect();
+        const isReveal = el.hasAttribute("data-nx-reveal");
+        const isSeam = el.classList.contains("nx-section-seam");
         if (rect.top < cutoff) {
-          if (el.dataset.nxIn !== "true") {
+          if (isReveal && el.dataset.nxIn !== "true") {
             el.dataset.nxIn = "true";
           }
-        } else if (rect.top > resetBelow && el.dataset.nxIn === "true") {
-          delete el.dataset.nxIn;
+          if (isSeam && el.dataset.nxSeamIn !== "true") {
+            el.dataset.nxSeamIn = "true";
+          }
+        } else if (rect.top > resetBelow) {
+          if (isReveal && el.dataset.nxIn === "true") {
+            delete el.dataset.nxIn;
+          }
+          if (isSeam && el.dataset.nxSeamIn === "true") {
+            delete el.dataset.nxSeamIn;
+          }
         }
       });
     };
@@ -98,11 +117,23 @@ export function PageTransitionShell({ children }: { children: ReactNode }) {
         (entries) => {
           for (const entry of entries) {
             const target = entry.target as HTMLElement;
+            const isReveal = target.hasAttribute("data-nx-reveal");
+            const isSeam = target.classList.contains("nx-section-seam");
             if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
-              target.dataset.nxIn = "true";
+              if (isReveal) {
+                target.dataset.nxIn = "true";
+              }
+              if (isSeam) {
+                target.dataset.nxSeamIn = "true";
+              }
             } else if (entry.boundingClientRect.top > window.innerHeight * 1.04) {
-              // Reset halus hanya jika elemen keluar penuh di bawah viewport agar replay saat gulir ulang Section 1 -> 2
-              delete target.dataset.nxIn;
+              // Reset halus hanya jika elemen keluar penuh di bawah viewport agar replay di seluruh section saat gulir ulang
+              if (isReveal) {
+                delete target.dataset.nxIn;
+              }
+              if (isSeam) {
+                delete target.dataset.nxSeamIn;
+              }
             }
           }
         },
@@ -116,11 +147,18 @@ export function PageTransitionShell({ children }: { children: ReactNode }) {
         if (cancelled || reducedMq.matches) return;
         const viewportCutoff = window.innerHeight * 0.98;
         const initialBatch: HTMLElement[] = [];
-        const nodes = document.querySelectorAll<HTMLElement>("[data-nx-reveal]");
+        const nodes = document.querySelectorAll<HTMLElement>(
+          "[data-nx-reveal], .nx-section-seam",
+        );
 
         nodes.forEach((el) => {
           observer?.observe(el);
-          if (el.dataset.nxIn === "true") return;
+          const isReveal = el.hasAttribute("data-nx-reveal");
+          const isSeam = el.classList.contains("nx-section-seam");
+          const alreadyDone =
+            (!isReveal || el.dataset.nxIn === "true") &&
+            (!isSeam || el.dataset.nxSeamIn === "true");
+          if (alreadyDone) return;
           const rect = el.getBoundingClientRect();
           if (rect.top < viewportCutoff) {
             initialBatch.push(el);
@@ -133,7 +171,12 @@ export function PageTransitionShell({ children }: { children: ReactNode }) {
             raf1 = null;
             if (cancelled) return;
             initialBatch.forEach((el) => {
-              el.dataset.nxIn = "true";
+              if (el.hasAttribute("data-nx-reveal")) {
+                el.dataset.nxIn = "true";
+              }
+              if (el.classList.contains("nx-section-seam")) {
+                el.dataset.nxSeamIn = "true";
+              }
             });
           });
         }
@@ -164,12 +207,17 @@ export function PageTransitionShell({ children }: { children: ReactNode }) {
         if (cancelled) return;
         const viewportCutoff = window.innerHeight * 0.96;
         const pending = document.querySelectorAll<HTMLElement>(
-          '[data-nx-reveal]:not([data-nx-in="true"])',
+          '[data-nx-reveal]:not([data-nx-in="true"]), .nx-section-seam:not([data-nx-seam-in="true"])',
         );
         pending.forEach((el) => {
           const rect = el.getBoundingClientRect();
           if (rect.top < viewportCutoff) {
-            el.dataset.nxIn = "true";
+            if (el.hasAttribute("data-nx-reveal")) {
+              el.dataset.nxIn = "true";
+            }
+            if (el.classList.contains("nx-section-seam")) {
+              el.dataset.nxSeamIn = "true";
+            }
           }
         });
       }, 900);

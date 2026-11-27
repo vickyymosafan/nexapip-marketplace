@@ -277,14 +277,19 @@ export default async function ProductDetailPage(props: {
               )}
             </header>
 
-            <section id="detail-tabs" className="scroll-mt-24">
-              <ProductDetailTabs
-                product={product}
-                isAuthenticated={Boolean(user)}
-                isOwned={isOwned}
-                isAdmin={user?.role === "ADMIN"}
-                initialTab={initialTab}
-              />
+            <section
+              id="detail-tabs"
+              className="nx-section-seam overflow-x-clip rounded-2xl scroll-mt-24 pt-5"
+            >
+              <div className="nx-scroll-section-body">
+                <ProductDetailTabs
+                  product={product}
+                  isAuthenticated={Boolean(user)}
+                  isOwned={isOwned}
+                  isAdmin={user?.role === "ADMIN"}
+                  initialTab={initialTab}
+                />
+              </div>
             </section>
           </div>
 

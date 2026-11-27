@@ -477,6 +477,67 @@ dialog[open]::backdrop {
   opacity: 0;
 }
 
+/* Transisi horison neon universal lintas seluruh section di semua halaman */
+.nx-section-seam {
+  position: relative;
+}
+
+.nx-section-seam::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  pointer-events: none;
+  z-index: 20;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(200, 249, 112, 0.52) 28%,
+    rgba(232, 255, 178, 0.96) 50%,
+    rgba(200, 249, 112, 0.52) 72%,
+    transparent 100%
+  );
+  box-shadow: 0 0 22px 3px rgba(200, 249, 112, 0.52);
+  transform: scaleX(0.18);
+  opacity: 0.35;
+  transition:
+    transform 880ms var(--nx-spring-snap),
+    opacity 620ms ease;
+}
+
+.nx-section-seam::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 92px;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    62% 100% at 50% 0%,
+    rgba(200, 249, 112, 0.16) 0%,
+    rgba(158, 217, 63, 0.05) 48%,
+    transparent 78%
+  );
+  transform-origin: top center;
+  transform: scaleY(0.45);
+  opacity: 0.12;
+  transition:
+    transform 920ms var(--nx-spring-snap),
+    opacity 680ms ease;
+}
+
+[data-mascot-section][data-section-visible="true"].nx-section-seam::before,
+.nx-section-seam[data-nx-seam-in="true"]::before {
+  transform: scaleX(1);
+  opacity: 0.95;
+}
+
+[data-mascot-section][data-section-visible="true"].nx-section-seam::after,
+.nx-section-seam[data-nx-seam-in="true"]::after {
+  transform: scaleY(1);
+  opacity: 0.92;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -855,6 +916,132 @@ dialog[open]::backdrop {
       animation-timeline: view();
       animation-range: cover 0% cover 100%;
     }
+
+    /* Koreografi scroll-driven keluar-masuk universal untuk SELURUH section di semua rute:
+       - entry memakai fill-mode backwards (menjaga opacity: 1 & filter: none di scrollY = 0)
+       - zona baca tengah bebas transform/filter sehingga kontras & dock maskot selalu presisi
+       - exit memakai fill-mode forwards agar tiap section meluncur keluar halus saat section berikut menyala */
+    @keyframes nx-section-enter {
+      from {
+        opacity: 1;
+        transform: translate3d(0, 56px, 0) scale(0.952);
+        filter: none;
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: none;
+      }
+    }
+
+    @keyframes nx-section-exit {
+      from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0px);
+      }
+      to {
+        opacity: 0.3;
+        transform: translate3d(0, -52px, 0) scale(0.94);
+        filter: blur(4px);
+      }
+    }
+
+    .nx-scroll-section-body {
+      animation:
+        nx-section-enter auto linear backwards,
+        nx-section-exit auto linear forwards;
+      animation-timeline: view(), view();
+      animation-range: entry 0% entry 36%, exit 20% exit 92%;
+    }
+
+    /* Section terminal (mis. SiteFooter) hanya memakai elevasi masuk tanpa exit */
+    .nx-scroll-section-enter-only {
+      animation: nx-section-enter auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+
+    /* Section pembuka di puncak halaman (/market header, /login, /register) meluncur keluar saat digulir */
+    @keyframes nx-section-exit-glide {
+      from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0px);
+      }
+      to {
+        opacity: 0.32;
+        transform: translate3d(0, -48px, 0) scale(0.945);
+        filter: blur(3.5px);
+      }
+    }
+
+    .nx-section-exit-bridge {
+      animation: nx-section-exit-glide auto linear forwards;
+      animation-timeline: view();
+      animation-range: exit 12% exit 86%;
+    }
+
+    /* Garis laser horison 2px + aura chartreuse 92px menyala saat masuk & meredup halus saat keluar */
+    @keyframes nx-seam-expand {
+      from {
+        transform: scaleX(0.08);
+        opacity: 0.25;
+      }
+      to {
+        transform: scaleX(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes nx-seam-dim {
+      from {
+        transform: scaleX(1);
+        opacity: 1;
+      }
+      to {
+        transform: scaleX(0.24);
+        opacity: 0.2;
+      }
+    }
+
+    .nx-section-seam::before {
+      animation:
+        nx-seam-expand auto linear backwards,
+        nx-seam-dim auto linear forwards;
+      animation-timeline: view(), view();
+      animation-range: entry 0% entry 38%, exit 22% exit 88%;
+    }
+
+    @keyframes nx-seam-aura-bloom {
+      from {
+        transform: scaleY(0.45);
+        opacity: 0.1;
+      }
+      to {
+        transform: scaleY(1);
+        opacity: 0.95;
+      }
+    }
+
+    @keyframes nx-seam-aura-dim {
+      from {
+        transform: scaleY(1);
+        opacity: 0.95;
+      }
+      to {
+        transform: scaleY(0.5);
+        opacity: 0.12;
+      }
+    }
+
+    .nx-section-seam::after {
+      animation:
+        nx-seam-aura-bloom auto linear backwards,
+        nx-seam-aura-dim auto linear forwards;
+      animation-timeline: view(), view();
+      animation-range: entry 0% entry 42%, exit 22% exit 88%;
+    }
   }
 
   /* Kinetic micro-interactions — tegas, responsif & mulus */
@@ -1099,6 +1286,11 @@ dialog[open]::backdrop {
 
   .nx-page-stage,
   .nx-parallax-depth,
+  .nx-scroll-section-body,
+  .nx-scroll-section-enter-only,
+  .nx-section-exit-bridge,
+  .nx-section-seam::before,
+  .nx-section-seam::after,
   [data-nx-reveal],
   .nx-media-zoom,
   .nx-btn-arrow-up {
@@ -1148,6 +1340,8 @@ dialog[open]::backdrop {
 @media (forced-colors: active) {
   .nx-route-beam,
   .nx-route-wash,
+  .nx-section-seam::before,
+  .nx-section-seam::after,
   .nx-btn-shine::after {
     display: none;
   }

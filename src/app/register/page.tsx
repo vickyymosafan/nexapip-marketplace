@@ -10,8 +10,10 @@ export default async function RegisterPage(props: {
 }) {
   const sp = await props.searchParams;
   return (
-    <div className="nx-grid-bg flex min-h-[calc(100svh-12rem)] items-center justify-center bg-[#090A09] px-4 py-12">
-      <AuthFormClient mode="register" nextPath={sp.next} />
-    </div>
+    <section className="nx-grid-bg flex min-h-[calc(100svh-12rem)] items-center justify-center overflow-x-clip bg-[#090A09] px-4 py-12">
+      <div className="nx-section-exit-bridge flex w-full justify-center">
+        <AuthFormClient mode="register" nextPath={sp.next} />
+      </div>
+    </section>
   );
 }

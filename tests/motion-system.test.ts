@@ -41,7 +41,10 @@ describe("Sitewide Motion System", () => {
     assert.match(shellSrc, /nx-page-stage/);
     assert.match(shellSrc, /nx-route-beam/);
     assert.match(shellSrc, /nx-route-wash/);
+    assert.match(shellSrc, /\.nx-section-seam/);
+    assert.match(shellSrc, /dataset\.nxSeamIn\s*=\s*"true"/);
     assert.match(shellSrc, /delete\s+target\.dataset\.nxIn/);
+    assert.match(shellSrc, /delete\s+target\.dataset\.nxSeamIn/);
     assert.match(shellSrc, /removeEventListener\("change"/);
     assert.match(shellSrc, /900/);
   });
@@ -135,17 +138,35 @@ describe("Sitewide Motion System", () => {
       "Legacy .nx-stagger-item must not conflict with [data-nx-reveal] cards",
     );
 
-    // Scroll-driven parallax & kinetic micro-interactions
+    // Scroll-driven universal section exit-entry seams & kinetic micro-interactions
     for (const selector of [
       ".nx-parallax-depth",
+      ".nx-section-seam::before",
+      ".nx-section-seam::after",
+      ".nx-scroll-section-body",
+      ".nx-scroll-section-enter-only",
+      ".nx-section-exit-bridge",
+      "@keyframes nx-section-enter",
+      "@keyframes nx-section-exit",
+      "@keyframes nx-section-exit-glide",
+      "@keyframes nx-seam-expand",
+      "@keyframes nx-seam-dim",
+      "@keyframes nx-seam-aura-bloom",
+      "@keyframes nx-seam-aura-dim",
       ".nx-btn-shine",
       ".nx-btn-arrow-up",
       ".nx-media-zoom",
       ".nx-nav-link",
       ".nx-card-sheen",
     ]) {
-      assert.ok(globalsCss.includes(selector), `Missing selector: ${selector}`);
+      assert.ok(globalsCss.includes(selector), `Missing selector/keyframe: ${selector}`);
     }
+
+    assert.match(
+      globalsCss,
+      /animation-range:\s*entry 0% entry 36%,\s*exit 20% exit 92%;/,
+      "Universal .nx-scroll-section-body must animate both entry and exit ranges",
+    );
 
     // Accessibility media queries
     assert.match(globalsCss, /@media\s*\(prefers-reduced-motion:\s*no-preference\)/);
@@ -157,7 +178,7 @@ describe("Sitewide Motion System", () => {
     assert.match(globalsCss, /\.nx-promo-surface/);
   });
 
-  it("defines hero scroll bridge, scroll cue, enhanced scroll-driven seams, and reduced-motion resets in hero.css", () => {
+  it("defines hero scroll bridge & scroll cue in hero.css without shadowing universal globals.css section exit-entry rules", () => {
     const heroCss = readProjectFile("src/components/hero/hero.css");
 
     assert.match(heroCss, /\.nx-hero-scroll-bridge/);
@@ -168,14 +189,12 @@ describe("Sitewide Motion System", () => {
     assert.match(heroCss, /@keyframes\s+nx-cue-float/);
     assert.match(heroCss, /translate3d\(0,\s*5px,\s*0\)/);
 
-    assert.match(heroCss, /translate3d\(0,\s*52px,\s*0\)\s*scale\(0\.958\)/);
-    assert.match(heroCss, /animation-range:\s*entry 0% entry 38%;/);
-
-    assert.match(heroCss, /@keyframes\s+nx-seam-expand/);
-    assert.match(heroCss, /scaleX\(0\.08\)/);
-    assert.match(heroCss, /animation-range:\s*entry 0% entry 40%;/);
-    assert.match(heroCss, /\.nx-section-seam::after/);
-    assert.match(heroCss, /@keyframes\s+nx-seam-aura-bloom/);
+    // Ensure hero.css does not shadow universal .nx-scroll-section-body entry+exit rules from globals.css
+    assert.doesNotMatch(
+      heroCss,
+      /@keyframes\s+nx-scroll-section-rise/,
+      "hero.css must not shadow universal entry+exit section choreography from globals.css",
+    );
 
     // Reduced-motion reset covers new hero motion classes
     const reducedBlockMatch = heroCss.match(
@@ -191,5 +210,56 @@ describe("Sitewide Motion System", () => {
     assert.match(heroCss, /\.nx-sec04-studio/);
     assert.match(heroCss, /\.nx-sec05-studio/);
     assert.match(heroCss, /\.nx-mascot-cutout/);
+  });
+
+  it("wires universal section seams and exit-entry bridges across all homepage sections, SiteFooter, and inner routes", () => {
+    const targets: Array<{ file: string; tokens: string[] }> = [
+      {
+        file: "src/app/page.tsx",
+        tokens: ["nx-section-seam", "nx-scroll-section-body"],
+      },
+      {
+        file: "src/components/home/NexaPipCuratedStandardsSection.tsx",
+        tokens: ["nx-section-seam", "nx-scroll-section-body"],
+      },
+      {
+        file: "src/components/home/NexaPipFeaturedCatalogSection.tsx",
+        tokens: ["nx-section-seam", "nx-scroll-section-body"],
+      },
+      {
+        file: "src/components/home/NexaPipDeveloperStudioSection.tsx",
+        tokens: ["nx-section-seam", "nx-scroll-section-body"],
+      },
+      {
+        file: "src/components/layout/SiteFooter.tsx",
+        tokens: ["nx-section-seam", "nx-scroll-section-enter-only"],
+      },
+      {
+        file: "src/app/market/page.tsx",
+        tokens: ["nx-section-exit-bridge", "nx-section-seam", "nx-scroll-section-body"],
+      },
+      {
+        file: "src/app/market/[slug]/page.tsx",
+        tokens: ["nx-section-seam", "nx-scroll-section-body"],
+      },
+      {
+        file: "src/app/login/page.tsx",
+        tokens: ["nx-section-exit-bridge"],
+      },
+      {
+        file: "src/app/register/page.tsx",
+        tokens: ["nx-section-exit-bridge"],
+      },
+    ];
+
+    for (const target of targets) {
+      const src = readProjectFile(target.file);
+      for (const token of target.tokens) {
+        assert.ok(
+          src.includes(token),
+          `${target.file} must wire universal section class "${token}"`,
+        );
+      }
+    }
   });
 });

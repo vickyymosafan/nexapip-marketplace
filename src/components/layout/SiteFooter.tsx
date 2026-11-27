@@ -269,7 +269,7 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="nx-footer-neon-shell relative overflow-hidden border-t border-[#161E14] text-sm text-[#C3C8C2]">
+    <footer className="nx-footer-neon-shell nx-section-seam relative overflow-hidden border-t border-[#161E14] text-sm text-[#C3C8C2]">
       {/* Lapisan 1: Jejak sirkuit neon atas & samping (garis 45° kanan-atas & tepi kiri) */}
       <div
         aria-hidden="true"
@@ -596,7 +596,7 @@ export function SiteFooter() {
       </div>
 
       {/* Konten Utama Footer */}
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pt-12 pb-7 sm:px-6 sm:pt-16 sm:pb-8 lg:px-8 lg:pt-20 lg:pb-8">
+      <div className="nx-scroll-section-enter-only relative z-10 mx-auto max-w-7xl px-4 pt-12 pb-7 sm:px-6 sm:pt-16 sm:pb-8 lg:px-8 lg:pt-20 lg:pb-8">
         {/* ====================================================================
             BINGKAI NEON UTAMA ATAS
             ==================================================================== */}

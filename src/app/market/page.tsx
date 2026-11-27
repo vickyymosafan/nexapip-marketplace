@@ -49,8 +49,8 @@ export default async function MarketPage(props: {
   return (
     <div className="bg-[#090A09]">
       {/* Header Katalog Editorial */}
-      <section className="nx-grid-bg border-b border-[#1F231F]">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <section className="nx-grid-bg overflow-x-clip border-b border-[#1F231F]">
+        <div className="nx-section-exit-bridge mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
               <p
@@ -126,13 +126,15 @@ export default async function MarketPage(props: {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <MarketCatalogClient
-          initialProducts={products}
-          initialCategory={initialCategory}
-          initialQuery={sp.q || ""}
-        />
-      </div>
+      <section className="nx-section-seam overflow-x-clip">
+        <div className="nx-scroll-section-body mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <MarketCatalogClient
+            initialProducts={products}
+            initialCategory={initialCategory}
+            initialQuery={sp.q || ""}
+          />
+        </div>
+      </section>
     </div>
   );
 }

@@ -479,55 +479,7 @@
     radial-gradient(ellipse 34% 28% at 84% 78%, rgba(162, 232, 56, 0.08), transparent 70%);
 }
 
-/* --- Transisi Antar-Section (Section 1 -> Section 2 -> 03 -> 04 -> 05 Seam & Horizon Aura) --- */
-.nx-section-seam {
-  position: relative;
-}
-
-.nx-section-seam::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  pointer-events: none;
-  z-index: 20;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(200, 249, 112, 0.52) 28%,
-    rgba(232, 255, 178, 0.96) 50%,
-    rgba(200, 249, 112, 0.52) 72%,
-    transparent 100%
-  );
-  box-shadow: 0 0 22px 3px rgba(200, 249, 112, 0.52);
-  transform: scaleX(0.18);
-  opacity: 0.35;
-  transition:
-    transform 880ms var(--nx-spring-snap, cubic-bezier(0.16, 1, 0.3, 1)),
-    opacity 620ms ease;
-}
-
-.nx-section-seam::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 92px;
-  pointer-events: none;
-  z-index: 1;
-  background: radial-gradient(
-    62% 100% at 50% 0%,
-    rgba(200, 249, 112, 0.16) 0%,
-    rgba(158, 217, 63, 0.05) 48%,
-    transparent 78%
-  );
-  transform-origin: top center;
-  transform: scaleY(0.45);
-  opacity: 0.12;
-  transition:
-    transform 920ms var(--nx-spring-snap, cubic-bezier(0.16, 1, 0.3, 1)),
-    opacity 680ms ease;
-}
-
+/* --- Ikon Panduan Gulir Hero (aturan universal .nx-section-seam & .nx-scroll-section-body berada di globals.css) --- */
 @keyframes nx-cue-float {
   0%,
   100% {
@@ -536,16 +488,6 @@
   50% {
     transform: translate3d(0, 5px, 0);
   }
-}
-
-[data-mascot-section][data-section-visible="true"].nx-section-seam::before {
-  transform: scaleX(1);
-  opacity: 0.95;
-}
-
-[data-mascot-section][data-section-visible="true"].nx-section-seam::after {
-  transform: scaleY(1);
-  opacity: 0.92;
 }
 
 /* --- Animasi Foto / Gambar & Pergantian Panel Halus --- */
@@ -636,55 +578,6 @@
       animation: nx-hero-exit-glide auto linear both;
       animation-timeline: view();
       animation-range: exit 0% exit 75%;
-    }
-
-    @keyframes nx-scroll-section-rise {
-      from {
-        transform: translate3d(0, 52px, 0) scale(0.958);
-      }
-      to {
-        transform: translate3d(0, 0, 0) scale(1);
-      }
-    }
-
-    .nx-scroll-section-body {
-      animation: nx-scroll-section-rise auto linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 38%;
-    }
-
-    @keyframes nx-seam-expand {
-      from {
-        transform: scaleX(0.08);
-        opacity: 0.25;
-      }
-      to {
-        transform: scaleX(1);
-        opacity: 1;
-      }
-    }
-
-    .nx-section-seam::before {
-      animation: nx-seam-expand auto linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
-    }
-
-    @keyframes nx-seam-aura-bloom {
-      from {
-        transform: scaleY(0.45);
-        opacity: 0.1;
-      }
-      to {
-        transform: scaleY(1);
-        opacity: 0.95;
-      }
-    }
-
-    .nx-section-seam::after {
-      animation: nx-seam-aura-bloom auto linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 42%;
     }
   }
 }

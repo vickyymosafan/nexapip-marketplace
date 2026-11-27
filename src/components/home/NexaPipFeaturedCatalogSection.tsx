@@ -475,7 +475,13 @@ export function NexaPipFeaturedCatalogSection({
         </div>
 
         {/* Banner Ringkas Promo Aktif + Baris 2: Kartu Produk Flagship */}
-        <PromoCatalogBanner products={showcase} className="mt-8" />
+        <div
+          data-nx-reveal="up"
+          style={{ "--nx-delay": "60ms" } as React.CSSProperties}
+          className="mt-8"
+        >
+          <PromoCatalogBanner products={showcase} />
+        </div>
 
         <div
           className={`nx-stagger-grid mt-6 grid grid-cols-1 gap-5 ${
