@@ -8,6 +8,7 @@ import {
   interpolateSectionMascot,
   MASCOT_ATLAS_SPEC,
   MASCOT_VIDEO_SPEC,
+  resolveDockAnchorProfile,
   stepInertialProgress,
 } from "../src/components/hero/scroll-scrub";
 
@@ -109,5 +110,40 @@ describe("Presentation: Hero Maskot 3D NexaPip & Lintasan Section", () => {
     assert.equal(atEnd.activeDockId, "studio");
     assert.equal(atEnd.frameIndex, 189);
     assert.equal(atEnd.tiltDeg, 0);
+  });
+
+  it("menyediakan profil jangkar podium untuk seluruh 5 section dan menelusuri hero -> flow -> pillars -> catalog -> studio", () => {
+    const heroProfile = resolveDockAnchorProfile("hero");
+    const pillarsProfile = resolveDockAnchorProfile("pillars");
+    const catalogProfile = resolveDockAnchorProfile("catalog");
+    const studioProfile = resolveDockAnchorProfile("studio");
+
+    assert.equal(heroProfile.anchorYRatio, 0.5);
+    assert.equal(heroProfile.heightScale, 1.0);
+    assert.ok(pillarsProfile.anchorYRatio < 0.5 && pillarsProfile.heightScale < 1);
+    assert.ok(catalogProfile.anchorYRatio < 0.5 && catalogProfile.heightScale < 1);
+    assert.ok(studioProfile.anchorYRatio < 0.5 && studioProfile.heightScale < 1);
+
+    const fiveDocks = [
+      { id: "hero", docCenterX: 720, docCenterY: 420, height: 400 },
+      { id: "flow", docCenterX: 1180, docCenterY: 1100, height: 140 },
+      { id: "pillars", docCenterX: 720, docCenterY: 1960, height: 162 },
+      { id: "catalog", docCenterX: 720, docCenterY: 2880, height: 187 },
+      { id: "studio", docCenterX: 1210, docCenterY: 3820, height: 124 },
+    ];
+
+    const visited = new Set<string>();
+    for (let y = 0; y <= 4000; y += 100) {
+      const pose = interpolateSectionMascot(fiveDocks, y, 1440, 900, 4000);
+      visited.add(pose.activeDockId);
+      assert.ok(pose.viewCenterX >= 0 && pose.viewCenterX <= 1440);
+      assert.ok(pose.viewCenterY >= 0 && pose.viewCenterY <= 900);
+    }
+
+    assert.deepEqual(
+      Array.from(visited),
+      ["hero", "flow", "pillars", "catalog", "studio"],
+      "Maskot harus mengunjungi seluruh 5 dock section secara berurutan"
+    );
   });
 });

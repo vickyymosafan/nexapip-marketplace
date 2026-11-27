@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   clamp,
   computeAtlasCoordinates,
@@ -10,6 +11,7 @@ import {
   lerp,
   MASCOT_ATLAS_SPEC,
   MASCOT_VIDEO_SPEC,
+  resolveDockAnchorProfile,
   stepInertialProgress,
   type DockWaypoint,
 } from "./scroll-scrub";
@@ -66,8 +68,14 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
   const canvasWrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [portalHost, setPortalHost] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
+    setPortalHost(document.body);
+  }, []);
+
+  useEffect(() => {
+    if (!portalHost) return;
     const root = rootRef.current;
     const canvasWrap = canvasWrapRef.current;
     const canvas = canvasRef.current;
@@ -129,6 +137,7 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
     let lastDrawnFrame = -1;
     let rafId: number | null = null;
     let lockTimerId: number | null = null;
+    let settleTimerId: number | null = null;
     let isLocked = false;
     let phase: MascotDirectorTelemetry["phase"] = "loading";
     let removeGestureListeners: (() => void) | null = null;
@@ -140,6 +149,12 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
     let curScrollRatio = 0;
     let targetScrollRatio = 0;
     let lastFrameTs: number | null = null;
+
+    const setPhaseState = (nextPhase: MascotDirectorTelemetry["phase"]) => {
+      phase = nextPhase;
+      telemetry.phase = nextPhase;
+      canvasWrap.dataset.phase = nextPhase;
+    };
 
     const setScrollLock = (locked: boolean) => {
       // Tetap bebas gulir (non-blocking): tandai status fase intro di DOM tanpa mengunci input atau scroll pengguna
@@ -160,6 +175,7 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
     };
 
     const setActiveDockHighlight = (activeId: string) => {
+      canvasWrap.dataset.activeDock = activeId;
       for (const el of dockEls) {
         const isActive = el.dataset.mascotDock === activeId;
         el.dataset.dockActive = isActive ? "true" : "false";
@@ -172,20 +188,31 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
       }
     };
 
-    const measureDocks = () => {
-      dockEls = Array.from(root.querySelectorAll<HTMLElement>("[data-mascot-dock]"));
+    const measureDocks = (forceQuery = false) => {
+      if (
+        forceQuery ||
+        dockEls.length === 0 ||
+        dockEls.some((el) => !el.isConnected)
+      ) {
+        dockEls = Array.from(root.querySelectorAll<HTMLElement>("[data-mascot-dock]"));
+      }
       const scrollY = window.scrollY || window.pageYOffset || 0;
-      docks = dockEls
-        .map((el) => {
-          const rect = el.getBoundingClientRect();
-          return {
-            id: el.dataset.mascotDock ?? "hero",
-            docCenterX: rect.left + rect.width / 2,
-            docCenterY: rect.top + scrollY + rect.height / 2,
-            height: Math.max(88, rect.height),
-          };
-        })
-        .sort((a, b) => a.docCenterY - b.docCenterY);
+      const measured: DockWaypoint[] = [];
+      for (const el of dockEls) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) continue;
+        const id = el.dataset.mascotDock ?? "hero";
+        const profile = resolveDockAnchorProfile(id);
+        measured.push({
+          id,
+          docCenterX: rect.left + rect.width / 2,
+          docCenterY: rect.top + scrollY + rect.height * profile.anchorYRatio,
+          height: Math.max(88, rect.height * profile.heightScale),
+        });
+      }
+      if (measured.length > 0) {
+        docks = measured.sort((a, b) => a.docCenterY - b.docCenterY);
+      }
     };
 
     const drawFrame = (frameZeroBased: number, force = false): boolean => {
@@ -255,6 +282,8 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
       lastFrameTs = now;
       const dt = clamp((now - prev) / 1000, 0.001, 0.05);
 
+      // Re-ukur semua dock secara langsung agar transform masuk/keluar section tidak pernah menyisakan offset basi
+      measureDocks();
       const scrollY = window.scrollY || window.pageYOffset || 0;
       const maxDocScroll = Math.max(
         1,
@@ -336,15 +365,14 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
         window.clearTimeout(lockTimerId);
         lockTimerId = null;
       }
-      phase = "roaming";
-      telemetry.phase = "roaming";
+      setPhaseState("roaming");
       telemetry.introProgress = 1;
       const heroSec = root.querySelector<HTMLElement>("[data-mascot-section='hero']");
       if (heroSec) {
         heroSec.dataset.heroCue = "done";
       }
 
-      measureDocks();
+      measureDocks(true);
       const scrollY = window.scrollY || window.pageYOffset || 0;
       const maxDocScroll = Math.max(
         1,
@@ -372,19 +400,19 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
       telemetry.scrollRatio = pose.scrollRatio;
       telemetry.isSettled = true;
       publishTelemetry();
+      scheduleRoamingTick();
     };
 
     const runAutoplayIntro = () => {
       if (disposed) return;
-      measureDocks();
-      const heroDock = docks[0];
+      measureDocks(true);
+      const heroDock = docks.find((d) => d.id === "hero") ?? docks[0];
       if (!heroDock) {
         enterRoamingMode();
         return;
       }
 
-      phase = "intro";
-      telemetry.phase = "intro";
+      setPhaseState("intro");
       telemetry.isSettled = false;
       setScrollLock(true);
       setActiveDockHighlight("hero");
@@ -444,10 +472,12 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
         const t01 = clamp(elapsed / MASCOT_VIDEO_SPEC.introDurationMs, 0, 1);
         const intro = computeIntroTransform(t01);
 
+        measureDocks();
+        const liveHero = docks.find((d) => d.id === "hero") ?? docks[0] ?? heroDock;
         const scrollY = window.scrollY || window.pageYOffset || 0;
-        const heroBaseScale = heroDock.height / MASCOT_ATLAS_SPEC.frameHeight;
-        const viewX = heroDock.docCenterX;
-        const viewY = heroDock.docCenterY - scrollY + intro.translateY;
+        const heroBaseScale = liveHero.height / MASCOT_ATLAS_SPEC.frameHeight;
+        const viewX = liveHero.docCenterX;
+        const viewY = liveHero.docCenterY - scrollY + intro.translateY;
 
         drawFrame(intro.frameIndex);
         applyCanvasTransform(
@@ -474,26 +504,27 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
 
     const onScroll = () => {
       const scrollY = window.scrollY || window.pageYOffset || 0;
-      if (phase === "intro" && scrollY > 40) {
-        // Pengguna mulai menggulir ke bawah: transisi mulus ke mode roaming tanpa memblokir guliran
+      if (phase === "intro" && scrollY > 12) {
+        // Pengguna mulai menggulir: langsung beralih ke mode roaming agar maskot mengikuti tiap section secara instan
         enterRoamingMode();
         return;
       }
       if (isLocked && phase === "intro") {
         return;
       }
+      measureDocks();
       scheduleRoamingTick();
     };
 
     const onResize = () => {
-      measureDocks();
+      measureDocks(true);
       if (phase === "roaming") {
         scheduleRoamingTick();
       }
     };
 
     const initialScrollY = window.scrollY || window.pageYOffset || 0;
-    const playIntroOnOpen = initialScrollY <= 120;
+    const playIntroOnOpen = initialScrollY <= 12;
     if (playIntroOnOpen) {
       setScrollLock(true);
       updateHeroProgress(0);
@@ -501,6 +532,15 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("hashchange", onResize, { passive: true });
+
+    const pageStageEl = root.closest<HTMLElement>(".nx-page-stage");
+    pageStageEl?.addEventListener("animationend", onResize);
+    settleTimerId = window.setTimeout(() => {
+      if (!disposed) {
+        onResize();
+      }
+    }, 650);
 
     const resizeObserver =
       "ResizeObserver" in window ? new ResizeObserver(onResize) : null;
@@ -543,7 +583,8 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
           })
         );
 
-        if (playIntroOnOpen) {
+        const liveScrollY = window.scrollY || window.pageYOffset || 0;
+        if (playIntroOnOpen && liveScrollY <= 12) {
           runAutoplayIntro();
         } else {
           revealCanvasHideSsrPoster();
@@ -580,6 +621,7 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
       removeGestureListeners?.();
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       if (lockTimerId !== null) window.clearTimeout(lockTimerId);
+      if (settleTimerId !== null) window.clearTimeout(settleTimerId);
       for (const s of sheets) {
         if (s && "close" in s && typeof s.close === "function") {
           s.close();
@@ -587,10 +629,40 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
       }
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("hashchange", onResize);
+      pageStageEl?.removeEventListener("animationend", onResize);
       resizeObserver?.disconnect();
       sectionObserver?.disconnect();
     };
-  }, []);
+  }, [portalHost]);
+
+  const floatingOverlay = (
+    <div
+      ref={canvasWrapRef}
+      data-mascot-floating="true"
+      data-ready="false"
+      data-phase="loading"
+      data-active-dock="hero"
+      aria-hidden="true"
+      className="nx-mascot-cutout nx-mascot-floating pointer-events-none opacity-0 will-change-transform select-none"
+      style={{
+        width: `${MASCOT_ATLAS_SPEC.frameWidth}px`,
+        height: `${MASCOT_ATLAS_SPEC.frameHeight}px`,
+        transformOrigin: "center center",
+      }}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-6 -z-10 rounded-full bg-[radial-gradient(circle_at_50%_45%,rgba(200,249,112,0.18),transparent_68%)] blur-2xl"
+      />
+      <canvas
+        ref={canvasRef}
+        width={MASCOT_ATLAS_SPEC.frameWidth}
+        height={MASCOT_ATLAS_SPEC.frameHeight}
+        className="h-full w-full"
+      />
+    </div>
+  );
 
   return (
     <div ref={rootRef} className="relative">
@@ -601,28 +673,7 @@ export function HomeMascotDirector({ children }: { children: React.ReactNode }) 
         playsInline
       />
 
-      <div
-        ref={canvasWrapRef}
-        data-ready="false"
-        aria-hidden="true"
-        className="nx-mascot-cutout nx-mascot-floating pointer-events-none opacity-0 will-change-transform select-none"
-        style={{
-          width: `${MASCOT_ATLAS_SPEC.frameWidth}px`,
-          height: `${MASCOT_ATLAS_SPEC.frameHeight}px`,
-          transformOrigin: "center center",
-        }}
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-6 -z-10 rounded-full bg-[radial-gradient(circle_at_50%_45%,rgba(200,249,112,0.18),transparent_68%)] blur-2xl"
-        />
-        <canvas
-          ref={canvasRef}
-          width={MASCOT_ATLAS_SPEC.frameWidth}
-          height={MASCOT_ATLAS_SPEC.frameHeight}
-          className="h-full w-full"
-        />
-      </div>
+      {portalHost ? createPortal(floatingOverlay, portalHost) : null}
 
       {children}
     </div>

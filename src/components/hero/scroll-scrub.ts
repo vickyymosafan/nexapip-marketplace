@@ -33,6 +33,32 @@ export interface DockWaypoint {
   height: number;
 }
 
+export interface DockAnchorProfile {
+  anchorYRatio: number;
+  heightScale: number;
+}
+
+/**
+ * Profil jangkar vertikal & proporsi skala maskot untuk tiap dock section halaman utama
+ * agar sepatu maskot mendarat tepat di atas pedestal/podium masing-masing section.
+ */
+export function resolveDockAnchorProfile(dockId: string): DockAnchorProfile {
+  switch (dockId) {
+    case "hero":
+      return { anchorYRatio: 0.5, heightScale: 1.0 };
+    case "flow":
+      return { anchorYRatio: 0.46, heightScale: 0.88 };
+    case "pillars":
+      return { anchorYRatio: 0.42, heightScale: 0.78 };
+    case "catalog":
+      return { anchorYRatio: 0.41, heightScale: 0.78 };
+    case "studio":
+      return { anchorYRatio: 0.4, heightScale: 0.86 };
+    default:
+      return { anchorYRatio: 0.5, heightScale: 0.9 };
+  }
+}
+
 export interface RoamingMascotPose {
   activeDockId: string;
   viewCenterX: number;
@@ -211,7 +237,7 @@ export function interpolateSectionMascot(
     const scale = last.height / MASCOT_ATLAS_SPEC.frameHeight;
     const viewCenterY = clamp(
       last.docCenterY - scrollY,
-      Math.max(122, last.height * 0.58),
+      Math.max(112, last.height * 0.56),
       Math.max(140, viewportHeight - last.height * 0.46)
     );
     return {
@@ -252,7 +278,7 @@ export function interpolateSectionMascot(
   const docCenterY = lerp(a.docCenterY, b.docCenterY, u);
   const viewCenterY = clamp(
     docCenterY - scrollY,
-    Math.max(122, height * 0.58),
+    Math.max(112, height * 0.56),
     Math.max(140, viewportHeight - height * 0.46)
   );
 

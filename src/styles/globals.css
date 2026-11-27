@@ -570,9 +570,11 @@ dialog[open]::backdrop {
     }
   }
 
-  /* App Router route transition shell — jelas terlihat di setiap perpindahan halaman */
+  /* App Router route transition shell — jelas terlihat di setiap perpindahan halaman.
+     Memakai fill-mode backwards (bukan both/forwards) agar setelah 520ms tidak ada transform/filter
+     tersisa yang menjebak elemen position: fixed di dalamnya. */
   .nx-page-stage {
-    animation: nx-page-enter 520ms var(--nx-ease-expo) both;
+    animation: nx-page-enter 520ms var(--nx-ease-expo) backwards;
   }
 
   .nx-route-beam {

@@ -21,7 +21,7 @@
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 30;
+  z-index: 35;
 }
 
 /* Penanda halus dock khusus maskot di tiap section agar bebas tabrakan */

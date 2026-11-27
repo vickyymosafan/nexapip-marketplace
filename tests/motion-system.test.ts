@@ -90,9 +90,31 @@ describe("Sitewide Motion System", () => {
 
     // Page stage, route beam & atmospheric top wash
     assert.match(globalsCss, /\.nx-page-stage/);
+    const pageStageBlock = globalsCss.match(
+      /\.nx-page-stage\s*\{[^}]*\}/,
+    )?.[0];
+    assert.ok(pageStageBlock, "Expected .nx-page-stage block in globals.css");
+    assert.match(
+      pageStageBlock,
+      /animation:\s*nx-page-enter\s+520ms\s+var\(--nx-ease-expo\)\s+backwards;/,
+      ".nx-page-stage must use fill-mode backwards so it never traps position: fixed descendants",
+    );
+    assert.doesNotMatch(
+      pageStageBlock,
+      /\b(?:both|forwards)\b/,
+      ".nx-page-stage must NOT retain transform/filter via both/forwards fill-mode",
+    );
     assert.match(globalsCss, /\.nx-route-beam/);
     assert.match(globalsCss, /\.nx-route-wash/);
     assert.match(globalsCss, /filter:\s*blur\(6px\)/);
+
+    // Floating mascot must portal directly onto document.body and stay above section cards
+    const mascotDirectorSrc = readProjectFile(
+      "src/components/hero/HomeMascotDirector.tsx",
+    );
+    assert.match(mascotDirectorSrc, /createPortal\(/);
+    assert.match(mascotDirectorSrc, /document\.body/);
+    assert.match(mascotDirectorSrc, /data-mascot-floating="true"/);
 
     // Scroll reveal variants gated by html[data-nx-motion="ready"] + contrast-safe keyframe bursts
     assert.match(globalsCss, /html\[data-nx-motion="ready"\]\s+\[data-nx-reveal\]/);
