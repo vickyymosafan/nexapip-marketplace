@@ -524,3 +524,211 @@ dialog::backdrop {
     forced-color-adjust: auto;
   }
 }
+
+/* Offset scroll anchor beranda agar tautan footer tidak tertutup header lengket */
+#alur-belanja,
+#standar-ex5,
+#katalog-unggulan,
+#studio-penjual {
+  scroll-margin-top: 5rem;
+}
+
+/* ============================================================================
+   Footer Neon Fintech NexaPip (Obsidian Cyber Circuit + 3D Perspective Floor)
+   ============================================================================ */
+.nx-footer-neon-shell {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow-x: clip;
+  background-color: #030503;
+  background-image:
+    radial-gradient(
+      34% 36% at 88% 14% var(--in-oklab),
+      rgb(200 249 112 / 0.14),
+      rgb(158 217 63 / 0.04) 48%,
+      transparent 76%
+    ),
+    radial-gradient(
+      28% 36% at 6% 42% var(--in-oklab),
+      rgb(200 249 112 / 0.12),
+      rgb(158 217 63 / 0.03) 48%,
+      transparent 74%
+    ),
+    linear-gradient(
+      180deg var(--in-oklab),
+      #090a09 0%,
+      #050705 14%,
+      #030503 62%,
+      #020402 100%
+    );
+}
+
+.nx-footer-floor-glow {
+  pointer-events: none;
+  background:
+    radial-gradient(
+      26% 64% at 14% 28% var(--in-oklab),
+      rgb(200 249 112 / 0.44),
+      rgb(158 217 63 / 0.16) 44%,
+      transparent 74%
+    ),
+    radial-gradient(
+      30% 72% at 50% 26% var(--in-oklab),
+      rgb(230 255 178 / 0.52),
+      rgb(200 249 112 / 0.22) 40%,
+      transparent 72%
+    ),
+    radial-gradient(
+      26% 64% at 86% 28% var(--in-oklab),
+      rgb(200 249 112 / 0.44),
+      rgb(158 217 63 / 0.16) 44%,
+      transparent 74%
+    ),
+    radial-gradient(
+      88% 68% at 50% 22% var(--in-oklab),
+      rgb(158 217 63 / 0.16),
+      transparent 78%
+    );
+}
+
+.nx-footer-main-frame {
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid rgb(200 249 112 / 0.48);
+  background:
+    radial-gradient(
+      24% 48% at 0% 34% var(--in-oklab),
+      rgb(200 249 112 / 0.09),
+      transparent 70%
+    ),
+    radial-gradient(
+      24% 38% at 97% 6% var(--in-oklab),
+      rgb(200 249 112 / 0.1),
+      transparent 68%
+    ),
+    radial-gradient(
+      24% 36% at 95% 96% var(--in-oklab),
+      rgb(200 249 112 / 0.09),
+      transparent 70%
+    ),
+    linear-gradient(
+      150deg var(--in-oklab),
+      rgb(14 19 12 / 0.92) 0%,
+      rgb(7 10 7 / 0.96) 48%,
+      rgb(4 7 4 / 0.98) 100%
+    );
+  box-shadow:
+    0 0 0 1px rgb(200 249 112 / 0.12),
+    0 0 28px rgb(200 249 112 / 0.14),
+    0 0 68px rgb(158 217 63 / 0.08),
+    0 24px 56px rgb(0 0 0 / 0.74),
+    inset 0 1px 0 rgb(215 251 148 / 0.3),
+    inset 0 -1px 0 rgb(200 249 112 / 0.18);
+}
+
+.nx-footer-trust-bar {
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid rgb(200 249 112 / 0.54);
+  background:
+    radial-gradient(
+      24% 96% at 10% 100% var(--in-oklab),
+      rgb(200 249 112 / 0.22),
+      transparent 72%
+    ),
+    radial-gradient(
+      28% 100% at 50% 100% var(--in-oklab),
+      rgb(215 251 148 / 0.18),
+      transparent 74%
+    ),
+    radial-gradient(
+      24% 96% at 90% 100% var(--in-oklab),
+      rgb(200 249 112 / 0.22),
+      transparent 72%
+    ),
+    linear-gradient(
+      180deg var(--in-oklab),
+      rgb(12 17 11 / 0.93) 0%,
+      rgb(6 9 6 / 0.97) 100%
+    );
+  box-shadow:
+    0 0 0 1px rgb(200 249 112 / 0.18),
+    0 8px 34px rgb(200 249 112 / 0.24),
+    0 16px 60px rgb(158 217 63 / 0.18),
+    0 20px 44px rgb(0 0 0 / 0.78),
+    inset 0 1px 0 rgb(215 251 148 / 0.34),
+    inset 0 -1px 0 rgb(224 255 168 / 0.68);
+}
+
+.nx-footer-neon-icon {
+  filter:
+    drop-shadow(0 0 7px rgb(200 249 112 / 0.55))
+    drop-shadow(0 0 16px rgb(158 217 63 / 0.26));
+}
+
+.nx-footer-social-btn {
+  border: 1px solid #2c3a24;
+  background: linear-gradient(
+    155deg var(--in-oklab),
+    rgb(16 22 14 / 0.95) 0%,
+    rgb(9 12 9 / 0.98) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(200 249 112 / 0.14),
+    0 4px 12px rgb(0 0 0 / 0.45);
+  transition:
+    border-color 180ms ease,
+    box-shadow 220ms ease,
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.nx-footer-social-btn:hover {
+  border-color: #c8f970;
+  box-shadow:
+    0 0 16px rgb(200 249 112 / 0.32),
+    inset 0 1px 0 rgb(215 251 148 / 0.35);
+}
+
+.nx-footer-safe-badge {
+  border: 1px solid #2c3a24;
+  background: linear-gradient(
+    155deg var(--in-oklab),
+    rgb(16 22 14 / 0.95) 0%,
+    rgb(9 12 9 / 0.98) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(200 249 112 / 0.14),
+    0 4px 12px rgb(0 0 0 / 0.45);
+}
+
+@media (forced-colors: active) {
+  .nx-footer-neon-shell {
+    background-image: none;
+  }
+
+  .nx-footer-main-frame,
+  .nx-footer-trust-bar,
+  .nx-footer-social-btn,
+  .nx-footer-safe-badge {
+    border: 1px solid CanvasText;
+    background-image: none;
+    box-shadow: none;
+    forced-color-adjust: auto;
+  }
+
+  .nx-footer-social-btn:hover,
+  .nx-footer-social-btn:focus-visible {
+    border-color: Highlight;
+  }
+
+  .nx-footer-neon-icon {
+    filter: none;
+  }
+
+  .nx-footer-floor-glow,
+  .nx-footer-decor {
+    display: none;
+  }
+}

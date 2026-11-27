@@ -195,6 +195,7 @@ export function NexaPipFeaturedCatalogSection({
 
   return (
     <section
+      id="katalog-unggulan"
       data-mascot-section="catalog"
       data-section-visible="false"
       className="nx-sec04-studio nx-section-seam relative overflow-hidden border-b border-[#1F231F]"

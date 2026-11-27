@@ -165,6 +165,7 @@ export function NexaPipDeveloperStudioSection() {
 
   return (
     <section
+      id="studio-penjual"
       data-mascot-section="studio"
       data-section-visible="false"
       aria-labelledby={`${uid}-heading`}

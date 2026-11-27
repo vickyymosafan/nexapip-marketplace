@@ -41,6 +41,7 @@ export default async function HomePage() {
 
       {/* 02 // Alur Belanja Marketplace NexaPip */}
       <section
+        id="alur-belanja"
         data-mascot-section="flow"
         data-section-visible="false"
         className="nx-section-seam border-b border-[#1F231F] bg-[#0B0C0B]"

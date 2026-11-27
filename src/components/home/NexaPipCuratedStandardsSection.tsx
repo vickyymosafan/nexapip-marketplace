@@ -87,6 +87,7 @@ export function NexaPipCuratedStandardsSection({
 
   return (
     <section
+      id="standar-ex5"
       data-mascot-section="pillars"
       data-section-visible="false"
       className="nx-sec03-studio nx-section-seam relative overflow-hidden border-b border-[#1F231F]"
